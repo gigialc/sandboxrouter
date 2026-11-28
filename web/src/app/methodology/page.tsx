@@ -17,12 +17,16 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { year: "
 const SECTIONS = [
   ["pricing", "Prices"],
   ["index", "The price index"],
+  ["spread", "The price of compute"],
   ["active-cpu", "Providers that bill active CPU"],
   ["check", "The real-account check"],
   ["speed", "Start time"],
-  ["jobs", "Real work"],
+  ["jobs", "Cost of a real task"],
   ["agent", "A real agent"],
   ["load", "Under load"],
+  ["image", "Straight from an image"],
+  ["steady", "Speed over time"],
+  ["assistant", "An assistant session"],
   ["bills", "Measured bills"],
   ["limits", "What this doesn't cover"],
   ["runs", "Where it ran, and adding a run"],
@@ -35,6 +39,7 @@ export default function MethodologyPage() {
   const active = cloud.filter((p) => p.billing === "active-cpu").map((p) => p.name.replace(/ \(.*\)$/, ""));
   const billed = cloud.filter((p) => p.billedVsList);
   const noBench = cloud.filter((p) => p.noBenchmarks).map((p) => p.name);
+  const fixedSize = cloud.filter((p) => p.defaultSize).map((p) => p.name.replace(/ \(.*\)$/, ""));
   const subs = [...site.submissions].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
@@ -59,8 +64,7 @@ export default function MethodologyPage() {
           <p>
             Every price starts from the provider&apos;s public pricing page; each <Link href="/providers">provider page</Link> links the source
             and the date it was checked, and a watcher flags pricing pages that change. A price is for the size you ask for, or the
-            size the provider really gives: some round up to their next size, and a few fix the size of their default image (E2B,
-            OpenScale, Daytona).
+            size the provider really gives: some round up to their next size, and a few fix the size of their default image ({fixedSize.join(", ")}).
           </p>
           <p>
             Ranking prices a whole run, not an hour: running time is rounded up to the provider&apos;s billing step and minimum charge,
@@ -85,6 +89,20 @@ export default function MethodologyPage() {
             and lowest estimated direct-provider cost among tested providers that fit the job. It uses the pricing rules above and
             scales the single-run estimate for 1,000 calls, assuming starts remain within plan allowances. These scenarios use
             direct provider rates. The change shown is since the last recorded value.
+          </p>
+
+          <h2 id="spread">The price of compute</h2>
+          <p>
+            The chart on the Providers page puts every hosted provider on one axis. For each, it takes the list price of a
+            2 vCPU / 4 GB sandbox running for an hour with every core busy and divides it by two: a price per vCPU-hour, each
+            vCPU with its 2 GB of memory. Providers that cannot run that size are left out. The median is across all of them,
+            tested or not, and these are published prices only: no correction from measured bills, no start fees, no
+            minimum charges. The price index above answers what a piece of work costs; this shows how far apart providers are.
+          </p>
+          <p>
+            Each provider&apos;s price is written to a history file whenever it differs from the last entry, in the same change
+            that edits the catalog. An entry can be a provider changing its price, a provider being added, or a correction of
+            ours, so the history is not drawn as a line until entries say which they are.
           </p>
 
           <h2 id="active-cpu">Providers that bill active CPU</h2>
@@ -124,6 +142,13 @@ export default function MethodologyPage() {
             <strong>Create</strong> measures the API response. <strong>Command</strong> measures the subsequent{" "}
             <code>echo ok</code> round trip. New reports also measure <strong>readiness</strong> from the create request to that command&apos;s
             successful output. The dashboard lists create and command medians separately to keep older reports comparable.
+          </p>
+          <p>
+            <strong>Delete</strong> measures how long the delete call takes to return, for every sandbox that started. It is the wait your
+            code sees. A provider may answer first and finish freeing the machine afterwards, so a short delete time does not show that its
+            cleanup is quick, only that it does not make you wait for it. Where a provider&apos;s delete request only schedules the deletion and the
+            sandbox keeps running for a while, the router waits until it is gone, and the row says so: that time covers the whole teardown
+            and is not comparable with the others.
           </p>
           <p>
             Times include the network between the test machine and the provider, so where a run happens matters. Each table row
@@ -228,6 +253,43 @@ export default function MethodologyPage() {
             hourly price is the list price at that size.
           </p>
 
+          <h2 id="steady">Speed over time</h2>
+          <p>
+            The harness starts one sandbox on each provider and keeps it. Every 10 seconds, for 10 minutes, it runs the
+            same piece of work: hashing 1 GB on one core. The sandbox times each sample with its own clock, so the network
+            between the test machine and the provider is not in the number. The sandbox is idle between samples, the way
+            an agent session is between tool calls.
+          </p>
+          <p>
+            For each run, the harness works out how much longer the 95th percentile sample took than the median one. The
+            table ranks providers by the median of that figure across their runs of the last 30 days, and shows each run&apos;s
+            own figure. A provider is listed only when every sample of every run finished. This shows whether a sandbox stays as fast as it started, which
+            depends on what else shares the machine; it does not show speed, which is the typical sample next to it. Each
+            run is one sandbox, at one time, from one location: runs differ, because a provider can place the next sandbox
+            on a busier or quieter machine, and a handful of runs is a small sample.
+          </p>
+
+          <h2 id="assistant">An assistant session</h2>
+          <p>
+            This is one conversation of a chat assistant that has a code tool, in one sandbox. The harness starts a sandbox
+            and runs a first Python call: together they are the first answer. It then uploads a 4 MB CSV file, runs a Python
+            script that reads it, prints a total per category and writes a 1 MB result file, and downloads that file. After
+            that come 20 short Python calls, each adding a line to a file and printing how many lines it has, so a call only
+            passes when the sandbox kept what the calls before it wrote. Last, the sandbox is left alone for 60 seconds, the
+            way it is while a person reads, and one more call is timed.
+          </p>
+          <p>
+            Times are taken on the test machine, so they include the network to the provider: that is the wait a person
+            sees. File transfers run one at a time across providers, so they do not share the test machine&apos;s connection.
+            On three providers (AgentCore, Agent37 and Boat) the router has no file endpoint to use and sends files in pieces
+            through shell commands; their rows say so, and their upload and download times are for that route.
+            Each provider runs three sessions and the table shows medians. The totals the script prints and the hash of the
+            downloaded file are compared with values computed on the test machine, and a provider is listed only when every
+            session finished and every result matched. The session needs Python 3 in the provider&apos;s default image. The
+            cost per session is the published price applied to the session&apos;s measured time and CPU use, with the same
+            rules as the other jobs. Times are from one location.
+          </p>
+
           <h2 id="bills">Measured bills</h2>
           <p>
             Each direct check starts one sandbox, checks the size, applies CPU load unless marked idle, and deletes it.
@@ -274,7 +336,8 @@ export default function MethodologyPage() {
           <p>
             With the <a href="https://cli.github.com">GitHub CLI</a> signed in, <code>--submit</code> opens the pull request for you.
             Only the report is sent, never keys; providers whose every run failed on your own account are left out, and nothing is
-            written if your connection drops. A weekly run from GitHub&apos;s own servers in the US adds a second location.
+            written if your connection drops. A weekly run from GitHub&apos;s own servers in the US is scheduled; its reports are reviewed before
+            they join the tables, and none is in them yet.
           </p>
         </article>
       </div>

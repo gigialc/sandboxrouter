@@ -122,7 +122,7 @@
     }
   },
   "version": "0.18.0",
-  "generatedAt": "2026-11-27T23:16:33.263Z",
+  "generatedAt": "2026-11-28T19:46:59.125Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -3495,6 +3495,7 @@
       "submissions": 1,
       "medianCreateMs": 298,
       "medianExecMs": 586,
+      "medianKillMs": 188,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.08208,
@@ -3541,6 +3542,7 @@
       "submissions": 1,
       "medianCreateMs": 364,
       "medianExecMs": 216,
+      "medianKillMs": 239,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.3408,
@@ -3556,6 +3558,7 @@
       "submissions": 1,
       "medianCreateMs": 417,
       "medianExecMs": 205,
+      "medianKillMs": 184,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.21599999999999997,
@@ -3571,6 +3574,7 @@
       "submissions": 1,
       "medianCreateMs": 470,
       "medianExecMs": 766,
+      "medianKillMs": 146,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.23796,
@@ -3602,6 +3606,7 @@
       "submissions": 1,
       "medianCreateMs": 799,
       "medianExecMs": 588,
+      "medianKillMs": 401,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.006520547945205479,
@@ -3617,6 +3622,7 @@
       "submissions": 1,
       "medianCreateMs": 836,
       "medianExecMs": 262,
+      "medianKillMs": 193,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.2168,
@@ -3627,11 +3633,29 @@
       "measuredAt": "2026-11-17T16:19:15.367Z"
     },
     {
+      "provider": "morph",
+      "name": "Morph Cloud",
+      "submissions": 1,
+      "medianCreateMs": 966,
+      "medianExecMs": 520,
+      "medianReadyMs": 1502,
+      "medianKillMs": 1296,
+      "successRate": 1,
+      "runs": 5,
+      "hourlyUsd": 0.1,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "measuredAt": "2026-11-28T15:05:23.053Z"
+    },
+    {
       "provider": "maritime",
       "name": "Maritime",
       "submissions": 2,
       "medianCreateMs": 1069,
       "medianExecMs": 214,
+      "medianKillMs": 1329,
       "successRate": 1,
       "runs": 105,
       "hourlyUsd": 0.022,
@@ -3658,27 +3682,12 @@
       "measuredAt": "2026-11-18T22:34:03.877Z"
     },
     {
-      "provider": "morph",
-      "name": "Morph Cloud",
-      "submissions": 1,
-      "medianCreateMs": 1236,
-      "medianExecMs": 723,
-      "medianReadyMs": 1967,
-      "successRate": 1,
-      "runs": 3,
-      "hourlyUsd": 0.1,
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "measuredAt": "2026-11-18T17:57:59.751Z"
-    },
-    {
       "provider": "boat",
       "name": "Boat",
       "submissions": 1,
       "medianCreateMs": 1512,
       "medianExecMs": 103,
+      "medianKillMs": 109,
       "successRate": 1,
       "runs": 5,
       "hourlyUsd": 0.018,
@@ -3694,6 +3703,7 @@
       "submissions": 1,
       "medianCreateMs": 1614,
       "medianExecMs": 598,
+      "medianKillMs": 105,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.2,
@@ -3709,6 +3719,7 @@
       "submissions": 1,
       "medianCreateMs": 1946,
       "medianExecMs": 269,
+      "medianKillMs": 326,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.13362,
@@ -3740,6 +3751,7 @@
       "submissions": 1,
       "medianCreateMs": 2543,
       "medianExecMs": 257,
+      "medianKillMs": 672,
       "successRate": 1,
       "runs": 100,
       "hourlyUsd": 0.062,
@@ -3755,6 +3767,7 @@
       "submissions": 1,
       "medianCreateMs": 3235,
       "medianExecMs": 400,
+      "medianKillMs": 177,
       "successRate": 1,
       "runs": 90,
       "hourlyUsd": 0.25220016,
@@ -3768,17 +3781,19 @@
       "provider": "northflank",
       "name": "Northflank",
       "submissions": 1,
-      "medianCreateMs": 7789,
-      "medianExecMs": 402,
-      "medianReadyMs": 8191,
+      "medianCreateMs": 5519,
+      "medianExecMs": 300,
+      "medianReadyMs": 5811,
+      "medianKillMs": 62580,
+      "killWaitsUntilGone": true,
       "successRate": 1,
-      "runs": 3,
-      "hourlyUsd": 0.0074990000000000005,
+      "runs": 5,
+      "hourlyUsd": 0.06666,
       "size": {
-        "vcpu": 0.2,
-        "memoryGb": 0.5
+        "vcpu": 2,
+        "memoryGb": 4
       },
-      "measuredAt": "2026-11-18T17:51:44.834Z"
+      "measuredAt": "2026-11-28T15:05:23.053Z"
     }
   ],
   "tasks": {
@@ -9333,6 +9348,978 @@
       ]
     }
   ],
+  "steady": [
+    {
+      "provider": "lambda",
+      "name": "AWS Lambda MicroVMs",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 3458,
+      "maxMs": 3472,
+      "spread": 0.00231314226075785,
+      "spreads": [
+        0.0017361111111111605,
+        0.0028901734104045396
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.25220016,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "agentcore",
+      "name": "Amazon Bedrock AgentCore Code Interpreter",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 3606,
+      "maxMs": 3638,
+      "spread": 0.0030506254789672838,
+      "spreads": [
+        0.002495148322705809,
+        0.0036061026352287584
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.2168,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "openscale",
+      "name": "OpenScale Sandboxes",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "medianMs": 3253,
+      "maxMs": 3292,
+      "spread": 0.005226040798377518,
+      "spreads": [
+        0.0036911719470931192,
+        0.006760909649661917
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.013999999999999999,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "novita",
+      "name": "Novita AI Agent Sandbox",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "medianMs": 2384,
+      "maxMs": 2471,
+      "spread": 0.017829559660452965,
+      "spreads": [
+        0.01215932914046114,
+        0.02349979018044479
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.08208,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "morph",
+      "name": "Morph Cloud",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 5408,
+      "maxMs": 5891,
+      "spread": 0.023629616542563014,
+      "spreads": [
+        0.016555059523809534,
+        0.030704173561316495
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.1,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "northflank",
+      "name": "Northflank",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 3317,
+      "maxMs": 3531,
+      "spread": 0.024747768652753632,
+      "spreads": [
+        0.022666269012824314,
+        0.02682926829268295
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.06666,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "modal",
+      "name": "Modal",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 1513,
+      "maxMs": 2061,
+      "spread": 0.04376829407834748,
+      "spreads": [
+        0.01718213058419238,
+        0.07035445757250258
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.23796,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "daytona",
+      "name": "Daytona",
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 1
+      },
+      "medianMs": 1585,
+      "maxMs": 1836,
+      "spread": 0.04829633999400529,
+      "spreads": [
+        0.03587161736941469,
+        0.06072106261859589
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.06659999999999999,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "e2b",
+      "name": "E2B",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 0.5
+      },
+      "medianMs": 4608,
+      "maxMs": 6009,
+      "spread": 0.05001302263832541,
+      "spreads": [
+        0.04630487127245786,
+        0.05372117400419296
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.1089,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "tensorlake",
+      "name": "Tensorlake",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 948,
+      "maxMs": 1141,
+      "spread": 0.051729259686014606,
+      "spreads": [
+        0.027122641509433887,
+        0.07633587786259532
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.2,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "cloudflare",
+      "name": "Cloudflare Sandbox",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 1254,
+      "maxMs": 2040,
+      "spread": 0.05921249697073694,
+      "spreads": [
+        0.030223390275952777,
+        0.0882016036655211
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.21599999999999997,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "maritime",
+      "name": "Maritime",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 2201,
+      "maxMs": 2715,
+      "spread": 0.0991441523268487,
+      "spreads": [
+        0.07511312217194566,
+        0.12317518248175174
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.022,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "vercel",
+      "name": "Vercel Sandbox",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 5084,
+      "maxMs": 7600,
+      "spread": 0.10593270051401982,
+      "spreads": [
+        0.054965188713814506,
+        0.15690021231422513
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.3408,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "agent37",
+      "name": "Agent37",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 6973,
+      "maxMs": 11457,
+      "spread": 0.12784809727644164,
+      "spreads": [
+        0.0684960201089233,
+        0.18720017444395998
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.006520547945205479,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "freestyle",
+      "name": "Freestyle",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 1001,
+      "maxMs": 1472,
+      "spread": 0.17590480188352098,
+      "spreads": [
+        0.07308377896613183,
+        0.2787258248009101
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.13362,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "boat",
+      "name": "Boat",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 519,
+      "maxMs": 1298,
+      "spread": 0.17984907352062163,
+      "spreads": [
+        0.04184100418410042,
+        0.31785714285714284
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.018,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    },
+    {
+      "provider": "sail",
+      "name": "Sailboxes (Sail Research)",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianMs": 4818,
+      "maxMs": 8887,
+      "spread": 0.4190515757230673,
+      "spreads": [
+        0.0628917676556624,
+        0.7752113837904722
+      ],
+      "runs": 2,
+      "samples": 60,
+      "intervalSeconds": 10,
+      "hourlyUsd": 0.062,
+      "measuredAt": "2026-11-28T15:31:50.656Z"
+    }
+  ],
+  "assistant": [
+    {
+      "provider": "vercel",
+      "name": "Vercel Sandbox",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 566,
+      "uploadMs": 955,
+      "analyseMs": 711,
+      "downloadMs": 384,
+      "callMs": 202,
+      "callP95Ms": 249,
+      "idleMs": 294,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.001672178,
+      "hourlyUsd": 0.3408,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "e2b",
+      "name": "E2B",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 0.5
+      },
+      "firstAnswerMs": 773,
+      "uploadMs": 1598,
+      "analyseMs": 772,
+      "downloadMs": 565,
+      "callMs": 215,
+      "callP95Ms": 230,
+      "idleMs": 313,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.0021175,
+      "hourlyUsd": 0.1089,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "daytona",
+      "name": "Daytona",
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 1
+      },
+      "firstAnswerMs": 801,
+      "uploadMs": 356,
+      "analyseMs": 424,
+      "downloadMs": 336,
+      "callMs": 106,
+      "callP95Ms": 131,
+      "idleMs": 431,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.0012025,
+      "hourlyUsd": 0.06659999999999999,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "cloudflare",
+      "name": "Cloudflare Sandbox",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 835,
+      "uploadMs": 490,
+      "analyseMs": 608,
+      "downloadMs": 230,
+      "callMs": 65,
+      "callP95Ms": 120,
+      "idleMs": 166,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.0013036,
+      "hourlyUsd": 0.21599999999999997,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "novita",
+      "name": "Novita AI Agent Sandbox",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "firstAnswerMs": 899,
+      "uploadMs": 1896,
+      "analyseMs": 861,
+      "downloadMs": 1150,
+      "callMs": 177,
+      "callP95Ms": 192,
+      "idleMs": 508,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.001596,
+      "hourlyUsd": 0.08208,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "sail",
+      "name": "Sailboxes (Sail Research)",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 979,
+      "uploadMs": 2048,
+      "analyseMs": 1032,
+      "downloadMs": 1482,
+      "callMs": 567,
+      "callP95Ms": 596,
+      "idleMs": 801,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.010688639,
+      "hourlyUsd": 0.062,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "modal",
+      "name": "Modal",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 1118,
+      "uploadMs": 1245,
+      "analyseMs": 584,
+      "downloadMs": 1213,
+      "callMs": 206,
+      "callP95Ms": 344,
+      "idleMs": 671,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.002180104,
+      "hourlyUsd": 0.23796,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "openscale",
+      "name": "OpenScale Sandboxes",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "firstAnswerMs": 1391,
+      "uploadMs": 2726,
+      "analyseMs": 1299,
+      "downloadMs": 1738,
+      "callMs": 255,
+      "callP95Ms": 260,
+      "idleMs": 779,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.000291667,
+      "hourlyUsd": 0.013999999999999999,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "agentcore",
+      "name": "Amazon Bedrock AgentCore Code Interpreter",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 1718,
+      "uploadMs": 21734,
+      "analyseMs": 668,
+      "downloadMs": 1548,
+      "callMs": 269,
+      "callP95Ms": 316,
+      "idleMs": 644,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.001174394,
+      "hourlyUsd": 0.2168,
+      "filesThroughCommands": true,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "agent37",
+      "name": "Agent37",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 1836,
+      "uploadMs": 49410,
+      "analyseMs": 1198,
+      "downloadMs": 4542,
+      "callMs": 528,
+      "callP95Ms": 628,
+      "idleMs": 707,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.000325375,
+      "hourlyUsd": 0.006520547945205479,
+      "filesThroughCommands": true,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "boat",
+      "name": "Boat",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 1859,
+      "uploadMs": 833,
+      "analyseMs": 853,
+      "downloadMs": 370,
+      "callMs": 121,
+      "callP95Ms": 152,
+      "idleMs": 181,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.000335,
+      "hourlyUsd": 0.018,
+      "filesThroughCommands": true,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "freestyle",
+      "name": "Freestyle",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 2480,
+      "uploadMs": 2362,
+      "analyseMs": 777,
+      "downloadMs": 1473,
+      "callMs": 199,
+      "callP95Ms": 520,
+      "idleMs": 560,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.002709517,
+      "hourlyUsd": 0.13362,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "maritime",
+      "name": "Maritime",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 3337,
+      "uploadMs": 581,
+      "analyseMs": 2119,
+      "downloadMs": 450,
+      "callMs": 110,
+      "callP95Ms": 167,
+      "idleMs": 221,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.00044,
+      "hourlyUsd": 0.022,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "tensorlake",
+      "name": "Tensorlake",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 3636,
+      "uploadMs": 8253,
+      "analyseMs": 450,
+      "downloadMs": 733,
+      "callMs": 149,
+      "callP95Ms": 189,
+      "idleMs": 162,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.001881717,
+      "hourlyUsd": 0.2,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    },
+    {
+      "provider": "lambda",
+      "name": "AWS Lambda MicroVMs",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "firstAnswerMs": 3937,
+      "uploadMs": 1485,
+      "analyseMs": 699,
+      "downloadMs": 929,
+      "callMs": 121,
+      "callP95Ms": 124,
+      "idleMs": 383,
+      "runs": 3,
+      "calls": 20,
+      "idleSeconds": 60,
+      "uploadBytes": 4043648,
+      "downloadBytes": 1006589,
+      "sessionUsd": 0.004973948,
+      "hourlyUsd": 0.25220016,
+      "measuredAt": "2026-11-28T18:53:43.434Z"
+    }
+  ],
+  "priceSpread": {
+    "size": {
+      "vcpu": 2,
+      "memoryGb": 4
+    },
+    "medianVcpuHourUsd": 0.0745,
+    "rows": [
+      {
+        "provider": "agent37",
+        "name": "Agent37",
+        "hourlyUsd": 0.0065,
+        "vcpuHourUsd": 0.00325,
+        "tested": true
+      },
+      {
+        "provider": "instabox",
+        "name": "InstaBox",
+        "hourlyUsd": 0.017,
+        "vcpuHourUsd": 0.0085,
+        "tested": false
+      },
+      {
+        "provider": "openscale",
+        "name": "OpenScale Sandboxes",
+        "hourlyUsd": 0.017,
+        "vcpuHourUsd": 0.0085,
+        "tested": true
+      },
+      {
+        "provider": "boat",
+        "name": "Boat",
+        "hourlyUsd": 0.018,
+        "vcpuHourUsd": 0.009,
+        "tested": true
+      },
+      {
+        "provider": "maritime",
+        "name": "Maritime",
+        "hourlyUsd": 0.022,
+        "vcpuHourUsd": 0.011,
+        "tested": true
+      },
+      {
+        "provider": "runcloud",
+        "name": "Run Cloud",
+        "hourlyUsd": 0.0297,
+        "vcpuHourUsd": 0.01485,
+        "tested": false
+      },
+      {
+        "provider": "koyeb",
+        "name": "Koyeb Sandboxes",
+        "hourlyUsd": 0.0576,
+        "vcpuHourUsd": 0.0288,
+        "tested": false
+      },
+      {
+        "provider": "sail",
+        "name": "Sailboxes (Sail Research)",
+        "hourlyUsd": 0.062,
+        "vcpuHourUsd": 0.031,
+        "tested": true
+      },
+      {
+        "provider": "northflank",
+        "name": "Northflank",
+        "hourlyUsd": 0.0667,
+        "vcpuHourUsd": 0.03335,
+        "tested": true
+      },
+      {
+        "provider": "morph",
+        "name": "Morph Cloud",
+        "hourlyUsd": 0.1,
+        "vcpuHourUsd": 0.05,
+        "tested": true
+      },
+      {
+        "provider": "exedev",
+        "name": "exe.dev",
+        "hourlyUsd": 0.105,
+        "vcpuHourUsd": 0.0525,
+        "tested": false
+      },
+      {
+        "provider": "novita",
+        "name": "Novita AI Agent Sandbox",
+        "hourlyUsd": 0.1166,
+        "vcpuHourUsd": 0.0583,
+        "tested": true
+      },
+      {
+        "provider": "digitalocean",
+        "name": "DigitalOcean Harness Runtime",
+        "hourlyUsd": 0.126,
+        "vcpuHourUsd": 0.063,
+        "tested": false
+      },
+      {
+        "provider": "freestyle",
+        "name": "Freestyle",
+        "hourlyUsd": 0.1336,
+        "vcpuHourUsd": 0.0668,
+        "tested": true
+      },
+      {
+        "provider": "beam",
+        "name": "Beam",
+        "hourlyUsd": 0.14,
+        "vcpuHourUsd": 0.07,
+        "tested": true
+      },
+      {
+        "provider": "codesandbox",
+        "name": "CodeSandbox SDK (Together)",
+        "hourlyUsd": 0.1486,
+        "vcpuHourUsd": 0.0743,
+        "tested": false
+      },
+      {
+        "provider": "dedalus",
+        "name": "Dedalus Machines",
+        "hourlyUsd": 0.149,
+        "vcpuHourUsd": 0.0745,
+        "tested": false
+      },
+      {
+        "provider": "sprites",
+        "name": "Fly.io Sprites",
+        "hourlyUsd": 0.1645,
+        "vcpuHourUsd": 0.08225,
+        "tested": true
+      },
+      {
+        "provider": "blaxel",
+        "name": "Blaxel",
+        "hourlyUsd": 0.1656,
+        "vcpuHourUsd": 0.0828,
+        "tested": true
+      },
+      {
+        "provider": "daytona",
+        "name": "Daytona",
+        "hourlyUsd": 0.1656,
+        "vcpuHourUsd": 0.0828,
+        "tested": true
+      },
+      {
+        "provider": "e2b",
+        "name": "E2B",
+        "hourlyUsd": 0.1656,
+        "vcpuHourUsd": 0.0828,
+        "tested": true
+      },
+      {
+        "provider": "hopx",
+        "name": "HOPX",
+        "hourlyUsd": 0.1656,
+        "vcpuHourUsd": 0.0828,
+        "tested": false
+      },
+      {
+        "provider": "superserve",
+        "name": "Superserve",
+        "hourlyUsd": 0.1656,
+        "vcpuHourUsd": 0.0828,
+        "tested": true
+      },
+      {
+        "provider": "langsmith",
+        "name": "LangSmith Sandboxes",
+        "hourlyUsd": 0.189,
+        "vcpuHourUsd": 0.0945,
+        "tested": false
+      },
+      {
+        "provider": "tensorlake",
+        "name": "Tensorlake",
+        "hourlyUsd": 0.2,
+        "vcpuHourUsd": 0.1,
+        "tested": true
+      },
+      {
+        "provider": "upstash",
+        "name": "Upstash Box",
+        "hourlyUsd": 0.2,
+        "vcpuHourUsd": 0.1,
+        "tested": false
+      },
+      {
+        "provider": "cloudflare",
+        "name": "Cloudflare Sandbox",
+        "hourlyUsd": 0.216,
+        "vcpuHourUsd": 0.108,
+        "tested": true
+      },
+      {
+        "provider": "agentcore",
+        "name": "Amazon Bedrock AgentCore Code Interpreter",
+        "hourlyUsd": 0.2168,
+        "vcpuHourUsd": 0.1084,
+        "tested": true
+      },
+      {
+        "provider": "modal",
+        "name": "Modal",
+        "hourlyUsd": 0.238,
+        "vcpuHourUsd": 0.119,
+        "tested": true
+      },
+      {
+        "provider": "lambda",
+        "name": "AWS Lambda MicroVMs",
+        "hourlyUsd": 0.2522,
+        "vcpuHourUsd": 0.1261,
+        "tested": true
+      },
+      {
+        "provider": "deno",
+        "name": "Deno Sandbox",
+        "hourlyUsd": 0.3,
+        "vcpuHourUsd": 0.15,
+        "tested": false
+      },
+      {
+        "provider": "runloop",
+        "name": "Runloop",
+        "hourlyUsd": 0.3168,
+        "vcpuHourUsd": 0.1584,
+        "tested": false
+      },
+      {
+        "provider": "vercel",
+        "name": "Vercel Sandbox",
+        "hourlyUsd": 0.3408,
+        "vcpuHourUsd": 0.1704,
+        "tested": true
+      }
+    ]
+  },
+  "priceHistory": [
+    {
+      "date": "2026-11-28",
+      "prices": {
+        "agent37": 0.0065,
+        "agentcore": 0.2168,
+        "beam": 0.14,
+        "blaxel": 0.1656,
+        "boat": 0.018,
+        "cloudflare": 0.216,
+        "codesandbox": 0.1486,
+        "daytona": 0.1656,
+        "dedalus": 0.149,
+        "deno": 0.3,
+        "digitalocean": 0.126,
+        "e2b": 0.1656,
+        "exedev": 0.105,
+        "freestyle": 0.1336,
+        "hopx": 0.1656,
+        "instabox": 0.017,
+        "koyeb": 0.0576,
+        "lambda": 0.2522,
+        "langsmith": 0.189,
+        "maritime": 0.022,
+        "modal": 0.238,
+        "morph": 0.1,
+        "northflank": 0.0667,
+        "novita": 0.1166,
+        "openscale": 0.017,
+        "runcloud": 0.0297,
+        "runloop": 0.3168,
+        "sail": 0.062,
+        "sprites": 0.1645,
+        "superserve": 0.1656,
+        "tensorlake": 0.2,
+        "upstash": 0.2,
+        "vercel": 0.3408
+      }
+    }
+  ],
   "priceIndex": {
     "lines": [
       {
@@ -11046,6 +12033,33 @@
       "providers": 1,
       "ids": [
         "beam"
+      ]
+    },
+    {
+      "date": "2026-11-28T15:05:23.053Z",
+      "label": "home-eu",
+      "by": null,
+      "platform": "darwin-arm64",
+      "runs": 5,
+      "providers": 17,
+      "ids": [
+        "vercel",
+        "e2b",
+        "novita",
+        "openscale",
+        "daytona",
+        "modal",
+        "freestyle",
+        "agentcore",
+        "morph",
+        "sail",
+        "agent37",
+        "boat",
+        "tensorlake",
+        "lambda",
+        "cloudflare",
+        "maritime",
+        "northflank"
       ]
     }
   ]

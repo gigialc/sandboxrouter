@@ -50,6 +50,8 @@ export interface LeaderRow {
   medianCreateMs?: number;
   medianExecMs?: number;
   medianReadyMs?: number;
+  medianKillMs?: number;
+  killWaitsUntilGone?: boolean;
   successRate: number;
   runs: number;
   hourlyUsd: number;
@@ -98,6 +100,50 @@ export interface ImageRow {
   verified: number;
   failures: number;
   hourlyUsd?: number;
+  measuredAt: string;
+}
+
+/** One provider's sandbox running the same sample at a fixed interval (results/, tool "sandboxrouter-steady"). */
+export interface SteadyRow {
+  provider: string;
+  name: string;
+  size: MeasuredSize;
+  medianMs: number;
+  maxMs: number;
+  /** How much slower the 95th percentile sample was than the median one (0.04 = 4%): the median across runs. */
+  spread: number;
+  /** Each run's own figure, lowest first. */
+  spreads: number[];
+  runs: number;
+  samples: number;
+  intervalSeconds: number;
+  hourlyUsd?: number;
+  measuredAt: string;
+}
+
+/** One provider's assistant sessions (results/, tool "sandboxrouter-assistant"). Times are medians, in ms from the test machine. */
+export interface AssistantRow {
+  provider: string;
+  name: string;
+  size: MeasuredSize;
+  /** Starting the sandbox plus the first Python call. */
+  firstAnswerMs: number;
+  uploadMs: number;
+  analyseMs: number;
+  downloadMs: number;
+  callMs: number;
+  callP95Ms: number;
+  /** One call after the sandbox sat idle. */
+  idleMs: number;
+  runs: number;
+  calls: number;
+  idleSeconds: number;
+  uploadBytes: number;
+  downloadBytes: number;
+  sessionUsd?: number;
+  hourlyUsd?: number;
+  /** The router sends this provider's files through shell commands: upload and download times are for that route. */
+  filesThroughCommands?: boolean;
   measuredAt: string;
 }
 
@@ -245,6 +291,12 @@ export const site = data as unknown as {
   load: { id: string; n: number; job: string; title: string; blurb: string; rows: LoadRow[] }[];
   agent: AgentRow[];
   image: ImageTableData[];
+  steady: SteadyRow[];
+  /** Every hosted provider's list price for a 2 vCPU / 4 GB sandbox, cheapest first. */
+  priceSpread: { size: { vcpu: number; memoryGb: number }; medianVcpuHourUsd: number; rows: { provider: string; name: string; hourlyUsd: number; vcpuHourUsd: number; tested: boolean }[] };
+  /** Those prices as recorded over time: a new entry whenever one changes. */
+  priceHistory: { date: string; prices: Record<string, number>; note?: string }[];
+  assistant: AssistantRow[];
   priceIndex: { lines: IndexLine[]; history: { date: string; lines: Record<string, { median: number; cheapest: number; provider: string }> }[] };
   tasks: { kinds: {
     id: string; title: string; blurb: string; version: string; repeat: number; phases: { id: string; label: string }[];
