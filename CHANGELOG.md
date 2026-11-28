@@ -10,6 +10,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 - **Benchmark: speed over time.** A new report type (`sandboxrouter-steady`) and the script that writes it (`scripts/steady-bench.ts`): one sandbox per provider is kept for 10 minutes and runs the same one-core job every 10 seconds, timed by the sandbox's own clock. The site ranks providers by how far the 95th percentile sample falls behind the median one, as the median across their runs.
 - **Benchmark: an assistant session.** A new report type (`sandboxrouter-assistant`) and the script that writes it (`scripts/assistant-bench.ts`): one conversation of a chat assistant with a code tool, in one sandbox. It times the first answer (start plus a first Python call), a 4 MB upload, an analysis, a 1 MB download, 20 short calls that must see each other's files, and one call after a minute idle, as seen from the test machine. Every result is checked, and the site lists a provider only when all of its sessions passed.
 
+### Changed
+- **Run Cloud: priced and sized like Modal when `cpuUtilization` is below 1.** Run Cloud bills the larger of the reserved CPU and the CPU used, and a sandbox can now burst above its reservation (`cpuLimit`). The adapter reserves `cpuUtilization` of the size you ask for (at least 1/8 vCPU) and lets it burst to the full size, so ranking prices CPU at that share, as for Modal.
+
 ## 0.18.0 (2026-11-27)
 
 ### Changed
