@@ -4,7 +4,7 @@
 // tool all answer the same way from the same numbers.
 
 /** A job the benchmarks measure. "start" is only starting a sandbox and running one command. */
-export type RecJob = "start" | "short" | "long" | "python" | "download" | "agent" | "repo";
+export type RecJob = "start" | "short" | "long" | "python" | "download" | "agent" | "repo" | "assistant";
 /** What to rank by: lowest cost, shortest time, or both together ("value"). */
 export type RecPriority = "cost" | "speed" | "value";
 type BenchmarkSize = { vcpu: number; memoryGb: number };
@@ -38,6 +38,8 @@ export interface PublishedJob {
   minimumSeconds?: number;
   /** Fee per sandbox started. */
   perSandboxUsd?: number;
+  /** Something about how this number was measured that a reader should know. */
+  note?: string;
   measuredAt: string;
 }
 export interface PublishedLoadRow {
@@ -140,6 +142,7 @@ const LOAD_JOB: Record<RecJob, PublishedLoad["job"]> = {
   download: "start",
   agent: "agents",
   repo: "start",
+  assistant: "start",
 };
 
 const mid = (xs: number[]) => {
@@ -182,6 +185,7 @@ export function recommend(data: PublishedData, opts: RecommendOptions = {}): Rec
       if (!reuse && j.minimumSeconds && j.minimumSeconds > 1) notes.push(`bills at least ${j.minimumSeconds} s per sandbox`);
       if (!reuse && j.perSandboxUsd) notes.push(`$${j.perSandboxUsd} per sandbox started`);
       if (j.limited) notes.push(`${j.limited} reported limit refusals`);
+      if (j.note) notes.push(j.note);
       raw.push({
         provider: id,
         name: j.name,

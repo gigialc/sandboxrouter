@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
-  assistant, ASSISTANT_ANALYSE, ASSISTANT_CALL, ASSISTANT_CALLS, ASSISTANT_FIRST, ASSISTANT_VERSION, assistantFixture, assistantSummary, assistantTable,
+  assistant, ASSISTANT_ANALYSE, ASSISTANT_CALL, ASSISTANT_CALLS, ASSISTANT_FIRST, ASSISTANT_VERSION, assistantFixture, assistantJobs, assistantSummary, assistantTable,
   type AssistantReport, type AssistantSession,
 } from "../src/assistant.js";
 import { validateResult } from "../src/results.js";
@@ -117,5 +117,22 @@ describe("assistant reports", () => {
     expect(table.map((r) => r.provider)).toEqual(["e2b", "modal"]);
     expect(table[1].firstAnswerMs).toBe(1200);
     expect(table[0]).toMatchObject({ runs: 3, calls: ASSISTANT_CALLS, idleSeconds: 60, uploadBytes: 4043648 });
+  });
+
+  it("turns each provider's newest report into a job for recommend: waiting time, session cost, success rate", () => {
+    const jobs = assistantJobs([
+      report({}, [
+        row("modal", [one(), one(), one()]),
+        row("agent37", [one(), one()], { failures: 1 }),
+        row("morph", [], { failures: 3, sessionUsd: undefined }),
+      ]),
+    ]);
+    expect(Object.keys(jobs)).toEqual(["agent37", "modal"]);
+    // first 300 + upload 1000 + analyse 500 + download 400 + calls (200..219) 4190 + after idle 250
+    expect(jobs.modal).toMatchObject({ createMs: 900, taskMs: 6640, taskUsd: 0.002, successRate: 1, runs: 3, ok: 3 });
+    expect(jobs.modal.reusedUsd).toBeGreaterThan(0);
+    expect(jobs.modal.note).toBeUndefined();
+    expect(jobs.agent37.successRate).toBeCloseTo(2 / 3);
+    expect(jobs.agent37.note).toMatch(/shell commands/);
   });
 });
