@@ -5,7 +5,7 @@ import { accountStartFees, benchmarksPublishable, billingRules, CATALOG, DEFAULT
 import type { SpreadResult } from "../src/burst.js";
 import { imageTable, loadImageReports } from "../src/image-bench.js";
 import { loadSteadyReports, steadyTable } from "../src/steady.js";
-import { assistantTable, loadAssistantReports } from "../src/assistant.js";
+import { assistantJobs, assistantTable, loadAssistantReports } from "../src/assistant.js";
 import { agentTable, aggregate, burstTable, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
 import { TASKS } from "../src/task.js";
 import { priceIndex, priceSpread } from "../src/price-index.js";
@@ -365,6 +365,9 @@ const published: PublishedData = {
     }),
   ),
 };
+// The assistant session is its own report type; recommend() ranks it like the other jobs.
+const assistant = assistantJobs(loadAssistantReports("results"));
+if (Object.keys(assistant).length) published.jobs.assistant = Object.fromEntries(Object.entries(assistant).map(([id, j]) => [id, seen(j)]));
 published.dataThrough = dates.sort().at(-1) ?? "";
 writeFileSync("web/src/data/published.json", JSON.stringify(published, null, 2) + "\n");
 writeFileSync(

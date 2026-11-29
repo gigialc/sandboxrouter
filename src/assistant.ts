@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BILLED_VS_LIST } from "./billing.js";
-import { benchmarksPublishable, CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, fixedSize, hourlyCost } from "./catalog.js";
+import { benchmarksPublishable, billingRules, CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, fixedSize, hourlyCost } from "./catalog.js";
 import { median } from "./bench-store.js";
 import { percentile } from "./burst.js";
 import { sizeOf, type Router } from "./router.js";
@@ -339,4 +339,49 @@ export function assistantTable(reports: AssistantReport[]) {
       measuredAt: rep.date,
     }))
     .sort((a, b) => a.firstAnswerMs - b.firstAnswerMs);
+}
+
+/**
+ * For recommend(): each provider's newest report of the current session, as a job. The time is what a
+ * person waits for across the session (every step and call, not the idle minute); the cost is the whole
+ * session, idle minute included.
+ */
+export function assistantJobs(reports: AssistantReport[]) {
+  const latest = new Map<string, { row: AssistantRow; rep: AssistantReport }>();
+  for (const rep of reports) {
+    if (rep.task !== ASSISTANT_VERSION) continue;
+    for (const row of rep.rows) {
+      if (!KNOWN.has(row.provider) || !benchmarksPublishable(row.provider as ProviderId)) continue;
+      const seen = latest.get(row.provider);
+      if (!seen || rep.date > seen.rep.date) latest.set(row.provider, { row, rep });
+    }
+  }
+  const out: Record<string, {
+    name: string; size: { vcpu: number; memoryGb: number }; createMs: number; taskMs: number; taskUsd: number; reusedUsd: number;
+    successRate: number; runs: number; ok: number; minimumSeconds?: number; perSandboxUsd?: number; note?: string; measuredAt: string;
+  }> = {};
+  for (const [provider, { row, rep }] of [...latest.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!row.sessions.length || row.sessionUsd === undefined) continue;
+    const id = provider as ProviderId;
+    const ratio = BILLED_VS_LIST[id]?.ratio ?? 1;
+    const waited = (s: AssistantSession) => s.firstMs + s.uploadMs + s.analyseMs + s.downloadMs + s.callMs.reduce((a, b) => a + b, 0) + s.idleMs;
+    const reused = row.sessions.map((s) => Math.round(taskUsd(id, { ...row.size, cpuUtilization: 0.1 }, s.createMs, s.sessionMs, s.cpuMs, ratio, true, s.maxCoreMs) * 1e9));
+    const rules = billingRules(id);
+    out[provider] = {
+      name: CATALOG.find((c) => c.id === provider)!.name,
+      size: row.size,
+      createMs: median(row.sessions.map((s) => s.createMs))!,
+      taskMs: median(row.sessions.map(waited))!,
+      taskUsd: row.sessionUsd,
+      reusedUsd: median(reused)! / 1e9,
+      successRate: row.sessions.length / rep.runs,
+      runs: rep.runs,
+      ok: row.sessions.length,
+      ...(rules.minSeconds > 1 ? { minimumSeconds: rules.minSeconds } : {}),
+      ...(rules.perSandboxUsd ? { perSandboxUsd: rules.perSandboxUsd } : {}),
+      ...(FILES_THROUGH_COMMANDS.has(provider) ? { note: "files go through shell commands on this provider" } : {}),
+      measuredAt: rep.date,
+    };
+  }
+  return out;
 }

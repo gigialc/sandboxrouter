@@ -7,7 +7,7 @@ import { HOSTED_FEE_PCT, HOSTED_URL, NPM, NPM_URL, OWN_IMAGE_NOTE, REPO, RESULTS
 import { markdownPath, ORIGIN, publicPages } from "@/lib/public-pages";
 
 export const DATA = published as PublishedData;
-export const JOBS = ["start", "short", "long", "python", "download", "agent", "repo"] as const satisfies readonly RecJob[];
+export const JOBS = ["start", "short", "long", "python", "download", "agent", "repo", "assistant"] as const satisfies readonly RecJob[];
 export const PRIORITIES = ["value", "cost", "speed"] as const satisfies readonly RecPriority[];
 
 const JOB_TEXT: Record<RecJob, string> = {
@@ -18,6 +18,7 @@ const JOB_TEXT: Record<RecJob, string> = {
   download: "A 53 MB download over HTTPS.",
   agent: "An agent loop: 10 turns of a 6 s model wait and a short Python tool call; about a minute, mostly idle.",
   repo: "What a coding agent does first: fetch Node 22 and a pinned real TypeScript project, npm ci, typecheck.",
+  assistant: "One conversation of a chat assistant with a code tool: a first Python call, a 4 MB upload, an analysis, a 1 MB download, 20 short calls and one call after a minute idle. Time is what the person waits for; cost is the whole session.",
 };
 const LOAD_TEXT = { start: "Start only", rl: "Quick Python runs (the 1 to 2 second Python job each)", agents: "Parallel agents (the agent loop each)" };
 /** The plan-dependent start fees the numbers leave out, as one sentence naming every provider that has one. */

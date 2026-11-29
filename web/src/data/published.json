@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "dataThrough": "2026-11-28T15:05:23.053Z",
+  "dataThrough": "2026-11-28T18:53:43.434Z",
   "conditionalStartFees": {
     "boat": {
       "minUsd": 0.03,
@@ -1738,6 +1738,239 @@
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-11-17T23:53:49.019Z"
+      }
+    },
+    "assistant": {
+      "agent37": {
+        "name": "Agent37",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1194,
+        "taskMs": 68610,
+        "taskUsd": 0.000325375,
+        "reusedUsd": 0.000233531,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "minimumSeconds": 60,
+        "note": "files go through shell commands on this provider",
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "agentcore": {
+        "name": "Amazon Bedrock AgentCore Code Interpreter",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1420,
+        "taskMs": 30484,
+        "taskUsd": 0.001174394,
+        "reusedUsd": 0.001160648,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "note": "files go through shell commands on this provider",
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "boat": {
+        "name": "Boat",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1593,
+        "taskMs": 4969,
+        "taskUsd": 0.000335,
+        "reusedUsd": 0.00032536,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "note": "files go through shell commands on this provider",
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "cloudflare": {
+        "name": "Cloudflare Sandbox",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 509,
+        "taskMs": 3017,
+        "taskUsd": 0.0013036,
+        "reusedUsd": 0.001285,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "daytona": {
+        "name": "Daytona",
+        "size": {
+          "vcpu": 1,
+          "memoryGb": 1
+        },
+        "createMs": 383,
+        "taskMs": 4137,
+        "taskUsd": 0.0012025,
+        "reusedUsd": 0.001188329,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "e2b": {
+        "name": "E2B",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 0.5
+        },
+        "createMs": 376,
+        "taskMs": 8178,
+        "taskUsd": 0.0021175,
+        "reusedUsd": 0.002069039,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "freestyle": {
+        "name": "Freestyle",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1933,
+        "taskMs": 10034,
+        "taskUsd": 0.002709517,
+        "reusedUsd": 0.002607334,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "lambda": {
+        "name": "AWS Lambda MicroVMs",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 3473,
+        "taskMs": 6617,
+        "taskUsd": 0.004973948,
+        "reusedUsd": 0.004701081,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "maritime": {
+        "name": "Maritime",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 2697,
+        "taskMs": 5898,
+        "taskUsd": 0.00044,
+        "reusedUsd": 0.000403749,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "modal": {
+        "name": "Modal",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 452,
+        "taskMs": 8159,
+        "taskUsd": 0.002180104,
+        "reusedUsd": 0.002161416,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "novita": {
+        "name": "Novita AI Agent Sandbox",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 1
+        },
+        "createMs": 314,
+        "taskMs": 8961,
+        "taskUsd": 0.001596,
+        "reusedUsd": 0.001583848,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "openscale": {
+        "name": "OpenScale Sandboxes",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 1
+        },
+        "createMs": 342,
+        "taskMs": 13239,
+        "taskUsd": 0.000291667,
+        "reusedUsd": 0.000285985,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "sail": {
+        "name": "Sailboxes (Sail Research)",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 741,
+        "taskMs": 14952,
+        "taskUsd": 0.010688639,
+        "reusedUsd": 0.000681092,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "perSandboxUsd": 0.01,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "tensorlake": {
+        "name": "Tensorlake",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 2996,
+        "taskMs": 13025,
+        "taskUsd": 0.001881717,
+        "reusedUsd": 0.001788722,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
+      },
+      "vercel": {
+        "name": "Vercel Sandbox",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 274,
+        "taskMs": 6833,
+        "taskUsd": 0.001672178,
+        "reusedUsd": 0.001637322,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "minimumSeconds": 60,
+        "measuredAt": "2026-11-28T18:53:43.434Z"
       }
     }
   },

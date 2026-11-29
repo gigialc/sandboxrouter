@@ -28,7 +28,7 @@ Usage:
   sandboxrouter providers [--vcpu N] [--memory GB]   price table + which keys are set
   sandboxrouter route     [spec flags] [route flags] dry run: the order providers would be tried
   sandboxrouter quote     [spec/route flags] [--json]  where a create would land and what the run would cost
-  sandboxrouter recommend [--job short|long|python|download|agent|repo|start] [--count N] [--priority value|cost|speed]
+  sandboxrouter recommend [--job short|long|python|download|agent|repo|assistant|start] [--count N] [--priority value|cost|speed]
                           [--reuse] [--provider a,b] [--json]
                           which provider for a job, from the published benchmarks: per successful run, with start
                           times under load for --count 10 and up; --provider limits it to the ones you name
@@ -245,7 +245,7 @@ async function main() {
   }
 
   if (cmd === "recommend") {
-    const jobs = ["start", "short", "long", "python", "download", "agent", "repo"] as const;
+    const jobs = ["start", "short", "long", "python", "download", "agent", "repo", "assistant"] as const;
     const priorities = ["value", "cost", "speed"] as const;
     const job = (values.job ?? "short") as RecJob;
     const priority = (values.priority ?? "value") as RecPriority;
