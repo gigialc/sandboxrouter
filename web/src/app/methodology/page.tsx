@@ -101,8 +101,12 @@ export default function MethodologyPage() {
           </p>
           <p>
             Each provider&apos;s price is written to a history file whenever it differs from the last entry, in the same change
-            that edits the catalog. An entry can be a provider changing its price, a provider being added, or a correction of
-            ours, so the history is not drawn as a line until entries say which they are.
+            that edits the catalog, and each entry carries a note saying what it was. The chart of price over time draws one
+            line per provider from the day we began tracking it. Entries before November 28, 2026 were rebuilt from the
+            catalog&apos;s history in the public repository: the days providers were added are real, and because no provider
+            changed its price in that time, each line is flat at today&apos;s price. A correction of ours (a price we had read
+            wrong) is applied to the whole line and is not shown as a change. The median on any day is across the providers
+            tracked that day, so it also moves when a provider is added.
           </p>
 
           <h2 id="active-cpu">Providers that bill active CPU</h2>

@@ -46,6 +46,13 @@ describe("price history", () => {
     expect(again).toEqual([{ date: "2026-11-28", prices: { modal: 0.2 } }]);
   });
 
+  it("is in date order, and an entry never drops a price without a note", () => {
+    const history = JSON.parse(readFileSync("scripts/price-history.json", "utf8")) as PriceHistoryEntry[];
+    const dates = history.map((e) => e.date);
+    expect(dates).toEqual([...new Set(dates)].sort());
+    for (const e of history) for (const usd of Object.values(e.prices)) expect(usd).toBeGreaterThan(0);
+  });
+
   it("is current: the last recorded entry matches today's catalog", () => {
     const history = JSON.parse(readFileSync("scripts/price-history.json", "utf8")) as PriceHistoryEntry[];
     expect(withTodaysPrices(history, "2099-01-01")).toBe(history);

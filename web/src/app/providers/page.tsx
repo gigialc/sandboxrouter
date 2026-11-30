@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/public-pages";
 import { PageHeader, SectionTitle } from "@/components/chrome";
 import { DesktopTable } from "@/components/DesktopTable";
+import { PriceHistory } from "@/components/PriceHistory";
 import { PriceIndex } from "@/components/PriceIndex";
 import { PriceSpread } from "@/components/PriceSpread";
 import { ProviderTable } from "@/components/ProviderTable";
@@ -17,6 +18,9 @@ export default function ProvidersPage() {
       </div>
       <div className="mt-8 max-w-4xl">
         <PriceSpread />
+      </div>
+      <div className="mt-12 max-w-4xl">
+        <PriceHistory />
       </div>
       <div className="mt-12 max-w-3xl">
         <PriceIndex />
