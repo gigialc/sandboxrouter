@@ -120,5 +120,15 @@ export function withTodaysPrices(history: PriceHistoryEntry[], today: string, ro
   if (last && JSON.stringify(last.prices) === JSON.stringify(prices)) return history;
   // A second change on the same day replaces that day's entry.
   const kept = last?.date === today ? history.slice(0, -1) : history;
-  return [...kept, { date: today, prices }];
+  const note = kept.length ? priceNote(kept.at(-1)!.prices, prices, new Map(rows.map((r) => [r.provider as string, r.name]))) : "";
+  return [...kept, { date: today, prices, ...(note ? { note } : {}) }];
+}
+
+/** What differs between two sets of prices, in words: "E2B $0.1656 to $0.18; added Run Cloud". */
+function priceNote(before: Record<string, number>, after: Record<string, number>, names: Map<string, string>): string {
+  const name = (id: string) => names.get(id) ?? CATALOG.find((c) => c.id === id)?.name ?? id;
+  const moved = Object.keys(after).filter((id) => id in before && before[id] !== after[id]).map((id) => `${name(id)} $${before[id]} to $${after[id]}`);
+  const added = Object.keys(after).filter((id) => !(id in before)).map(name);
+  const removed = Object.keys(before).filter((id) => !(id in after)).map(name);
+  return [...moved, added.length ? `added ${added.join(", ")}` : "", removed.length ? `removed ${removed.join(", ")}` : ""].filter(Boolean).join("; ");
 }

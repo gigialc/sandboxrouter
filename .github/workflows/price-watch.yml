@@ -1,6 +1,8 @@
 name: price-watch
-# Every Monday: compare each provider's pricing page with last week's, and open (or update) one
-# issue listing what changed. The catalog itself is only ever changed by a reviewed PR.
+# Every Monday: compare each provider's pricing page with the last accepted check. When a page changed, open
+# (or update) one draft pull request. Where one amount plainly replaced the one a catalog price came from, the
+# pull request already contains the catalog edit, the regenerated tables and the price-history entry; every
+# other change is listed for a person to read. The catalog only ever changes through a reviewed pull request.
 on:
   schedule:
     - cron: "17 8 * * 1"
@@ -8,6 +10,7 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
 jobs:
   watch:
     if: github.ref == 'refs/heads/main'
@@ -21,15 +24,24 @@ jobs:
       - id: check
         run: |
           set +e
-          node --import tsx scripts/price-watch.ts --update --md > report.md
+          node --import tsx scripts/price-watch.ts --update --apply --md > report.md
           echo "status=$?" >> "$GITHUB_OUTPUT"
           cat report.md
-      - name: Publish changed baseline for review
+      - name: Regenerate what the catalog feeds, and test it
         run: |
-          git add scripts/price-watch.json
-          bash scripts/publish-report.sh price-watch "price-watch: baseline for $(date -u +%F)"
+          if git diff --quiet -- src/catalog.ts; then exit 0; fi
+          node --import tsx scripts/readme-tables.ts --write
+          npm run site:data
+          if npm test > test.log 2>&1; then result="pass"; else result="FAIL (see the workflow run; a test may pin the old price)"; fi
+          printf '\nThe catalog edit was made by the price check, not by a person: read the pricing page before merging. Tests after the edit: %s.\n' "$result" >> report.md
+          tail -n 20 test.log
+      - name: Open or update the draft pull request
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-price-pr.sh
       - name: Open or update the price issue
-        if: steps.check.outputs.status != '0'
+        if: steps.check.outputs.status != '0' && steps.publish.outputs.created != 'pr'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
