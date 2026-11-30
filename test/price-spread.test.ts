@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../src/catalog.js";
-import { priceSpread, withTodaysPrices, type PriceHistoryEntry } from "../src/price-index.js";
+import { priceSpread, priceTrend, withTodaysPrices, type PriceHistoryEntry } from "../src/price-index.js";
 
 describe("priceSpread", () => {
   const spread = priceSpread(["modal"]);
@@ -56,5 +56,24 @@ describe("price history", () => {
   it("is current: the last recorded entry matches today's catalog", () => {
     const history = JSON.parse(readFileSync("scripts/price-history.json", "utf8")) as PriceHistoryEntry[];
     expect(withTodaysPrices(history, "2099-01-01")).toBe(history);
+  });
+});
+
+describe("priceTrend", () => {
+  it("does not move when a provider is added, and moves when one changes its price", () => {
+    const trend = priceTrend([
+      { date: "2026-11-04", prices: { a: 0.2, b: 0.4 } },
+      { date: "2026-11-10", prices: { a: 0.2, b: 0.4, c: 0.02 }, note: "Added C" },
+      { date: "2026-11-20", prices: { a: 0.1, b: 0.4, c: 0.02 } },
+    ]);
+    // Today: the median of 0.1, 0.4 and 0.02 is 0.1, per vCPU 0.05.
+    expect(trend.map((t) => t.vcpuHourUsd)).toEqual([0.1, 0.1, 0.05]);
+    expect(trend.map((t) => t.providers)).toEqual([2, 3, 3]);
+    expect(trend[1].note).toBe("Added C");
+  });
+
+  it("ends at the spread's median", () => {
+    const history = JSON.parse(readFileSync("scripts/price-history.json", "utf8")) as PriceHistoryEntry[];
+    expect(priceTrend(history).at(-1)!.vcpuHourUsd).toBeCloseTo(priceSpread().medianVcpuHourUsd, 6);
   });
 });

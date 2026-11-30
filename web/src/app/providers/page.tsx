@@ -16,10 +16,8 @@ export default function ProvidersPage() {
       <div id="providers" className="scroll-mt-20">
         <PageHeader kicker="Providers" title="What a sandbox costs, everywhere" />
       </div>
-      <div className="mt-8 max-w-4xl">
+      <div className="mt-8 grid gap-x-16 gap-y-12 xl:grid-cols-2">
         <PriceSpread />
-      </div>
-      <div className="mt-12 max-w-4xl">
         <PriceHistory />
       </div>
       <div className="mt-12 max-w-3xl">
