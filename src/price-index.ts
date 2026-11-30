@@ -132,3 +132,37 @@ function priceNote(before: Record<string, number>, after: Record<string, number>
   const removed = Object.keys(before).filter((id) => !(id in after)).map(name);
   return [...moved, added.length ? `added ${added.join(", ")}` : "", removed.length ? `removed ${removed.join(", ")}` : ""].filter(Boolean).join("; ");
 }
+
+export interface PriceTrendPoint {
+  date: string;
+  /** The price level per vCPU-hour from this date until the next point. */
+  vcpuHourUsd: number;
+  /** Providers tracked on this date. */
+  providers: number;
+  note?: string;
+}
+
+/**
+ * One line from the history: the median list price per vCPU-hour over time, moving only when a provider
+ * changes its price. The last point is the median across every provider tracked today. Going back, each step
+ * is scaled by how the median moved among the providers present on both sides of it, so adding a provider
+ * (which changes who is counted, not what anything costs) does not move the line.
+ */
+export function priceTrend(history: PriceHistoryEntry[]): PriceTrendPoint[] {
+  if (!history.length) return [];
+  const mid = (values: number[]) => median(values.map((v) => v * 1e6))! / 1e6;
+  const levels: number[] = new Array(history.length);
+  levels[history.length - 1] = mid(Object.values(history.at(-1)!.prices)) / SPREAD_SIZE.vcpu;
+  for (let i = history.length - 2; i >= 0; i--) {
+    const common = Object.keys(history[i].prices).filter((id) => id in history[i + 1].prices);
+    const before = common.length ? mid(common.map((id) => history[i].prices[id])) : 0;
+    const after = common.length ? mid(common.map((id) => history[i + 1].prices[id])) : 0;
+    levels[i] = before > 0 && after > 0 ? levels[i + 1] * (before / after) : levels[i + 1];
+  }
+  return history.map((e, i) => ({
+    date: e.date,
+    vcpuHourUsd: Math.round(levels[i] * 1e6) / 1e6,
+    providers: Object.keys(e.prices).length,
+    ...(e.note ? { note: e.note } : {}),
+  }));
+}
