@@ -1,17 +1,22 @@
 // Weekly price check. Fetches every provider's pricing page and compares the dollar amounts on it
 // with the last run (scripts/price-watch.json), and flags catalog prices checked too long ago.
-// It never edits the catalog: a changed page means a person reads it and updates src/catalog.ts.
+// With --apply it proposes the catalog edit where one amount plainly replaced another (scripts/price-proposals.ts);
+// the weekly workflow puts that in a draft pull request. Every other change means a person reads the page.
 //
 // Run:    node --import tsx scripts/price-watch.ts            report only, exit 1 if anything needs a look
 //         node --import tsx scripts/price-watch.ts --update   also save today's amounts as the new baseline
+//         node --import tsx scripts/price-watch.ts --apply    also edit src/catalog.ts where a price moved and the new one is unambiguous
 //         add --md to print the report as Markdown (used by the weekly GitHub workflow)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { CATALOG } from "../src/catalog.js";
+import { applyToCatalog, readChange, type Proposal } from "./price-proposals.js";
 
 const BASELINE = new URL("./price-watch.json", import.meta.url);
 const STALE_DAYS = 45;
 const update = process.argv.includes("--update");
 const md = process.argv.includes("--md");
+const apply = process.argv.includes("--apply");
+const CATALOG_FILE = new URL("../src/catalog.ts", import.meta.url);
 
 type Entry = { url: string; amounts: string[]; seen: string };
 const base: Record<string, Entry> = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};
@@ -45,6 +50,8 @@ async function fetchPage(url: string): Promise<string> {
 
 const today = new Date().toISOString().slice(0, 10);
 const changed: string[] = [];
+const proposed: string[] = [];
+const edits: { id: string; proposals: Proposal[] }[] = [];
 const unreadable: string[] = [];
 const stale: string[] = [];
 const next: Record<string, Entry> = { ...base };
@@ -71,18 +78,44 @@ await Promise.all(
       const added = now.filter((a) => !prev.amounts.includes(a));
       const removed = prev.amounts.filter((a) => !now.includes(a));
       if (added.length || removed.length) {
-        changed.push(`${c.id}: ${url} changed since ${prev.seen}. New: ${added.join(", ") || "none"}. Gone: ${removed.join(", ") || "none"}.`);
+        const { proposals, unclear, unmatched } = readChange(c.pricing as unknown as Record<string, unknown>, prev.amounts, now);
+        for (const p of proposals) proposed.push(`${c.id}: ${p.field} ${p.from} → ${p.to} (the page had ${p.oldAmount} ${p.unit}, now ${p.newAmount}). ${url}`);
+        if (proposals.length) edits.push({ id: c.id, proposals });
+        const moved = [
+          unclear.length ? ` A price moved and needs reading: ${unclear.join("; ")}.` : "",
+          unmatched.length ? ` Not checked, because the catalog's ${unmatched.join(" and ")} is not an amount on the page: read it.` : "",
+          !unclear.length && !unmatched.length && !proposals.length ? " The catalog's prices are still on the page." : "",
+        ].join("");
+        changed.push(`${c.id}: ${url} changed since ${prev.seen}. New: ${added.join(", ") || "none"}. Gone: ${removed.join(", ") || "none"}.${moved}`);
+      } else {
+        // Unchanged: keep the entry as it was, so the baseline file only changes when a page does.
+        next[c.id] = prev;
+        return;
       }
     }
     next[c.id] = { url, amounts: now, seen: today };
   }),
 );
 
-for (const list of [changed, unreadable, stale]) list.sort();
+// Edit the catalog for the proposals that can be written without guessing; the rest stay in the report.
+const applied: string[] = [];
+if (apply && edits.length) {
+  let source = readFileSync(CATALOG_FILE, "utf8");
+  for (const e of edits.sort((a, b) => a.id.localeCompare(b.id))) {
+    const out = applyToCatalog(source, e.id, e.proposals, today);
+    if (out) {
+      source = out;
+      applied.push(e.id);
+    }
+  }
+  if (applied.length) writeFileSync(CATALOG_FILE, source);
+}
+for (const list of [changed, proposed, unreadable, stale]) list.sort();
 const section = (title: string, items: string[]) =>
   items.length ? `${md ? `### ${title}` : title}\n${items.map((i) => `- ${i}`).join("\n")}\n` : "";
 const report = [
   md ? `Price check, ${today}. ${changed.length} changed, ${stale.length} stale, ${unreadable.length} to check by hand.\n` : "",
+  section(apply ? `Proposed catalog edits (${applied.length ? `applied for ${applied.join(", ")}` : "none could be applied automatically"})` : "Proposed catalog edits", proposed),
   section("Pricing pages that changed (update src/catalog.ts if a list price moved)", changed),
   section(`Catalog prices older than ${STALE_DAYS} days`, stale),
   section("Pages to check by hand", unreadable),

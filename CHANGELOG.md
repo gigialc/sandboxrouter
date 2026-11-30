@@ -13,6 +13,7 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 - **Benchmark: an assistant session.** A new report type (`sandboxrouter-assistant`) and the script that writes it (`scripts/assistant-bench.ts`): one conversation of a chat assistant with a code tool, in one sandbox. It times the first answer (start plus a first Python call), a 4 MB upload, an analysis, a 1 MB download, 20 short calls that must see each other's files, and one call after a minute idle, as seen from the test machine. Every result is checked, and the site lists a provider only when all of its sessions passed.
 
 ### Changed
+- **The weekly price check proposes the catalog edit.** When a provider's pricing page changes, the Monday job now opens one draft pull request instead of an issue. Where one amount plainly replaced the one a catalog price came from, the pull request already has the catalog edit, the regenerated tables and the price-history entry (`scripts/price-proposals.ts`); every other change is listed for a person to read. History entries now carry a note saying what moved, and the baseline file only changes when a page does.
 - **Run Cloud: priced and sized like Modal when `cpuUtilization` is below 1.** Run Cloud bills the larger of the reserved CPU and the CPU used, and a sandbox can now burst above its reservation (`cpuLimit`). The adapter reserves `cpuUtilization` of the size you ask for (at least 1/8 vCPU) and lets it burst to the full size, so ranking prices CPU at that share, as for Modal.
 
 ## 0.18.0 (2026-11-27)
