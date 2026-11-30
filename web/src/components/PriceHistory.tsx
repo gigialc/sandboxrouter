@@ -72,15 +72,15 @@ export function PriceHistory() {
     <div>
       <div className="text-[11px] uppercase tracking-[0.12em] text-muted">Price over time</div>
       <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-1">
-        <span className="font-mono text-[40px] leading-none tnum text-ink">
+        <span className="font-mono text-[40px] leading-none tnum text-ink">{usd(now)}</span>
+        <span className="text-[14px] text-muted">per vCPU-hour, median</span>
+        <span className="font-mono text-[14px] tnum text-ink">
           {moved ? `${change < 0 ? "▼" : "▲"} ${Math.abs(change * 100).toFixed(1)}%` : "0.0%"}
         </span>
         <span className="text-[14px] text-muted">since {day(start)}</span>
       </div>
       <p className="mt-2 text-[13px] text-muted">
-        {moved
-          ? `The median list price went from ${usd(first)} to ${usd(now)} per vCPU-hour.`
-          : `No provider has changed its list price since we began tracking. The median is ${usd(now)} per vCPU-hour.`}
+        {moved ? `Up from ${usd(first)} when we began tracking.`.replace("Up", change < 0 ? "Down" : "Up") : "No provider has changed its list price since we began tracking."}
       </p>
 
       <div
