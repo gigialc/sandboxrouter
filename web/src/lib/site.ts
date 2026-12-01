@@ -296,8 +296,6 @@ export const site = data as unknown as {
   priceSpread: { size: { vcpu: number; memoryGb: number }; medianVcpuHourUsd: number; rows: { provider: string; name: string; hourlyUsd: number; vcpuHourUsd: number; tested: boolean }[] };
   /** Those prices as recorded over time: a new entry whenever one changes. */
   priceHistory: { date: string; prices: Record<string, number>; note?: string }[];
-  /** The history as one line: the median per vCPU-hour, moving only when a provider changes its price. */
-  priceTrend: { date: string; vcpuHourUsd: number; providers: number; note?: string }[];
   assistant: AssistantRow[];
   priceIndex: { lines: IndexLine[]; history: { date: string; lines: Record<string, { median: number; cheapest: number; provider: string }> }[] };
   tasks: { kinds: {
