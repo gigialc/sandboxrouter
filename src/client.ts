@@ -94,6 +94,138 @@ export class Client {
   sandbox(id: string): RemoteSandbox {
     return new RemoteSandbox(this, id, id.split(":")[0]);
   }
+
+  /**
+   * Workspaces, on the hosted service: a computer with an id that outlives any one sandbox. It sleeps
+   * when nothing has used it for a while and wakes on the next call, with its files as you left them.
+   *
+   *   const ws = await sr.workspaces.create({ name: "my desk" });
+   *   await ws.exec("echo hello > note.txt");
+   *   // ...hours later, from anywhere:
+   *   const again = sr.workspaces.get(ws.id);
+   *   console.log((await again.exec("cat note.txt")).stdout);
+   */
+  readonly workspaces = {
+    create: async (opts: WorkspaceOptions = {}): Promise<RemoteWorkspace> => {
+      const info = await this.json<WorkspaceInfo>("POST", "/v1/workspaces", opts);
+      return new RemoteWorkspace(this, info.id, info);
+    },
+    list: async (): Promise<WorkspaceInfo[]> => (await this.json<{ workspaces: WorkspaceInfo[] }>("GET", "/v1/workspaces")).workspaces,
+    /** A handle to a workspace you already have. No request is made until you use it. */
+    get: (id: string): RemoteWorkspace => new RemoteWorkspace(this, id),
+  };
+}
+
+/** What a workspace is created with: a sandbox's size and routing options, plus how it sleeps and what it keeps. */
+export interface WorkspaceOptions extends Pick<SandboxSpec, "vcpu" | "memoryGb" | "image" | "env">, Pick<RouteOptions, "provider" | "strategy" | "fallback" | "maxHourlyUsd"> {
+  name?: string;
+  /** Seconds without a call before it sleeps. Default 300, at least 60. */
+  idleSeconds?: number;
+  /** "price": when it goes idle, move it to a provider that is much cheaper. Default "off". */
+  autoMove?: "off" | "price";
+  /** The folder snapshots and moves carry. Default: the folder commands run in. */
+  folder?: string;
+}
+
+export interface WorkspaceInfo {
+  id: string;
+  name: string;
+  state: "awake" | "asleep" | "gone";
+  provider: string;
+  size: { vcpu: number; memoryGb: number };
+  idleSeconds: number;
+  autoMove: "off" | "price";
+  /** What it is charged per hour right now: 0 while asleep. */
+  hourlyUsd: number;
+  costUsd: number;
+  /** Billed awake periods so far: the first start, each wake, each move or restore. */
+  sessions: number;
+  createdAt: string;
+  lastUsedAt: string;
+  folder?: string;
+  /** The copy of its folder kept outside the provider, from the last time it went to sleep. */
+  snapshot: { at: string; bytes: number } | null;
+  /** Why the last attempt left no new snapshot. */
+  snapshotNote?: string;
+  sleptAt?: string;
+  /** When a sleeping workspace is deleted if nothing wakes it. */
+  deletedIfAsleepUntil?: string;
+}
+
+/** What a call adds when the workspace was asleep, or had to be rebuilt from its snapshot on another provider. */
+export interface WorkspaceWake {
+  woke: boolean;
+  wakeMs?: number;
+  restored?: { from: string; to: string; snapshotAt: string; folder: string };
+}
+
+/** A workspace on the hosted service. Calls wake it when it sleeps. */
+export class RemoteWorkspace {
+  /**
+   * @internal
+   * @param created What the create call answered, when this handle came from `workspaces.create`.
+   */
+  constructor(
+    private readonly client: Client,
+    readonly id: string,
+    readonly created?: WorkspaceInfo,
+  ) {}
+
+  private path(suffix = "") {
+    return `/v1/workspaces/${encodeURIComponent(this.id)}${suffix}`;
+  }
+
+  private async json<T>(method: string, suffix = "", body?: unknown): Promise<T> {
+    return (await this.client.request(method, this.path(suffix), body)).json() as Promise<T>;
+  }
+
+  /** Its state, provider and cost now. */
+  info(): Promise<WorkspaceInfo> {
+    return this.json("GET");
+  }
+
+  /** Run a command, waking the workspace first if it sleeps. `woke` and `restored` say what that took. */
+  exec(cmd: string, opts: Pick<ExecOptions, "cwd" | "env" | "timeoutSeconds"> = {}): Promise<ExecResult & WorkspaceWake> {
+    return this.json("POST", "/exec", { cmd, ...opts });
+  }
+
+  async writeFile(path: string, content: string | Uint8Array): Promise<void> {
+    const data = typeof content === "string" ? new TextEncoder().encode(content) : content;
+    await this.client.request("PUT", this.path(`/files?path=${encodeURIComponent(path)}`), data);
+  }
+
+  async readFile(path: string): Promise<Uint8Array> {
+    const res = await this.client.request("GET", this.path(`/files?path=${encodeURIComponent(path)}`), undefined, "application/octet-stream");
+    return new Uint8Array(await res.arrayBuffer());
+  }
+
+  async readText(path: string): Promise<string> {
+    return new TextDecoder().decode(await this.readFile(path));
+  }
+
+  /** Put it to sleep now: paused, files kept, nothing charged until the next call. */
+  sleep(): Promise<WorkspaceInfo> {
+    return this.json("POST", "/sleep");
+  }
+
+  wake(): Promise<WorkspaceInfo & WorkspaceWake> {
+    return this.json("POST", "/wake");
+  }
+
+  /** Save its folder outside the provider now. One is also taken every time it goes to sleep. */
+  snapshot(): Promise<WorkspaceInfo> {
+    return this.json("POST", "/snapshot");
+  }
+
+  /** Move it to another provider (the cheapest other one when none is named). Its folder is copied; the id stays. */
+  move(opts: { provider?: string } = {}): Promise<WorkspaceInfo & { moved: { from: string; to: string; folder: string; movedTo: string; bytes: number } }> {
+    return this.json("POST", "/move", opts);
+  }
+
+  /** Delete the workspace, its sandbox and its snapshot. */
+  async delete(): Promise<void> {
+    await this.client.request("DELETE", this.path());
+  }
 }
 
 const DEFAULT_URL = "http://127.0.0.1:8787";
