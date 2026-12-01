@@ -135,6 +135,20 @@ await a.kill();
 
 `router.move(sandbox)` starts a sandbox on another provider, copies the working folder across and kills the old one. `router.copy(a, b)` copies between two sandboxes you already have. Both work across any two providers, and on the hosted `Client` too.
 
+### Workspaces (hosted)
+
+On the hosted service, a workspace is a computer with an id that outlives any one sandbox. It sleeps when nothing has used it for `idleSeconds` and wakes on the next call, with its files as you left them; it is charged only while awake.
+
+```ts
+const sr = new Client({ baseUrl: "https://api.sandboxrouter.ai", apiKey });
+const ws = await sr.workspaces.create({ name: "my desk", idleSeconds: 300 });
+await ws.exec("echo hello > note.txt");
+await ws.sleep();
+const r = await sr.workspaces.get(ws.id).exec("cat note.txt"); // wakes it: r.woke is true
+```
+
+Each time it goes to sleep, its folder is saved outside the provider. If that provider cannot wake it later, the next call rebuilds it on another provider from that snapshot and says so in `restored`. `move({ provider })` moves it on request, and `autoMove: "price"` lets it move by itself to a much cheaper provider when it goes idle. Moves and restores carry the folder only (the one commands run in, or `folder`), not system packages or running processes.
+
 ```ts
 let sbx = await router.create({ vcpu: 2, memoryGb: 4 });
 await sbx.exec("git clone https://github.com/me/app && cd app && npm ci");
