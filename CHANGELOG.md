@@ -2,7 +2,7 @@
 
 All notable changes. Versions follow [semver](https://semver.org/); while the version is 0.x, a minor bump can change the API.
 
-## Unreleased
+## 0.19.0 (2026-12-01)
 
 ### Added
 - **Workspaces on the hosted `Client`.** `client.workspaces.create()`, `.list()` and `.get(id)` return a `RemoteWorkspace`: a computer on the hosted service with an id that outlives any one sandbox. It sleeps when idle and wakes on the next call (`exec`, `readFile`, `writeFile`), and has `sleep()`, `wake()`, `snapshot()`, `move()` and `delete()`. A call reports `woke`, and `restored` when the workspace was rebuilt from its snapshot on another provider. Your own `sandboxrouter serve` does not have workspaces.
