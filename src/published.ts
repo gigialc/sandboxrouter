@@ -5,7 +5,7 @@ import type { PublishedData } from "./recommend.js";
 
 export const PUBLISHED: PublishedData = {
   "schema": 1,
-  "dataThrough": "2026-11-28T18:53:43.434Z",
+  "dataThrough": "2026-12-01T16:27:15.687Z",
   "conditionalStartFees": {
     "boat": {
       "minUsd": 0.03,
@@ -1976,6 +1976,175 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "minimumSeconds": 60,
         "measuredAt": "2026-11-28T18:53:43.434Z"
+      }
+    },
+    "browser": {
+      "boat": {
+        "name": "Boat",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1574,
+        "taskMs": 130554,
+        "taskUsd": 0.000665,
+        "reusedUsd": 0.000073385,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "cloudflare": {
+        "name": "Cloudflare Sandbox",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1152,
+        "taskMs": 65517,
+        "taskUsd": 0.0029388,
+        "reusedUsd": 0.00139068,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "freestyle": {
+        "name": "Freestyle",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1009,
+        "taskMs": 47062,
+        "taskUsd": 0.001855833,
+        "reusedUsd": 0.000643455,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "lambda": {
+        "name": "AWS Lambda MicroVMs",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 3626,
+        "taskMs": 44558,
+        "taskUsd": 0.003432724,
+        "reusedUsd": 0.000773834,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "maritime": {
+        "name": "Maritime",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1424,
+        "taskMs": 42678,
+        "taskUsd": 0.000268889,
+        "reusedUsd": 0.000097906,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "modal": {
+        "name": "Modal",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 463,
+        "taskMs": 35088,
+        "taskUsd": 0.0023796,
+        "reusedUsd": 0.000758299,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "morph": {
+        "name": "Morph Cloud",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1293,
+        "taskMs": 68351,
+        "taskUsd": 0.001972222,
+        "reusedUsd": 0.000627111,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "openscale": {
+        "name": "OpenScale Sandboxes",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 1
+        },
+        "createMs": 519,
+        "taskMs": 105805,
+        "taskUsd": 0.00042,
+        "reusedUsd": 0.000117802,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "sail": {
+        "name": "Sailboxes (Sail Research)",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 986,
+        "taskMs": 46067,
+        "taskUsd": 0.010656917,
+        "reusedUsd": 0.000351058,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "perSandboxUsd": 0.01,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "tensorlake": {
+        "name": "Tensorlake",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1642,
+        "taskMs": 36315,
+        "taskUsd": 0.001354528,
+        "reusedUsd": 0.000843167,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
+      },
+      "vercel": {
+        "name": "Vercel Sandbox",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 308,
+        "taskMs": 51287,
+        "taskUsd": 0.0038048,
+        "reusedUsd": 0.001678061,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "minimumSeconds": 60,
+        "measuredAt": "2026-12-01T16:27:15.687Z"
       }
     }
   },

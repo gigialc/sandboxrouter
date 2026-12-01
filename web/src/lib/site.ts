@@ -121,6 +121,28 @@ export interface SteadyRow {
   measuredAt: string;
 }
 
+/** One provider's browser sessions (results/, tool "sandboxrouter-browser"). Times are medians, in ms. */
+export interface BrowserRow {
+  provider: string;
+  name: string;
+  size: MeasuredSize;
+  /** Starting the sandbox plus installing a browser in its stock image. */
+  readyMs: number;
+  launchMs: number;
+  /** First load of a real page. */
+  pageMs: number;
+  reloadMs: number;
+  /** Building, filtering and sorting a table in a page. */
+  workMs: number;
+  screenshotMs: number;
+  /** The browser task alone. */
+  taskMs: number;
+  sessionUsd?: number;
+  taskUsd?: number;
+  sessions: number;
+  measuredAt: string;
+}
+
 /** One provider's assistant sessions (results/, tool "sandboxrouter-assistant"). Times are medians, in ms from the test machine. */
 export interface AssistantRow {
   provider: string;
@@ -297,6 +319,7 @@ export const site = data as unknown as {
   /** Those prices as recorded over time: a new entry whenever one changes. */
   priceHistory: { date: string; prices: Record<string, number>; note?: string }[];
   assistant: AssistantRow[];
+  browser: { rows: BrowserRow[]; noBrowser: { provider: string; name: string }[] };
   priceIndex: { lines: IndexLine[]; history: { date: string; lines: Record<string, { median: number; cheapest: number; provider: string }> }[] };
   tasks: { kinds: {
     id: string; title: string; blurb: string; version: string; repeat: number; phases: { id: string; label: string }[];

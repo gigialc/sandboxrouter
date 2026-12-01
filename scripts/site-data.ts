@@ -6,6 +6,7 @@ import type { SpreadResult } from "../src/burst.js";
 import { imageTable, loadImageReports } from "../src/image-bench.js";
 import { loadSteadyReports, steadyTable } from "../src/steady.js";
 import { assistantJobs, assistantTable, loadAssistantReports } from "../src/assistant.js";
+import { browserJobs, browserTable, loadBrowserReports } from "../src/browser.js";
 import { agentTable, aggregate, burstTable, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
 import { TASKS } from "../src/task.js";
 import { priceIndex, priceSpread } from "../src/price-index.js";
@@ -273,6 +274,8 @@ const data = {
   steady: steadyTable(loadSteadyReports("results")),
   // One conversation of a chat assistant with a code tool: first answer, a file up and down, short calls, a call after idle.
   assistant: assistantTable(loadAssistantReports("results")),
+  // An agent that browses: a working browser in a stock image, real pages, work in a page, a screenshot.
+  browser: browserTable(loadBrowserReports("results")),
   // Today's price index, and how it has moved (scripts/price-index.json, recorded daily when it changes).
   // Every hosted provider's list price for the same sandbox today, and how those prices have been recorded over time.
   priceSpread: priceSpread(),
@@ -368,6 +371,8 @@ const published: PublishedData = {
 // The assistant session is its own report type; recommend() ranks it like the other jobs.
 const assistant = assistantJobs(loadAssistantReports("results"));
 if (Object.keys(assistant).length) published.jobs.assistant = Object.fromEntries(Object.entries(assistant).map(([id, j]) => [id, seen(j)]));
+const browsing = browserJobs(loadBrowserReports("results"));
+if (Object.keys(browsing).length) published.jobs.browser = Object.fromEntries(Object.entries(browsing).map(([id, j]) => [id, seen(j)]));
 published.dataThrough = dates.sort().at(-1) ?? "";
 writeFileSync("web/src/data/published.json", JSON.stringify(published, null, 2) + "\n");
 writeFileSync(

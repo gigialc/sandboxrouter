@@ -9,6 +9,7 @@ import { Finder } from "@/components/Finder";
 import { ImageTable } from "@/components/ImageTable";
 import { SteadyTable } from "@/components/SteadyTable";
 import { AssistantTable } from "@/components/AssistantTable";
+import { BrowserTable } from "@/components/BrowserTable";
 import { LoadTable } from "@/components/LoadTable";
 import { TaskTable } from "@/components/TaskTable";
 import { UseCaseTable } from "@/components/UseCaseTable";
@@ -226,6 +227,20 @@ export default function BenchmarksPage() {
                   content: (
         <Section id="assistant" title="An assistant session" how="assistant" line="One conversation of a chat assistant with a code tool: the first answer, a file in, a file out, many short calls, and a call after a quiet minute.">
           <AssistantTable />
+        </Section>
+                  ),
+                },
+              ]
+            : []),
+
+          ...(site.browser.rows.length > 0
+            ? [
+                {
+                  id: "browser",
+                  label: "Browser",
+                  content: (
+        <Section id="browser" title="A browsing agent" how="browser" line="Headless Chromium in each provider's stock sandbox: how long until it works, how fast it loads real pages and works in one, and what the task costs.">
+          <BrowserTable />
         </Section>
                   ),
                 },

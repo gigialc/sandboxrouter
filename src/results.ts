@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { steadySummary } from "./steady.js";
 import { assistantSummary } from "./assistant.js";
+import { browserSummary } from "./browser.js";
 import { join, relative } from "node:path";
 import { benchmarksPublishable, CATALOG } from "./catalog.js";
 import { CHECK_STEPS } from "./check.js";
@@ -398,6 +399,41 @@ export function validateResult(j: any, now = Date.now()): string[] {
       }
       if (r.sessionUsd !== undefined && !isNum(r.sessionUsd, 0, 1000)) out.push(`${r.provider}: sessionUsd is out of range`);
       if (r.hourlyUsd !== undefined && !isNum(r.hourlyUsd, 0, 1000)) out.push(`${r.provider}: hourlyUsd is out of range`);
+      if ("error" in r || "lastError" in r) out.push(`${r.provider}: errors must not be shared (they can hold account details)`);
+    }
+  } else if (j.tool === "sandboxrouter-browser") {
+    add(checkDate(j.date, now));
+    add(checkLabel(j.label));
+    add(checkBy(j.by));
+    if (typeof j.task !== "string" || !j.task) out.push("task must be the browser task's version, e.g. \"browser-v1\"");
+    if (!isSize(j.spec)) out.push("spec must record the requested size");
+    if (!Number.isInteger(j.runs) || !isNum(j.runs, 3, 100)) out.push("runs must be at least 3 sessions");
+    if (!Number.isInteger(j.pages) || !isNum(j.pages, 1, 100) || !Number.isInteger(j.reloads) || !isNum(j.reloads, 1, 100)) out.push("pages and reloads must record how many pages were loaded");
+    if (!Array.isArray(j.rows) || !j.rows.length) out.push("rows is empty");
+    for (const r of Array.isArray(j.rows) ? j.rows : []) {
+      provider(r?.provider, "row provider");
+      if (noBench(r?.provider)) out.push(`${r.provider}: ${NO_BENCH}`);
+      if (!isSize(r?.size)) out.push(`${r?.provider}: invalid sandbox size`);
+      const sessions = Array.isArray(r?.sessions) ? r.sessions : undefined;
+      const times = ["createMs", "setupMs", "launchMs", "workMs", "screenshotMs", "taskMs"] as const;
+      const list = (v: unknown, n: number) => Array.isArray(v) && v.length === n && v.every((x) => isNum(x, 1, MAX_MS));
+      const whole = (s: any) =>
+        times.every((k) => isNum(s?.[k], 1, MAX_MS)) && list(s.pageMs, j.pages) && list(s.reloadMs, j.reloads) && isNum(s.screenshotBytes, 1, 1e9) &&
+        (s.cpuMs === undefined || isNum(s.cpuMs, 0, MAX_MS * 1024)) && (s.maxCoreMs === undefined || isNum(s.maxCoreMs, 0, MAX_MS));
+      if (!sessions || !sessions.every(whole)) {
+        out.push(`${r?.provider}: every session must list its times (1 ms to 15 min), one per page and one per reload`);
+        continue;
+      }
+      if (!isCount(r.failures, j.runs) || sessions.length + r.failures !== j.runs) out.push(`${r.provider}: sessions plus failures must equal the sessions asked for`);
+      const stopped = r.failedAt === undefined ? 0 : ["create", "setup", "browse"].reduce((n, k) => n + (r.failedAt[k] ?? 0), 0);
+      if (r.failedAt !== undefined && (typeof r.failedAt !== "object" || Object.keys(r.failedAt).some((k) => !["create", "setup", "browse"].includes(k)) || stopped !== r.failures)) {
+        out.push(`${r.provider}: failedAt must count the failures by step (create, setup, browse)`);
+      }
+      const want = browserSummary(sessions) as Record<string, number | undefined>;
+      for (const k of ["readyMs", "launchMs", "pageMs", "reloadMs", "workMs", "screenshotMs", "taskMs"]) {
+        if (r[k] !== want[k]) out.push(`${r.provider}: ${k} does not match the sessions`);
+      }
+      for (const k of ["sessionUsd", "taskUsd", "hourlyUsd"]) if (r[k] !== undefined && !isNum(r[k], 0, 1000)) out.push(`${r.provider}: ${k} is out of range`);
       if ("error" in r || "lastError" in r) out.push(`${r.provider}: errors must not be shared (they can hold account details)`);
     }
   } else {

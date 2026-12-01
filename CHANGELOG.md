@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow [semver](https://semver.org/); while the version is 0.x, a minor bump can change the API.
 
+## Unreleased
+
+### Added
+- **Benchmark: a browsing agent.** A new report type (`sandboxrouter-browser`) and the script that writes it (`scripts/browser-bench.ts`): in each provider's stock sandbox, install headless Chromium with Playwright, open three real pages, reload one five times, filter and sort a table in a page, and take a full-page screenshot. It records the time to a working browser, each step, and the cost of the task and of the whole session. Stock images that cannot be given a browser are named, not counted as failures. `recommend({ job: "browser" })` and `sandboxrouter recommend --job browser` rank it.
+
 ## 0.19.0 (2026-12-01)
 
 ### Added
