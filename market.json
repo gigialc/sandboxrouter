@@ -1,0 +1,83 @@
+{
+  "basket": [
+    "short",
+    "python",
+    "repo"
+  ],
+  "series": [
+    {
+      "date": "2026-11-18",
+      "usd": 0.000069095,
+      "providers": 7,
+      "matched": 0
+    },
+    {
+      "date": "2026-11-25",
+      "usd": 0.000079452,
+      "providers": 6,
+      "matched": 6
+    }
+  ],
+  "best": null,
+  "names": {
+    "agentcore": "Amazon Bedrock AgentCore Code Interpreter",
+    "daytona": "Daytona",
+    "e2b": "E2B",
+    "maritime": "Maritime",
+    "openscale": "OpenScale Sandboxes",
+    "sail": "Sailboxes (Sail Research)"
+  },
+  "days": [
+    {
+      "date": "2026-11-18",
+      "runs": 3,
+      "costs": {
+        "agentcore": {
+          "short": 0.000142439
+        },
+        "daytona": {
+          "short": 0.000037
+        },
+        "e2b": {
+          "short": 0.00015125
+        },
+        "lambda": {
+          "short": 0.000560445
+        },
+        "maritime": {
+          "short": 0.000024444
+        },
+        "openscale": {
+          "short": 0.000019444
+        },
+        "sail": {
+          "short": 0.000090806
+        }
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "runs": 3,
+      "costs": {
+        "agentcore": {
+          "short": 0.000128517
+        },
+        "daytona": {
+          "short": 0.0000555
+        },
+        "e2b": {
+          "short": 0.0001815
+        },
+        "maritime": {
+          "short": 0.000030556
+        },
+        "openscale": {
+          "short": 0.000019444
+        },
+        "sail": {
+          "short": 0.000103403
+        }
+      }
+    }
+  ]
+}
