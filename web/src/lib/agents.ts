@@ -238,6 +238,7 @@ export function llmsTxt(): string {
 
 - **Choosing a sandbox provider.** Compare create timings and request bursts. The benchmark archive contains older workload and real-agent results. Workload rankings require the newer verification scripts. ${START_FEE_TEXT}
 - **Running agent code in a sandbox.** One API over many providers; if one can't start a sandbox, the next one does: \`npm i ${NPM}\`.
+- **Keeping a computer between sessions.** On the hosted key, a workspace has an id and files that outlive any one sandbox: it sleeps when idle, wakes on the next call, is charged only while awake, and is rebuilt on another provider if its own fails. \`POST ${HOSTED_URL}/v1/workspaces\`; the calls are in ${HOSTED_URL}/auth.md.
 
 ## How an agent should use it
 

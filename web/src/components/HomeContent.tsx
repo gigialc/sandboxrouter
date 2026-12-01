@@ -284,6 +284,7 @@ export function HomeContent() {
             { title: "Your keys: free", body: "MIT licensed. Sandboxes run on your provider accounts and you pay each provider directly." },
             { title: `Hosted rates + ${HOSTED_FEE_PCT}%`, body: "The hosted key uses our configured providers. Charges use estimated provider compute rates, with minimums, billing increments and modelled start fees where applicable. Sandboxes stop when credit runs out." },
             { title: "Agents can sign up themselves", body: "POST /v1/signup returns a key; the agent hands its person a link to pay." },
+            { title: "A computer that persists", body: "A workspace keeps an id and its files. It sleeps when idle, wakes on the next call, is charged only while awake, and comes back on another provider if its own fails." },
           ]}
           visual={
             <CodeTabs
