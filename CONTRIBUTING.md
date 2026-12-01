@@ -51,6 +51,12 @@ An assistant session: first answer, a file up and down, 20 short calls and a cal
 node --import tsx scripts/assistant-bench.ts --providers daytona,modal --label "Berlin" --by YOUR_GITHUB_USERNAME --out results/assistant-2026-11-28-berlin.json
 ```
 
+A browsing agent: a working browser in a stock image, three real pages, work in a page and a screenshot, three sessions per provider:
+
+```bash
+node --import tsx scripts/browser-bench.ts --providers modal,vercel --label "Berlin" --by YOUR_GITHUB_USERNAME --out results/browser-2026-12-01-berlin.json
+```
+
 Each costs a few cents and kills its sandboxes; `npx tsx src/cli.ts gc --all` cleans up after a crash. Run `npm run results:check`, then open a PR with the files. CI refuses keys, emails, IP addresses, street-address labels, unknown providers, impossible numbers, and edits to someone else's bench report. A maintainer reviews every result PR.
 
 - `--by` credits you on the site. Results never include keys, env vars or error messages.

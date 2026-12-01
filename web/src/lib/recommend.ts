@@ -4,7 +4,7 @@
 // tool all answer the same way from the same numbers.
 
 /** A job the benchmarks measure. "start" is only starting a sandbox and running one command. */
-export type RecJob = "start" | "short" | "long" | "python" | "download" | "agent" | "repo" | "assistant";
+export type RecJob = "start" | "short" | "long" | "python" | "download" | "agent" | "repo" | "assistant" | "browser";
 /** What to rank by: lowest cost, shortest time, or both together ("value"). */
 export type RecPriority = "cost" | "speed" | "value";
 type BenchmarkSize = { vcpu: number; memoryGb: number };
@@ -143,6 +143,7 @@ const LOAD_JOB: Record<RecJob, PublishedLoad["job"]> = {
   agent: "agents",
   repo: "start",
   assistant: "start",
+  browser: "start",
 };
 
 const mid = (xs: number[]) => {

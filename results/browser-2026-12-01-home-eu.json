@@ -1,0 +1,1036 @@
+{
+  "tool": "sandboxrouter-browser",
+  "version": "0.19.0",
+  "task": "browser-v1",
+  "date": "2026-12-01T16:27:15.687Z",
+  "label": "home-eu",
+  "spec": {
+    "vcpu": 2,
+    "memoryGb": 4
+  },
+  "runs": 3,
+  "pages": 3,
+  "reloads": 5,
+  "node": "v22.22.0",
+  "platform": "darwin-arm64",
+  "rows": [
+    {
+      "provider": "modal",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 2372,
+          "setupMs": 24384,
+          "launchMs": 183,
+          "pageMs": [
+            3507,
+            1132,
+            723
+          ],
+          "reloadMs": [
+            799,
+            822,
+            840,
+            861,
+            994
+          ],
+          "workMs": 289,
+          "screenshotMs": 383,
+          "screenshotBytes": 809635,
+          "taskMs": 11472,
+          "cpuMs": 55330,
+          "maxCoreMs": 3330
+        },
+        {
+          "createMs": 456,
+          "setupMs": 23349,
+          "launchMs": 186,
+          "pageMs": [
+            3622,
+            1048,
+            719
+          ],
+          "reloadMs": [
+            787,
+            805,
+            794,
+            790,
+            790
+          ],
+          "workMs": 296,
+          "screenshotMs": 394,
+          "screenshotBytes": 809635,
+          "taskMs": 11267,
+          "cpuMs": 56800,
+          "maxCoreMs": 3360
+        },
+        {
+          "createMs": 463,
+          "setupMs": 23193,
+          "launchMs": 169,
+          "pageMs": [
+            3557,
+            1003,
+            719
+          ],
+          "reloadMs": [
+            773,
+            799,
+            806,
+            810,
+            763
+          ],
+          "workMs": 270,
+          "screenshotMs": 883,
+          "screenshotBytes": 809635,
+          "taskMs": 11895,
+          "cpuMs": 56410,
+          "maxCoreMs": 3450
+        }
+      ],
+      "readyMs": 23805,
+      "launchMs": 183,
+      "pageMs": 1048,
+      "reloadMs": 799,
+      "workMs": 289,
+      "screenshotMs": 394,
+      "taskMs": 11472,
+      "failures": 0,
+      "sessionUsd": 0.0023796,
+      "taskUsd": 0.000758299,
+      "hourlyUsd": 0.23796
+    },
+    {
+      "provider": "lambda",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 4044,
+          "setupMs": 68629,
+          "launchMs": 33,
+          "pageMs": [
+            4237,
+            921,
+            678
+          ],
+          "reloadMs": [
+            747,
+            757,
+            773,
+            822,
+            732
+          ],
+          "workMs": 209,
+          "screenshotMs": 284,
+          "screenshotBytes": 809578,
+          "taskMs": 11046,
+          "cpuMs": 33130,
+          "maxCoreMs": 6750
+        },
+        {
+          "createMs": 3541,
+          "setupMs": 33524,
+          "launchMs": 32,
+          "pageMs": [
+            4198,
+            918,
+            683
+          ],
+          "reloadMs": [
+            737,
+            842,
+            720,
+            780,
+            770
+          ],
+          "workMs": 217,
+          "screenshotMs": 283,
+          "screenshotBytes": 809578,
+          "taskMs": 11034,
+          "cpuMs": 32460,
+          "maxCoreMs": 6440
+        },
+        {
+          "createMs": 3626,
+          "setupMs": 24864,
+          "launchMs": 40,
+          "pageMs": [
+            5047,
+            1031,
+            752
+          ],
+          "reloadMs": [
+            768,
+            756,
+            787,
+            768,
+            1020
+          ],
+          "workMs": 289,
+          "screenshotMs": 361,
+          "screenshotBytes": 809578,
+          "taskMs": 12650,
+          "cpuMs": 39760,
+          "maxCoreMs": 7360
+        }
+      ],
+      "readyMs": 37065,
+      "launchMs": 33,
+      "pageMs": 921,
+      "reloadMs": 768,
+      "workMs": 217,
+      "screenshotMs": 284,
+      "taskMs": 11046,
+      "failures": 0,
+      "sessionUsd": 0.003432724,
+      "taskUsd": 0.000773834,
+      "hourlyUsd": 0.25220016
+    },
+    {
+      "provider": "tensorlake",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 3115,
+          "setupMs": 20800,
+          "launchMs": 58,
+          "pageMs": [
+            6398,
+            1680,
+            759
+          ],
+          "reloadMs": [
+            858,
+            854,
+            835,
+            832,
+            826
+          ],
+          "workMs": 268,
+          "screenshotMs": 422,
+          "screenshotBytes": 809846,
+          "taskMs": 15643,
+          "cpuMs": 36180,
+          "maxCoreMs": 18550
+        },
+        {
+          "createMs": 1642,
+          "setupMs": 21138,
+          "launchMs": 60,
+          "pageMs": [
+            6041,
+            1639,
+            754
+          ],
+          "reloadMs": [
+            803,
+            796,
+            780,
+            786,
+            776
+          ],
+          "workMs": 317,
+          "screenshotMs": 656,
+          "screenshotBytes": 809846,
+          "taskMs": 15177,
+          "cpuMs": 37090,
+          "maxCoreMs": 18960
+        },
+        {
+          "createMs": 1425,
+          "setupMs": 19704,
+          "launchMs": 60,
+          "pageMs": [
+            5236,
+            1469,
+            750
+          ],
+          "reloadMs": [
+            820,
+            831,
+            804,
+            840,
+            895
+          ],
+          "workMs": 195,
+          "screenshotMs": 389,
+          "screenshotBytes": 809846,
+          "taskMs": 13848,
+          "cpuMs": 31050,
+          "maxCoreMs": 16700
+        }
+      ],
+      "readyMs": 22780,
+      "launchMs": 60,
+      "pageMs": 1639,
+      "reloadMs": 826,
+      "workMs": 268,
+      "screenshotMs": 422,
+      "taskMs": 15177,
+      "failures": 0,
+      "sessionUsd": 0.001354528,
+      "taskUsd": 0.000843167,
+      "hourlyUsd": 0.2
+    },
+    {
+      "provider": "boat",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 1546,
+          "setupMs": 33510,
+          "launchMs": 95,
+          "pageMs": [
+            6216,
+            1732,
+            718
+          ],
+          "reloadMs": [
+            775,
+            738,
+            719,
+            755,
+            743
+          ],
+          "workMs": 269,
+          "screenshotMs": 332,
+          "screenshotBytes": 690681,
+          "taskMs": 16672,
+          "cpuMs": 55870,
+          "maxCoreMs": 28300
+        },
+        {
+          "createMs": 1575,
+          "setupMs": 115877,
+          "launchMs": 44,
+          "pageMs": [
+            7138,
+            1320,
+            828
+          ],
+          "reloadMs": [
+            785,
+            731,
+            722,
+            717,
+            732
+          ],
+          "workMs": 175,
+          "screenshotMs": 185,
+          "screenshotBytes": 690681,
+          "taskMs": 14677,
+          "cpuMs": 39450,
+          "maxCoreMs": 20710
+        },
+        {
+          "createMs": 1574,
+          "setupMs": 142756,
+          "launchMs": 50,
+          "pageMs": [
+            5501,
+            1265,
+            679
+          ],
+          "reloadMs": [
+            739,
+            889,
+            739,
+            712,
+            731
+          ],
+          "workMs": 160,
+          "screenshotMs": 218,
+          "screenshotBytes": 690681,
+          "taskMs": 12628,
+          "cpuMs": 39000,
+          "maxCoreMs": 19950
+        }
+      ],
+      "readyMs": 117452,
+      "launchMs": 50,
+      "pageMs": 1320,
+      "reloadMs": 738,
+      "workMs": 175,
+      "screenshotMs": 218,
+      "taskMs": 14677,
+      "failures": 0,
+      "sessionUsd": 0.000665,
+      "taskUsd": 0.000073385,
+      "hourlyUsd": 0.018
+    },
+    {
+      "provider": "maritime",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 1442,
+          "setupMs": 25302,
+          "launchMs": 58,
+          "pageMs": [
+            6859,
+            1673,
+            685
+          ],
+          "reloadMs": [
+            786,
+            816,
+            798,
+            793,
+            796
+          ],
+          "workMs": 246,
+          "screenshotMs": 380,
+          "screenshotBytes": 809846,
+          "taskMs": 15736,
+          "cpuMs": 40740,
+          "maxCoreMs": 20710
+        },
+        {
+          "createMs": 1284,
+          "setupMs": 24899,
+          "launchMs": 61,
+          "pageMs": [
+            7740,
+            1919,
+            1137
+          ],
+          "reloadMs": [
+            900,
+            811,
+            1035,
+            822,
+            826
+          ],
+          "workMs": 257,
+          "screenshotMs": 405,
+          "screenshotBytes": 809846,
+          "taskMs": 17779,
+          "cpuMs": 40750,
+          "maxCoreMs": 21970
+        },
+        {
+          "createMs": 1424,
+          "setupMs": 26663,
+          "launchMs": 60,
+          "pageMs": [
+            6807,
+            1750,
+            735
+          ],
+          "reloadMs": [
+            884,
+            784,
+            807,
+            786,
+            818
+          ],
+          "workMs": 245,
+          "screenshotMs": 401,
+          "screenshotBytes": 809846,
+          "taskMs": 16021,
+          "cpuMs": 41450,
+          "maxCoreMs": 21170
+        }
+      ],
+      "readyMs": 26744,
+      "launchMs": 60,
+      "pageMs": 1750,
+      "reloadMs": 811,
+      "workMs": 246,
+      "screenshotMs": 401,
+      "taskMs": 16021,
+      "failures": 0,
+      "sessionUsd": 0.000268889,
+      "taskUsd": 0.000097906,
+      "hourlyUsd": 0.022
+    },
+    {
+      "provider": "sail",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 2618,
+          "setupMs": 25368,
+          "launchMs": 65,
+          "pageMs": [
+            9059,
+            2014,
+            759
+          ],
+          "reloadMs": [
+            805,
+            810,
+            827,
+            807,
+            810
+          ],
+          "workMs": 332,
+          "screenshotMs": 552,
+          "screenshotBytes": 809578,
+          "taskMs": 19682,
+          "cpuMs": 55260,
+          "maxCoreMs": 25100
+        },
+        {
+          "createMs": 799,
+          "setupMs": 25866,
+          "launchMs": 90,
+          "pageMs": [
+            9196,
+            2116,
+            761
+          ],
+          "reloadMs": [
+            875,
+            808,
+            908,
+            868,
+            852
+          ],
+          "workMs": 444,
+          "screenshotMs": 563,
+          "screenshotBytes": 809578,
+          "taskMs": 20384,
+          "cpuMs": 56720,
+          "maxCoreMs": 22840
+        },
+        {
+          "createMs": 986,
+          "setupMs": 25481,
+          "launchMs": 64,
+          "pageMs": [
+            9582,
+            2181,
+            775
+          ],
+          "reloadMs": [
+            829,
+            839,
+            888,
+            806,
+            788
+          ],
+          "workMs": 316,
+          "screenshotMs": 526,
+          "screenshotBytes": 809578,
+          "taskMs": 20586,
+          "cpuMs": 53820,
+          "maxCoreMs": 24120
+        }
+      ],
+      "readyMs": 26665,
+      "launchMs": 65,
+      "pageMs": 2116,
+      "reloadMs": 827,
+      "workMs": 332,
+      "screenshotMs": 552,
+      "taskMs": 20384,
+      "failures": 0,
+      "sessionUsd": 0.010656917,
+      "taskUsd": 0.000351058,
+      "hourlyUsd": 0.062
+    },
+    {
+      "provider": "freestyle",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 2053,
+          "setupMs": 29726,
+          "launchMs": 73,
+          "pageMs": [
+            6651,
+            1813,
+            794
+          ],
+          "reloadMs": [
+            801,
+            803,
+            746,
+            782,
+            818
+          ],
+          "workMs": 324,
+          "screenshotMs": 649,
+          "screenshotBytes": 809846,
+          "taskMs": 17336,
+          "cpuMs": 46250,
+          "maxCoreMs": 23880
+        },
+        {
+          "createMs": 1009,
+          "setupMs": 27001,
+          "launchMs": 74,
+          "pageMs": [
+            6624,
+            1656,
+            708
+          ],
+          "reloadMs": [
+            809,
+            767,
+            744,
+            787,
+            826
+          ],
+          "workMs": 331,
+          "screenshotMs": 608,
+          "screenshotBytes": 809846,
+          "taskMs": 17247,
+          "cpuMs": 44510,
+          "maxCoreMs": 22570
+        },
+        {
+          "createMs": 842,
+          "setupMs": 39438,
+          "launchMs": 72,
+          "pageMs": [
+            7837,
+            2221,
+            715
+          ],
+          "reloadMs": [
+            859,
+            785,
+            788,
+            795,
+            785
+          ],
+          "workMs": 394,
+          "screenshotMs": 688,
+          "screenshotBytes": 809846,
+          "taskMs": 20389,
+          "cpuMs": 57570,
+          "maxCoreMs": 30590
+        }
+      ],
+      "readyMs": 31779,
+      "launchMs": 73,
+      "pageMs": 1813,
+      "reloadMs": 788,
+      "workMs": 331,
+      "screenshotMs": 649,
+      "taskMs": 17336,
+      "failures": 0,
+      "sessionUsd": 0.001855833,
+      "taskUsd": 0.000643455,
+      "hourlyUsd": 0.13362
+    },
+    {
+      "provider": "morph",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 2811,
+          "setupMs": 46247,
+          "launchMs": 62,
+          "pageMs": [
+            8332,
+            2463,
+            833
+          ],
+          "reloadMs": [
+            989,
+            1040,
+            996,
+            934,
+            953
+          ],
+          "workMs": 543,
+          "screenshotMs": 1579,
+          "screenshotBytes": 809578,
+          "taskMs": 21870,
+          "cpuMs": 64700,
+          "maxCoreMs": 37130
+        },
+        {
+          "createMs": 1293,
+          "setupMs": 45775,
+          "launchMs": 66,
+          "pageMs": [
+            8662,
+            2554,
+            833
+          ],
+          "reloadMs": [
+            1007,
+            933,
+            961,
+            964,
+            959
+          ],
+          "workMs": 455,
+          "screenshotMs": 1650,
+          "screenshotBytes": 809578,
+          "taskMs": 22576,
+          "cpuMs": 70010,
+          "maxCoreMs": 41580
+        },
+        {
+          "createMs": 1122,
+          "setupMs": 46999,
+          "launchMs": 65,
+          "pageMs": [
+            11256,
+            2345,
+            880
+          ],
+          "reloadMs": [
+            983,
+            1058,
+            952,
+            940,
+            953
+          ],
+          "workMs": 499,
+          "screenshotMs": 1870,
+          "screenshotBytes": 809578,
+          "taskMs": 25214,
+          "cpuMs": 74810,
+          "maxCoreMs": 46530
+        }
+      ],
+      "readyMs": 48121,
+      "launchMs": 65,
+      "pageMs": 2463,
+      "reloadMs": 961,
+      "workMs": 499,
+      "screenshotMs": 1650,
+      "taskMs": 22576,
+      "failures": 0,
+      "sessionUsd": 0.001972222,
+      "taskUsd": 0.000627111,
+      "hourlyUsd": 0.1
+    },
+    {
+      "provider": "cloudflare",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 1152,
+          "setupMs": 71286,
+          "launchMs": 86,
+          "pageMs": [
+            10522,
+            2527,
+            872
+          ],
+          "reloadMs": [
+            916,
+            887,
+            890,
+            925,
+            894
+          ],
+          "workMs": 461,
+          "screenshotMs": 799,
+          "screenshotBytes": 809635,
+          "taskMs": 23178,
+          "cpuMs": 74190,
+          "maxCoreMs": 40020
+        },
+        {
+          "createMs": 515,
+          "setupMs": 39095,
+          "launchMs": 100,
+          "pageMs": [
+            10269,
+            2464,
+            826
+          ],
+          "reloadMs": [
+            1002,
+            875,
+            871,
+            982,
+            865
+          ],
+          "workMs": 439,
+          "screenshotMs": 986,
+          "screenshotBytes": 809635,
+          "taskMs": 23108,
+          "cpuMs": 71320,
+          "maxCoreMs": 38930
+        },
+        {
+          "createMs": 5021,
+          "setupMs": 42179,
+          "launchMs": 103,
+          "pageMs": [
+            10106,
+            2746,
+            842
+          ],
+          "reloadMs": [
+            873,
+            869,
+            1005,
+            920,
+            924
+          ],
+          "workMs": 426,
+          "screenshotMs": 861,
+          "screenshotBytes": 809635,
+          "taskMs": 23338,
+          "cpuMs": 75940,
+          "maxCoreMs": 38190
+        }
+      ],
+      "readyMs": 47200,
+      "launchMs": 100,
+      "pageMs": 2527,
+      "reloadMs": 894,
+      "workMs": 439,
+      "screenshotMs": 861,
+      "taskMs": 23178,
+      "failures": 0,
+      "sessionUsd": 0.0029388,
+      "taskUsd": 0.00139068,
+      "hourlyUsd": 0.21599999999999997
+    },
+    {
+      "provider": "openscale",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "sessions": [
+        {
+          "createMs": 1811,
+          "setupMs": 75513,
+          "launchMs": 119,
+          "pageMs": [
+            12243,
+            3662,
+            879
+          ],
+          "reloadMs": [
+            1202,
+            1034,
+            1188,
+            1053,
+            996
+          ],
+          "workMs": 662,
+          "screenshotMs": 1025,
+          "screenshotBytes": 809578,
+          "taskMs": 30292,
+          "cpuMs": 59070,
+          "maxCoreMs": 29780
+        },
+        {
+          "createMs": 422,
+          "setupMs": 74113,
+          "launchMs": 123,
+          "pageMs": [
+            18621,
+            3903,
+            847
+          ],
+          "reloadMs": [
+            1012,
+            919,
+            1033,
+            1009,
+            999
+          ],
+          "workMs": 651,
+          "screenshotMs": 940,
+          "screenshotBytes": 809578,
+          "taskMs": 36554,
+          "cpuMs": 65440,
+          "maxCoreMs": 32720
+        },
+        {
+          "createMs": 519,
+          "setupMs": 74186,
+          "launchMs": 146,
+          "pageMs": [
+            11467,
+            3515,
+            849
+          ],
+          "reloadMs": [
+            1008,
+            982,
+            1041,
+            1052,
+            1047
+          ],
+          "workMs": 641,
+          "screenshotMs": 994,
+          "screenshotBytes": 809578,
+          "taskMs": 28336,
+          "cpuMs": 57280,
+          "maxCoreMs": 28710
+        }
+      ],
+      "readyMs": 74705,
+      "launchMs": 123,
+      "pageMs": 3662,
+      "reloadMs": 1033,
+      "workMs": 651,
+      "screenshotMs": 994,
+      "taskMs": 30292,
+      "failures": 0,
+      "sessionUsd": 0.00042,
+      "taskUsd": 0.000117802,
+      "hourlyUsd": 0.013999999999999999
+    },
+    {
+      "provider": "vercel",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [
+        {
+          "createMs": 1900,
+          "setupMs": 47615,
+          "launchMs": 118,
+          "pageMs": [
+            9478,
+            2535,
+            813
+          ],
+          "reloadMs": [
+            833,
+            833,
+            800,
+            900,
+            852
+          ],
+          "workMs": 407,
+          "screenshotMs": 573,
+          "screenshotBytes": 662787,
+          "taskMs": 21990,
+          "cpuMs": 77670,
+          "maxCoreMs": 42310
+        },
+        {
+          "createMs": 276,
+          "setupMs": 33243,
+          "launchMs": 79,
+          "pageMs": [
+            7823,
+            1945,
+            714
+          ],
+          "reloadMs": [
+            805,
+            831,
+            834,
+            829,
+            839
+          ],
+          "workMs": 279,
+          "screenshotMs": 353,
+          "screenshotBytes": 662787,
+          "taskMs": 17726,
+          "cpuMs": 54850,
+          "maxCoreMs": 28510
+        },
+        {
+          "createMs": 308,
+          "setupMs": 34214,
+          "launchMs": 67,
+          "pageMs": [
+            7475,
+            1806,
+            721
+          ],
+          "reloadMs": [
+            754,
+            770,
+            897,
+            767,
+            780
+          ],
+          "workMs": 289,
+          "screenshotMs": 362,
+          "screenshotBytes": 662787,
+          "taskMs": 17073,
+          "cpuMs": 54810,
+          "maxCoreMs": 33630
+        }
+      ],
+      "readyMs": 34522,
+      "launchMs": 79,
+      "pageMs": 1945,
+      "reloadMs": 831,
+      "workMs": 289,
+      "screenshotMs": 362,
+      "taskMs": 17726,
+      "failures": 0,
+      "sessionUsd": 0.0038048,
+      "taskUsd": 0.001678061,
+      "hourlyUsd": 0.3408
+    },
+    {
+      "provider": "agent37",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [],
+      "failures": 3,
+      "failedAt": {
+        "setup": 3
+      },
+      "hourlyUsd": 0.006520547945205479
+    },
+    {
+      "provider": "e2b",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 0.5
+      },
+      "sessions": [],
+      "failures": 3,
+      "failedAt": {
+        "setup": 3
+      },
+      "hourlyUsd": 0.1089
+    },
+    {
+      "provider": "northflank",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "sessions": [],
+      "failures": 3,
+      "failedAt": {
+        "setup": 3
+      },
+      "hourlyUsd": 0.06666
+    }
+  ]
+}

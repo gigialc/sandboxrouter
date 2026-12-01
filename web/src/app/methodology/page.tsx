@@ -27,6 +27,7 @@ const SECTIONS = [
   ["image", "Straight from an image"],
   ["steady", "Speed over time"],
   ["assistant", "An assistant session"],
+  ["browser", "A browsing agent"],
   ["bills", "Measured bills"],
   ["limits", "What this doesn't cover"],
   ["runs", "Where it ran, and adding a run"],
@@ -290,6 +291,34 @@ export default function MethodologyPage() {
             session finished and every result matched. The session needs Python 3 in the provider&apos;s default image. The
             cost per session is the published price applied to the session&apos;s measured time and CPU use, with the same
             rules as the other jobs. Times are from one location.
+          </p>
+
+          <h2 id="browser">A browsing agent</h2>
+          <p>
+            This is what an agent that browses asks of a sandbox. Each session starts a fresh sandbox from the provider&apos;s
+            stock image and makes a working browser in it: Node, Playwright and headless Chromium, with the system libraries
+            Chromium needs installed through the image&apos;s package manager where the sandbox allows it. Setup ends by
+            starting the browser and drawing a page, so an image only counts as having a browser when one really runs.
+            Start plus setup is the time to a working browser.
+          </p>
+          <p>
+            The browser task then launches Chromium, opens three pages of this site over the network and waits each time
+            until the network is quiet, reloads one of them five times, builds a 4,000-row table in a page, types a filter,
+            sorts it and reads the answer back, and takes a full-page screenshot. The pages are our own so the benchmark
+            loads nobody else&apos;s servers. The table&apos;s answer is compared with a value computed on the test machine, the
+            screenshot must be a real PNG, and every page must answer 200 with its title. The steps inside the browser are
+            timed in the sandbox; start, setup and the whole task are timed from the test machine.
+          </p>
+          <p>
+            Each provider runs three sessions and the table shows medians. A provider is listed only when every session
+            finished and every check passed. Where the stock image could not be given a browser at all (no root to install
+            libraries, no package manager Playwright or we can use, too little memory, or no way to download), the provider
+            is named below the table: that is a fact about its stock image, and a custom image with a browser installed may
+            work there. Providers whose sandboxes could not start on our account, or whose account limits what a sandbox
+            can reach on the network, are left out and not counted as failures. The cost per task is the published price
+            applied to the measured time of the browser task with every core busy; the cost of a whole session adds the
+            start and the install. Times are from one location, and page loads depend on the provider&apos;s network to this
+            site&apos;s host.
           </p>
 
           <h2 id="bills">Measured bills</h2>
