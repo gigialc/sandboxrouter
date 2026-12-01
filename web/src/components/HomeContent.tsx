@@ -43,6 +43,19 @@ const sbx = await sr.create();
 console.log((await sbx.exec("echo hi")).stdout, sbx.provider);
 await sbx.kill();`;
 
+const WORKSPACE = `import { Client } from "${NPM}";
+
+const sr = new Client({
+  baseUrl: "${HOSTED_URL}",
+  apiKey: process.env.SANDBOXROUTER_API_KEY,
+});
+const ws = await sr.workspaces.create({ name: "my desk" });
+await ws.exec("echo hello > note.txt");
+
+// Later, with only the id. It slept; this wakes it.
+const again = sr.workspaces.get(ws.id);
+console.log((await again.exec("cat note.txt")).stdout);`;
+
 const HTTP = `curl ${HOSTED_URL}/v1/sandboxes \\
   -H "Authorization: Bearer $SANDBOXROUTER_API_KEY" -d '{}'`;
 
@@ -290,6 +303,7 @@ export function HomeContent() {
             <CodeTabs
               tabs={[
                 { label: "One key", code: HOSTED },
+                { label: "Workspace", code: WORKSPACE },
                 { label: "Your keys", code: OWN_KEYS },
                 { label: "HTTP", code: HTTP },
               ]}
