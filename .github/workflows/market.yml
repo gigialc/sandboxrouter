@@ -1,0 +1,107 @@
+name: market
+# Every day: run the market basket (src/market.ts) on every tested provider from GitHub's runners, check the
+# reports with the same rules as results/, and append the day to market.json on the `data` branch, which the
+# site reads. Nothing here touches main: results sent by people still arrive through reviewed pull requests.
+on:
+  schedule:
+    - cron: "11 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: market
+  cancel-in-progress: false
+jobs:
+  market:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm i --no-save --legacy-peer-deps @beamcloud/beam-js @codesandbox/sdk @deno/sandbox novita-sandbox langsmith ws
+        continue-on-error: true
+      - name: Run the basket
+        continue-on-error: true
+        run: |
+          P=$(node --import tsx -e 'import("./src/verified.ts").then((m) => console.log(Object.keys(m.VERIFIED).join(",")))')
+          day=$(date -u +%F)
+          echo "DAY=$day" >> "$GITHUB_ENV"
+          report_dir="$RUNNER_TEMP/market/$day"
+          mkdir -p "$report_dir"
+          # Ten runs of the quick jobs, five of the repository job (minutes each).
+          for job in short python repo; do
+            runs=10; if [ "$job" = repo ]; then runs=5; fi
+            npx tsx src/cli.ts bench --provider "$P" --runs "$runs" --task --job "$job" --parallel 4 \
+              --share --label "GitHub Actions, US, daily" --by github-actions \
+              --out "$report_dir/bench-$day-gha-us-daily-$job-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" || true
+          done
+        env:
+          AGENT37_API_KEY: ${{ secrets.AGENT37_API_KEY }}
+          AGENTCORE_CODE_INTERPRETER_ID: ${{ secrets.AGENTCORE_CODE_INTERPRETER_ID }}
+          ALIBABA_SANDBOX_API_KEY: ${{ secrets.ALIBABA_SANDBOX_API_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SESSIONS_POOL_ENDPOINT: ${{ secrets.AZURE_SESSIONS_POOL_ENDPOINT }}
+          AZURE_SESSIONS_TOKEN: ${{ secrets.AZURE_SESSIONS_TOKEN }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          BEAM_TOKEN: ${{ secrets.BEAM_TOKEN }}
+          BEAM_WORKSPACE_ID: ${{ secrets.BEAM_WORKSPACE_ID }}
+          BL_API_KEY: ${{ secrets.BL_API_KEY }}
+          BL_WORKSPACE: ${{ secrets.BL_WORKSPACE }}
+          BOAT_API_KEY: ${{ secrets.BOAT_API_KEY }}
+          CLOUDFLARE_SANDBOX_TOKEN: ${{ secrets.CLOUDFLARE_SANDBOX_TOKEN }}
+          CLOUDFLARE_SANDBOX_URL: ${{ secrets.CLOUDFLARE_SANDBOX_URL }}
+          CSB_API_KEY: ${{ secrets.CSB_API_KEY }}
+          DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
+          DEDALUS_API_KEY: ${{ secrets.DEDALUS_API_KEY }}
+          RUN_CLOUD_API_KEY: ${{ secrets.RUN_CLOUD_API_KEY }}
+          DENO_DEPLOY_TOKEN: ${{ secrets.DENO_DEPLOY_TOKEN }}
+          E2B_API_KEY: ${{ secrets.E2B_API_KEY }}
+          EXE_TOKEN: ${{ secrets.EXE_TOKEN }}
+          FREESTYLE_API_KEY: ${{ secrets.FREESTYLE_API_KEY }}
+          HOPX_API_KEY: ${{ secrets.HOPX_API_KEY }}
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+          KOYEB_API_TOKEN: ${{ secrets.KOYEB_API_TOKEN }}
+          LAMBDA_MICROVM_IMAGE: ${{ secrets.LAMBDA_MICROVM_IMAGE }}
+          MARITIME_API_KEY: ${{ secrets.MARITIME_API_KEY }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MORPH_API_KEY: ${{ secrets.MORPH_API_KEY }}
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+          NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
+          NOVITA_API_KEY: ${{ secrets.NOVITA_API_KEY }}
+          LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+          OPENSCALE_API_KEY: ${{ secrets.OPENSCALE_API_KEY }}
+          RUNLOOP_API_KEY: ${{ secrets.RUNLOOP_API_KEY }}
+          SPRITES_TOKEN: ${{ secrets.SPRITES_TOKEN }}
+          SUPERSERVE_API_KEY: ${{ secrets.SUPERSERVE_API_KEY }}
+          SAIL_API_KEY: ${{ secrets.SAIL_API_KEY }}
+          TENSORLAKE_API_KEY: ${{ secrets.TENSORLAKE_API_KEY }}
+          UPSTASH_BOX_API_KEY: ${{ secrets.UPSTASH_BOX_API_KEY }}
+          VERCEL_OIDC_TOKEN: ${{ secrets.VERCEL_OIDC_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ secrets.VERCEL_TEAM_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Check the reports and publish the day
+        run: |
+          report_dir="$RUNNER_TEMP/market/$DAY"
+          if [ -z "$(ls -A "$report_dir" 2>/dev/null)" ]; then echo "No reports today." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          # The same rules as results/: a report that fails them is not published.
+          node --import tsx scripts/validate-results.ts --dir "$report_dir"
+          data="$RUNNER_TEMP/data"
+          if git fetch origin refs/heads/data; then git worktree add "$data" FETCH_HEAD
+          else git worktree add --detach "$data" && git -C "$data" checkout --orphan data && git -C "$data" rm -rfq . ; fi
+          mkdir -p "$data/market/$DAY"
+          cp "$report_dir"/*.json "$data/market/$DAY/"
+          node --import tsx scripts/market-index.ts --reports "$report_dir" --date "$DAY" --into "$data/market.json"
+          git -C "$data" add -A market market.json
+          git -C "$data" -c user.name="market" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "market: $DAY"
+          git -C "$data" push origin "HEAD:refs/heads/data"
+          echo "Published $DAY to the data branch." >> "$GITHUB_STEP_SUMMARY"

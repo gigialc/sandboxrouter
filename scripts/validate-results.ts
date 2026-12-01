@@ -25,11 +25,14 @@ const previous = (path: string) => {
     return undefined;
   }
 };
-const issues = validateResults("results", { changed, previous: ref ? previous : undefined });
+// --dir checks another folder of reports with the same rules (the daily market run checks its own before publishing).
+const d = process.argv.indexOf("--dir");
+const dir = d > 0 ? process.argv[d + 1] : "results";
+const issues = validateResults(dir, { changed, previous: ref ? previous : undefined });
 if (!issues.length) {
-  console.log(`results/: every file checks out${changed ? ` (${changed.length} changed since ${ref})` : ""}`);
+  console.log(`${dir}/: every file checks out${changed ? ` (${changed.length} changed since ${ref})` : ""}`);
 } else {
   for (const { file, problem } of issues) console.log(`${file}: ${problem}`);
-  console.log(`\n${issues.length} problem${issues.length > 1 ? "s" : ""} in results/. See CONTRIBUTING.md, "Sending results".`);
+  console.log(`\n${issues.length} problem${issues.length > 1 ? "s" : ""} in ${dir}/. See CONTRIBUTING.md, "Sending results".`);
   process.exitCode = 1;
 }
