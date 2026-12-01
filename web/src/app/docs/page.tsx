@@ -20,7 +20,7 @@ const SECTIONS = [
   ["native", "Using a provider's own features"],
   ["computers", "Desktops and phones"],
   ["server", "HTTP server"],
-  ...(HOSTED_PUBLIC ? ([["hosted", "Hosted key"]] as const) : []),
+  ...(HOSTED_PUBLIC ? ([["hosted", "Hosted key"], ["workspaces", "Workspaces"]] as const) : []),
   ["python", "Python"],
   ["bench", "Bench and leaderboard"],
   ["compare", "Compare your workload"],
@@ -413,9 +413,50 @@ await sbx.kill();`}
         />
         <p>
           An agent can open an account itself: <code>POST /v1/signup</code> returns a key with no credit and a link its person uses to
-          pay and claim the account. The steps are in <a href={`${HOSTED_URL}/auth.md`}>/auth.md</a>. On the hosted API, pause and
-          desktops are off for now. The default limits are 5 sandboxes at once and up to 4 hours each. See the{" "}
+          pay and claim the account. The steps are in <a href={`${HOSTED_URL}/auth.md`}>/auth.md</a>. On the hosted API, pause on
+          plain sandboxes and desktops are off for now. The default limits are 5 sandboxes at once and up to 4 hours each. See the{" "}
           <a href={`${HOSTED_URL}/terms`}>terms</a> and <a href={`${HOSTED_URL}/refunds`}>refund policy</a>.
+        </p>
+
+        <h3 id="workspaces">Workspaces: a computer that persists</h3>
+        <p>
+          A sandbox ends and its files go with it. A workspace keeps an id and its files for as long as you keep it. It goes to
+          sleep when nothing has used it for a while, and your next call wakes it, usually in a few seconds, with everything as
+          you left it. It is charged by the second only while awake.
+        </p>
+        <CodeBlock
+          title="agent.ts"
+          code={`import { Client } from "@sandboxrouter/sdk";
+
+const sr = new Client({ baseUrl: "${HOSTED_URL}", apiKey: process.env.SANDBOXROUTER_API_KEY });
+const ws = await sr.workspaces.create({ name: "my desk", idleSeconds: 300 });
+await ws.exec("echo hello > note.txt");
+
+// Hours later, from anywhere, with only the id:
+const again = sr.workspaces.get(ws.id);
+const r = await again.exec("cat note.txt"); // wakes it: r.woke is true
+console.log(r.stdout);`}
+        />
+        <ul>
+          <li>
+            <b>Sleeps instead of ending.</b> After <code>idleSeconds</code> without a call (default 300), or when credit runs out,
+            it is paused with its disk kept, not deleted. <code>sleep()</code> and <code>wake()</code> do it on request.
+          </li>
+          <li>
+            <b>Survives a provider failing.</b> Each time it goes to sleep, the files you changed in its working folder are saved
+            outside the provider, encrypted. If that provider can&apos;t wake it later, the next call rebuilds it on another
+            provider under the same id and says so in <code>restored</code>.
+          </li>
+          <li>
+            <b>Moves between providers.</b> <code>move({"{"} provider {"}"})</code> carries your files to a new sandbox elsewhere and
+            keeps the id. With <code>autoMove: &quot;price&quot;</code> it moves by itself, when idle, to a much cheaper provider.
+          </li>
+        </ul>
+        <p>
+          A restore or a move brings the files you made or edited in the working folder (or the whole folder you name with{" "}
+          <code>folder</code>), not system packages installed elsewhere or running processes. An account keeps up to 3
+          workspaces, and one left asleep for more than 7 days is deleted. Workspaces are on the hosted key only; the HTTP
+          calls are in <a href={`${HOSTED_URL}/auth.md`}>/auth.md</a>.
         </p>
         </>
         )}

@@ -43,6 +43,19 @@ const sbx = await sr.create();
 console.log((await sbx.exec("echo hi")).stdout, sbx.provider);
 await sbx.kill();`;
 
+const WORKSPACE = `import { Client } from "${NPM}";
+
+const sr = new Client({
+  baseUrl: "${HOSTED_URL}",
+  apiKey: process.env.SANDBOXROUTER_API_KEY,
+});
+const ws = await sr.workspaces.create({ name: "my desk" });
+await ws.exec("echo hello > note.txt");
+
+// Later, with only the id. It slept; this wakes it.
+const again = sr.workspaces.get(ws.id);
+console.log((await again.exec("cat note.txt")).stdout);`;
+
 const HTTP = `curl ${HOSTED_URL}/v1/sandboxes \\
   -H "Authorization: Bearer $SANDBOXROUTER_API_KEY" -d '{}'`;
 
@@ -284,11 +297,13 @@ export function HomeContent() {
             { title: "Your keys: free", body: "MIT licensed. Sandboxes run on your provider accounts and you pay each provider directly." },
             { title: `Hosted rates + ${HOSTED_FEE_PCT}%`, body: "The hosted key uses our configured providers. Charges use estimated provider compute rates, with minimums, billing increments and modelled start fees where applicable. Sandboxes stop when credit runs out." },
             { title: "Agents can sign up themselves", body: "POST /v1/signup returns a key; the agent hands its person a link to pay." },
+            { title: "A computer that persists", body: "A workspace keeps an id and its files. It sleeps when idle, wakes on the next call, is charged only while awake, and comes back on another provider if its own fails." },
           ]}
           visual={
             <CodeTabs
               tabs={[
                 { label: "One key", code: HOSTED },
+                { label: "Workspace", code: WORKSPACE },
                 { label: "Your keys", code: OWN_KEYS },
                 { label: "HTTP", code: HTTP },
               ]}
