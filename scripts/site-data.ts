@@ -8,7 +8,7 @@ import { loadSteadyReports, steadyTable } from "../src/steady.js";
 import { assistantJobs, assistantTable, loadAssistantReports } from "../src/assistant.js";
 import { agentTable, aggregate, burstTable, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
 import { TASKS } from "../src/task.js";
-import { priceIndex, priceSpread, priceTrend } from "../src/price-index.js";
+import { priceIndex, priceSpread } from "../src/price-index.js";
 import { computerCatalog } from "../src/computers.js";
 import { CHECK_STEPS } from "../src/check.js";
 import { conformanceTable, liveStatus } from "../src/conformance.js";
@@ -277,8 +277,6 @@ const data = {
   // Every hosted provider's list price for the same sandbox today, and how those prices have been recorded over time.
   priceSpread: priceSpread(),
   priceHistory: existsSync("scripts/price-history.json") ? JSON.parse(readFileSync("scripts/price-history.json", "utf8")) : [],
-  // The same history as one line: the median, moving only when a provider changes its price.
-  priceTrend: priceTrend(existsSync("scripts/price-history.json") ? JSON.parse(readFileSync("scripts/price-history.json", "utf8")) : []),
   priceIndex: {
     lines: priceIndex(),
     history: existsSync("scripts/price-index.json") ? JSON.parse(readFileSync("scripts/price-index.json", "utf8")) : [],
