@@ -18,7 +18,6 @@ const SECTIONS = [
   ["pricing", "Prices"],
   ["index", "The price index"],
   ["spread", "The price of compute"],
-  ["market", "The market price"],
   ["active-cpu", "Providers that bill active CPU"],
   ["check", "The real-account check"],
   ["speed", "Start time"],
@@ -106,29 +105,6 @@ export default function MethodologyPage() {
             rebuilt from the catalog&apos;s history in the public repository: the days providers were added are real, and no
             provider changed its price in that time. List prices move rarely, so the history is kept as a record and is not
             drawn as a chart.
-          </p>
-
-          <h2 id="market">The market price</h2>
-          <p>
-            List prices rarely change, so they say little about what compute costs from one week to the next. The market
-            price measures it: once a day, the same basket of work runs on every provider that passed the real-account
-            check, from GitHub&apos;s runners in the US. The basket is a short shell job, a Python script, and installing and
-            typechecking a real repository, each in a fresh sandbox, ten runs of the first two and five of the third. A
-            provider&apos;s cost for a job is the median time it took, start included, at that provider&apos;s published price and
-            billing rules. A job counts for a provider only on a day when every run of it finished.
-          </p>
-          <p>
-            The latest point is the sum of each job&apos;s median cost across providers, shown per 1,000 runs. Going back, each
-            day is scaled by the geometric mean of how the cost moved for every provider-and-job pair measured on both
-            days. So the line moves when providers get faster or slower, change a price or change how they bill, and it
-            does not move because a provider was missing for a day. A day&apos;s costs are stored as computed that day and
-            are not repriced later. The two points before the daily run began (November 18 and 25, 2026) come from the
-            weekly run, which measured only the short job with three runs, so they are noisier.
-          </p>
-          <p>
-            The daily reports are checked with the same rules as every other result, then written to the{" "}
-            <code>data</code> branch of the repository, raw reports included, where anyone can read them. They are not
-            reviewed by a person first; results sent by people and providers still are.
           </p>
 
           <h2 id="active-cpu">Providers that bill active CPU</h2>
