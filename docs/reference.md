@@ -336,9 +336,9 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 |---|---|---|
 | Agent37 | 14/14 passed; note: output arrived only at the end (no live streaming) | 2026-11-13, v0.7.0 |
 | Boat | 14/14 passed | 2026-11-14, v0.8.1 |
-| Maritime | 14/14 passed | 2026-11-13, v0.7.0 |
+| Maritime | 14/14 passed | 2026-12-02, v0.19.0 |
 | Run Cloud | not run yet | |
-| Sailboxes (Sail Research) | 14/14 passed | 2026-11-14, v0.8.0 |
+| Sailboxes (Sail Research) | 14/14 passed | 2026-12-02, v0.19.0 |
 | Northflank | 13/13 passed; n/a: pause and resume | 2026-11-18, v0.14.0 |
 | Morph Cloud | 14/14 passed | 2026-11-18, v0.14.0 |
 | exe.dev | not run yet | |
@@ -347,15 +347,15 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 | Beam | 13/13 passed; n/a: pause and resume | 2026-11-18, v0.14.0 |
 | CodeSandbox SDK (Together) | not run yet | |
 | Fly.io Sprites | 13/13 passed; n/a: pause and resume | 2026-11-13, v0.7.0 |
-| Blaxel | 13/13 passed; n/a: pause and resume | 2026-11-13, v0.7.0 |
+| Blaxel | 13/13 passed; n/a: pause and resume | 2026-12-02, v0.19.0 |
 | HOPX | not run yet | |
 | Superserve | 14/14 passed | 2026-11-13, v0.7.0 |
 | Tensorlake | 14/14 passed | 2026-11-14, v0.8.0 |
 | Upstash Box | not run yet | |
 | Cloudflare Sandbox | 13/13 passed; n/a: pause and resume | 2026-11-13, v0.7.0 |
-| Amazon Bedrock AgentCore Code Interpreter | 13/13 passed; n/a: pause and resume; note: output arrived only at the end (no live streaming) | 2026-11-13, v0.7.0 |
+| Amazon Bedrock AgentCore Code Interpreter | 13/13 passed; n/a: pause and resume; note: output arrived only at the end (no live streaming) | 2026-12-02, v0.19.0 |
 | Modal | 13/13 passed; n/a: pause and resume | 2026-11-13, v0.7.0 |
-| AWS Lambda MicroVMs | 14/14 passed | 2026-11-13, v0.7.0 |
+| AWS Lambda MicroVMs | 13/14 passed; failed: killed sandbox is gone | 2026-12-02, v0.19.0 |
 | Deno Sandbox | not run yet | |
 | Runloop | not run yet | |
 | Vercel Sandbox | 13/13 passed; n/a: pause and resume | 2026-11-13, v0.7.0 |
@@ -363,14 +363,14 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 | Koyeb Sandboxes | not run yet | |
 | Dedalus Machines | not run yet | |
 | LangSmith Sandboxes | not run yet | |
-| OpenScale Sandboxes | 14/14 passed | 2026-11-13, v0.7.0 |
+| OpenScale Sandboxes | 14/14 passed | 2026-12-02, v0.19.0 |
 | Azure Container Apps dynamic sessions | not run yet | |
-| Daytona | 14/14 passed | 2026-11-13, v0.7.0 |
+| Daytona | 14/14 passed | 2026-12-02, v0.19.0 |
 | Alibaba Cloud Agent Sandbox | not run yet | |
 | Novita AI Agent Sandbox | 14/14 passed | 2026-11-13, v0.7.0 |
 | Google Cloud Agent Platform | 14/14 passed; note: output arrived only at the end (no live streaming) | 2026-11-18, v0.14.0 |
-| E2B | 14/14 passed | 2026-11-13, v0.7.0 |
-| Docker (local) | 14/14 passed | 2026-11-13, v0.7.0 |
+| E2B | 14/14 passed | 2026-12-02, v0.19.0 |
+| Docker (local) | 14/14 passed | 2026-12-02, v0.19.0 |
 
 ## Preview URLs and background commands
 

@@ -1,84 +1,85 @@
 {
   "tool": "sandboxrouter-check",
-  "version": "0.7.0",
-  "date": "2026-11-13T21:59:29.145Z",
+  "version": "0.19.0",
+  "date": "2026-12-02T02:53:43.951Z",
   "platform": "linux-x64",
   "provider": "lambda",
-  "sandboxId": "lambda:microvm-7c2abf1d-fcaf-37f7-86c9-0ebf9e49b020",
+  "sandboxId": "lambda:microvm-1e832f01-542d-3489-a4e0-fde8057bd3b4",
   "results": [
     {
       "step": "create",
-      "ms": 2562,
+      "ms": 2491,
       "status": "pass",
-      "detail": "lambda:microvm-7c2abf1d-fcaf-37f7-86c9-0ebf9e49b020, ~$0.2522/hr"
+      "detail": "lambda:microvm-1e832f01-542d-3489-a4e0-fde8057bd3b4, ~$0.2522/hr"
     },
     {
       "step": "exec: stdout, stderr, exit code",
-      "ms": 61,
+      "ms": 77,
       "status": "pass"
     },
     {
       "step": "exec: env and cwd",
-      "ms": 15,
-      "status": "pass"
-    },
-    {
-      "step": "exec: UTF-8 output",
-      "ms": 16,
-      "status": "pass"
-    },
-    {
-      "step": "exec: streaming",
-      "ms": 3017,
-      "status": "pass",
-      "detail": "first output after 14 ms"
-    },
-    {
-      "step": "files: binary round-trip",
       "ms": 30,
       "status": "pass"
     },
     {
+      "step": "exec: UTF-8 output",
+      "ms": 23,
+      "status": "pass"
+    },
+    {
+      "step": "exec: streaming",
+      "ms": 3034,
+      "status": "pass",
+      "detail": "first output after 30 ms"
+    },
+    {
+      "step": "files: binary round-trip",
+      "ms": 52,
+      "status": "pass"
+    },
+    {
       "step": "files: 1 MB round-trip",
-      "ms": 186,
+      "ms": 324,
       "status": "pass"
     },
     {
       "step": "files: missing file is an error",
-      "ms": 16,
+      "ms": 22,
       "status": "pass"
     },
     {
       "step": "files: visible to commands",
-      "ms": 43,
+      "ms": 80,
       "status": "pass"
     },
     {
       "step": "exec: command timeout",
-      "ms": 3020,
+      "ms": 3026,
       "status": "pass",
-      "detail": "threw after 3020 ms"
+      "detail": "threw after 3026 ms"
     },
     {
       "step": "exec: timed-out command was stopped",
-      "ms": 6944,
+      "ms": 6119,
       "status": "pass"
     },
     {
       "step": "pause and resume",
-      "ms": 2591,
+      "ms": 2109,
       "status": "pass"
     },
     {
       "step": "kill",
-      "ms": 69,
+      "ms": 72,
       "status": "pass"
     },
     {
       "step": "killed sandbox is gone",
-      "ms": 8416,
-      "status": "pass"
+      "ms": 242,
+      "status": "fail",
+      "detail": "the sandbox still ran a command after kill(): check the dashboard, it may still bill"
     }
   ],
-  "ok": true
+  "ok": false
 }

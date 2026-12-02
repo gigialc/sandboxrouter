@@ -1,82 +1,82 @@
 {
   "tool": "sandboxrouter-check",
-  "version": "0.7.0",
-  "date": "2026-11-13T22:00:24.224Z",
+  "version": "0.19.0",
+  "date": "2026-12-02T02:54:40.838Z",
   "platform": "linux-x64",
   "provider": "docker",
-  "sandboxId": "docker:sbr-5ad98557-70a",
+  "sandboxId": "docker:sbr-8caed520-2fb",
   "results": [
     {
       "step": "create",
-      "ms": 4010,
+      "ms": 2587,
       "status": "pass",
-      "detail": "docker:sbr-5ad98557-70a, ~$0/hr"
+      "detail": "docker:sbr-8caed520-2fb, ~$0/hr"
     },
     {
       "step": "exec: stdout, stderr, exit code",
-      "ms": 56,
+      "ms": 52,
       "status": "pass"
     },
     {
       "step": "exec: env and cwd",
-      "ms": 54,
+      "ms": 48,
       "status": "pass"
     },
     {
       "step": "exec: UTF-8 output",
-      "ms": 53,
-      "status": "pass"
-    },
-    {
-      "step": "exec: streaming",
-      "ms": 3058,
-      "status": "pass",
-      "detail": "first output after 51 ms"
-    },
-    {
-      "step": "files: binary round-trip",
-      "ms": 108,
-      "status": "pass"
-    },
-    {
-      "step": "files: 1 MB round-trip",
-      "ms": 130,
-      "status": "pass"
-    },
-    {
-      "step": "files: missing file is an error",
       "ms": 51,
       "status": "pass"
     },
     {
-      "step": "files: visible to commands",
-      "ms": 158,
-      "status": "pass"
-    },
-    {
-      "step": "exec: command timeout",
-      "ms": 3053,
+      "step": "exec: streaming",
+      "ms": 3055,
       "status": "pass",
-      "detail": "threw after 3053 ms"
+      "detail": "first output after 47 ms"
     },
     {
-      "step": "exec: timed-out command was stopped",
-      "ms": 6115,
+      "step": "files: binary round-trip",
+      "ms": 99,
       "status": "pass"
     },
     {
-      "step": "pause and resume",
-      "ms": 134,
-      "status": "pass"
-    },
-    {
-      "step": "kill",
+      "step": "files: 1 MB round-trip",
       "ms": 114,
       "status": "pass"
     },
     {
+      "step": "files: missing file is an error",
+      "ms": 61,
+      "status": "pass"
+    },
+    {
+      "step": "files: visible to commands",
+      "ms": 147,
+      "status": "pass"
+    },
+    {
+      "step": "exec: command timeout",
+      "ms": 3050,
+      "status": "pass",
+      "detail": "threw after 3050 ms"
+    },
+    {
+      "step": "exec: timed-out command was stopped",
+      "ms": 6107,
+      "status": "pass"
+    },
+    {
+      "step": "pause and resume",
+      "ms": 124,
+      "status": "pass"
+    },
+    {
+      "step": "kill",
+      "ms": 100,
+      "status": "pass"
+    },
+    {
       "step": "killed sandbox is gone",
-      "ms": 26,
+      "ms": 33,
       "status": "pass"
     }
   ],

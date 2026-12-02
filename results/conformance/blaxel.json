@@ -1,15 +1,15 @@
 {
   "tool": "sandboxrouter-check",
-  "version": "0.7.0",
-  "date": "2026-11-13T21:59:46.626Z",
+  "version": "0.19.0",
+  "date": "2026-12-02T02:54:03.910Z",
   "platform": "linux-x64",
   "provider": "blaxel",
-  "sandboxId": "blaxel:e0709587-f7c0-4856-83bb-713ad32f5394",
+  "sandboxId": "blaxel:ea0a3705-9d54-41b5-a6b5-92f8b030239f",
   "results": [
     {
       "step": "create",
       "status": "pass",
-      "detail": "blaxel:e0709587-f7c0-4856-83bb-713ad32f5394, ~$0.1656/hr"
+      "detail": "blaxel:ea0a3705-9d54-41b5-a6b5-92f8b030239f, ~$0.1656/hr"
     },
     {
       "step": "exec: stdout, stderr, exit code",

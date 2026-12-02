@@ -1,82 +1,82 @@
 {
   "tool": "sandboxrouter-check",
-  "version": "0.7.0",
-  "date": "2026-11-13T22:00:41.598Z",
+  "version": "0.19.0",
+  "date": "2026-12-02T02:54:57.206Z",
   "platform": "linux-x64",
   "provider": "e2b",
-  "sandboxId": "e2b:ijko2tb7geti99ti9e9kw",
+  "sandboxId": "e2b:iki6bt88lmzf8ry0j079j",
   "results": [
     {
       "step": "create",
-      "ms": 907,
+      "ms": 493,
       "status": "pass",
-      "detail": "e2b:ijko2tb7geti99ti9e9kw, ~$0.1089/hr"
+      "detail": "e2b:iki6bt88lmzf8ry0j079j, ~$0.1089/hr"
     },
     {
       "step": "exec: stdout, stderr, exit code",
-      "ms": 546,
+      "ms": 403,
       "status": "pass"
     },
     {
       "step": "exec: env and cwd",
-      "ms": 92,
+      "ms": 87,
       "status": "pass"
     },
     {
       "step": "exec: UTF-8 output",
-      "ms": 87,
+      "ms": 290,
       "status": "pass"
     },
     {
       "step": "exec: streaming",
-      "ms": 3277,
+      "ms": 3097,
       "status": "pass",
-      "detail": "first output after 268 ms"
+      "detail": "first output after 85 ms"
     },
     {
       "step": "files: binary round-trip",
-      "ms": 511,
+      "ms": 411,
       "status": "pass"
     },
     {
       "step": "files: 1 MB round-trip",
-      "ms": 850,
+      "ms": 650,
       "status": "pass"
     },
     {
       "step": "files: missing file is an error",
-      "ms": 221,
+      "ms": 83,
       "status": "pass"
     },
     {
       "step": "files: visible to commands",
-      "ms": 397,
+      "ms": 460,
       "status": "pass"
     },
     {
       "step": "exec: command timeout",
-      "ms": 3084,
+      "ms": 3086,
       "status": "pass",
-      "detail": "threw after 3084 ms"
+      "detail": "threw after 3086 ms"
     },
     {
       "step": "exec: timed-out command was stopped",
-      "ms": 6361,
+      "ms": 6472,
       "status": "pass"
     },
     {
       "step": "pause and resume",
-      "ms": 842,
+      "ms": 627,
       "status": "pass"
     },
     {
       "step": "kill",
-      "ms": 108,
+      "ms": 124,
       "status": "pass"
     },
     {
       "step": "killed sandbox is gone",
-      "ms": 87,
+      "ms": 85,
       "status": "pass"
     }
   ],

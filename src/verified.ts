@@ -5,24 +5,23 @@ import type { ProviderId } from "./types.js";
 
 export const VERIFIED: Partial<Record<ProviderId, string>> = {
   agent37: "2026-11-13",
-  agentcore: "2026-11-13",
-  lambda: "2026-11-13",
+  agentcore: "2026-12-02",
   beam: "2026-11-18",
-  blaxel: "2026-11-13",
+  blaxel: "2026-12-02",
   boat: "2026-11-14",
   cloudflare: "2026-11-13",
-  daytona: "2026-11-13",
-  e2b: "2026-11-13",
+  daytona: "2026-12-02",
+  e2b: "2026-12-02",
   sprites: "2026-11-13",
   freestyle: "2026-11-13",
   google: "2026-11-18",
-  maritime: "2026-11-13",
+  maritime: "2026-12-02",
   modal: "2026-11-13",
   morph: "2026-11-18",
   northflank: "2026-11-18",
   novita: "2026-11-13",
-  openscale: "2026-11-13",
-  sail: "2026-11-14",
+  openscale: "2026-12-02",
+  sail: "2026-12-02",
   superserve: "2026-11-13",
   tensorlake: "2026-11-14",
   vercel: "2026-11-13",
@@ -30,4 +29,5 @@ export const VERIFIED: Partial<Record<ProviderId, string>> = {
 
 /** Providers whose last saved real-account check failed a step. The default strategy tries them last. */
 export const FAILING: Partial<Record<ProviderId, string>> = {
+  lambda: "2026-12-02",
 };
