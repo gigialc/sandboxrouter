@@ -5,7 +5,7 @@ import type { PublishedData } from "./recommend.js";
 
 export const PUBLISHED: PublishedData = {
   "schema": 1,
-  "dataThrough": "2026-12-01T16:27:15.687Z",
+  "dataThrough": "2026-12-03T12:09:55.906Z",
   "conditionalStartFees": {
     "boat": {
       "minUsd": 0.03,
@@ -27,10 +27,22 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 138,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.1656,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
+    },
+    "daytona": {
+      "name": "Daytona",
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 1
+      },
+      "medianCreateMs": 228,
+      "successRate": 1,
+      "runs": 8,
+      "hourlyUsd": 0.06659999999999999,
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "beam": {
       "name": "Beam",
@@ -39,11 +51,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 256,
-      "medianReadyMs": 708,
-      "successRate": 1,
-      "runs": 3,
+      "successRate": 0.5,
+      "runs": 6,
       "hourlyUsd": 0.14,
-      "measuredAt": "2026-11-18T18:00:22.162Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "novita": {
       "name": "Novita AI Agent Sandbox",
@@ -52,10 +63,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 1
       },
       "medianCreateMs": 298,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.08208,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "sprites": {
       "name": "Fly.io Sprites",
@@ -64,23 +75,22 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 304,
-      "successRate": 1,
-      "runs": 5,
+      "successRate": 0.625,
+      "runs": 8,
       "hourlyUsd": 0.16449999999999998,
-      "measuredAt": "2026-11-11T21:29:12.572Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
-    "openscale": {
-      "name": "OpenScale Sandboxes",
+    "e2b": {
+      "name": "E2B",
       "size": {
         "vcpu": 2,
-        "memoryGb": 4
+        "memoryGb": 0.5
       },
-      "medianCreateMs": 323,
-      "medianReadyMs": 1290,
+      "medianCreateMs": 357,
       "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.017,
-      "measuredAt": "2026-11-18T22:34:03.877Z"
+      "runs": 8,
+      "hourlyUsd": 0.1089,
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "vercel": {
       "name": "Vercel Sandbox",
@@ -89,10 +99,22 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 364,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.3408,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
+    },
+    "openscale": {
+      "name": "OpenScale Sandboxes",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "medianCreateMs": 380,
+      "successRate": 1,
+      "runs": 8,
+      "hourlyUsd": 0.013999999999999999,
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "cloudflare": {
       "name": "Cloudflare Sandbox",
@@ -101,10 +123,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 417,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.21599999999999997,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "modal": {
       "name": "Modal",
@@ -113,23 +135,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 470,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.23796,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
-    },
-    "e2b": {
-      "name": "E2B",
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "medianCreateMs": 559,
-      "medianReadyMs": 953,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.1656,
-      "measuredAt": "2026-11-18T22:34:03.877Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "agent37": {
       "name": "Agent37",
@@ -138,10 +147,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 799,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.006520547945205479,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "agentcore": {
       "name": "Amazon Bedrock AgentCore Code Interpreter",
@@ -149,11 +158,23 @@ export const PUBLISHED: PublishedData = {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "medianCreateMs": 836,
+      "medianCreateMs": 831,
       "successRate": 1,
-      "runs": 100,
+      "runs": 103,
       "hourlyUsd": 0.2168,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
+    },
+    "maritime": {
+      "name": "Maritime",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 920,
+      "successRate": 1,
+      "runs": 108,
+      "hourlyUsd": 0.022,
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "morph": {
       "name": "Morph Cloud",
@@ -162,36 +183,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 966,
-      "medianReadyMs": 1502,
-      "successRate": 1,
-      "runs": 5,
+      "successRate": 0.625,
+      "runs": 8,
       "hourlyUsd": 0.1,
-      "measuredAt": "2026-11-28T15:05:23.053Z"
-    },
-    "maritime": {
-      "name": "Maritime",
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "medianCreateMs": 1069,
-      "successRate": 1,
-      "runs": 105,
-      "hourlyUsd": 0.022,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
-    },
-    "daytona": {
-      "name": "Daytona",
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "medianCreateMs": 1200,
-      "medianReadyMs": 1619,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.1656,
-      "measuredAt": "2026-11-18T22:34:03.877Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "boat": {
       "name": "Boat",
@@ -200,10 +195,22 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 1512,
-      "successRate": 1,
-      "runs": 5,
+      "successRate": 0.625,
+      "runs": 8,
       "hourlyUsd": 0.018,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
+    },
+    "sail": {
+      "name": "Sailboxes (Sail Research)",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 1599,
+      "successRate": 1,
+      "runs": 103,
+      "hourlyUsd": 0.062,
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "tensorlake": {
       "name": "Tensorlake",
@@ -212,10 +219,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 1614,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.2,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "freestyle": {
       "name": "Freestyle",
@@ -224,10 +231,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 1946,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.13362,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "google": {
       "name": "Google Cloud Agent Platform",
@@ -236,23 +243,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 2
       },
       "medianCreateMs": 2300,
-      "medianReadyMs": 2602,
-      "successRate": 1,
-      "runs": 3,
+      "successRate": 0.5,
+      "runs": 6,
       "hourlyUsd": 0.10300000000000001,
-      "measuredAt": "2026-11-18T18:15:10.682Z"
-    },
-    "sail": {
-      "name": "Sailboxes (Sail Research)",
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "medianCreateMs": 2543,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.062,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "lambda": {
       "name": "AWS Lambda MicroVMs",
@@ -260,11 +254,11 @@ export const PUBLISHED: PublishedData = {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "medianCreateMs": 3235,
+      "medianCreateMs": 2992,
       "successRate": 1,
-      "runs": 90,
+      "runs": 93,
       "hourlyUsd": 0.25220016,
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     },
     "northflank": {
       "name": "Northflank",
@@ -273,11 +267,10 @@ export const PUBLISHED: PublishedData = {
         "memoryGb": 4
       },
       "medianCreateMs": 5519,
-      "medianReadyMs": 5811,
-      "successRate": 1,
-      "runs": 5,
+      "successRate": 0.625,
+      "runs": 8,
       "hourlyUsd": 0.06666,
-      "measuredAt": "2026-11-28T15:05:23.053Z"
+      "measuredAt": "2026-12-03T12:09:55.906Z"
     }
   },
   "jobs": {
@@ -292,27 +285,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 987,
         "taskUsd": 0.000014999999999999999,
         "reusedUsd": 0.000004934999999999999,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.4,
+        "runs": 6,
         "ok": 2,
         "limited": 1,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
-      },
-      "openscale": {
-        "name": "OpenScale Sandboxes",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1278,
-        "taskMs": 3588,
-        "taskUsd": 0.000023611111111111114,
-        "reusedUsd": 0.000016943333333333334,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-18T20:22:58.672Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "maritime": {
         "name": "Maritime",
@@ -320,15 +297,47 @@ export const PUBLISHED: PublishedData = {
           "vcpu": 2,
           "memoryGb": 4
         },
-        "createMs": 1371,
-        "taskMs": 2093,
+        "createMs": 1363,
+        "taskMs": 2156,
         "taskUsd": 0.00002444444444444444,
-        "reusedUsd": 0.000012790555555555555,
+        "reusedUsd": 0.000013175555555555556,
+        "successRate": 1,
+        "runs": 6,
+        "ok": 6,
+        "limited": 0,
+        "measuredAt": "2026-12-03T12:03:24.113Z"
+      },
+      "daytona": {
+        "name": "Daytona",
+        "size": {
+          "vcpu": 1,
+          "memoryGb": 1
+        },
+        "createMs": 580,
+        "taskMs": 1909,
+        "taskUsd": 0.000055499999999999994,
+        "reusedUsd": 0.00003531649999999999,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:49:34.784Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
+      },
+      "openscale": {
+        "name": "OpenScale Sandboxes",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 1
+        },
+        "createMs": 1496,
+        "taskMs": 12606,
+        "taskUsd": 0.000058333333333333326,
+        "reusedUsd": 0.00004902333333333333,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "northflank": {
         "name": "Northflank",
@@ -356,11 +365,27 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 961,
         "taskUsd": 0.00007488888888888889,
         "reusedUsd": 0.000040905555555555554,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
+      },
+      "sail": {
+        "name": "Sailboxes (Sail Research)",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1846,
+        "taskMs": 4583,
+        "taskUsd": 0.00008499305555555517,
+        "reusedUsd": 0.00006350861111111111,
+        "successRate": 1,
+        "runs": 6,
+        "ok": 6,
+        "limited": 0,
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "cloudflare": {
         "name": "Cloudflare Sandbox",
@@ -372,11 +397,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 1583,
         "taskUsd": 0.00010699999999999999,
         "reusedUsd": 0.00007866,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "agent37": {
         "name": "Agent37",
@@ -388,44 +413,12 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 8980,
         "taskUsd": 0.00010845844748858446,
         "reusedUsd": 0.00001623261430745814,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
         "minimumSeconds": 60,
-        "measuredAt": "2026-11-17T23:40:37.832Z"
-      },
-      "sail": {
-        "name": "Sailboxes (Sail Research)",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 2891,
-        "taskMs": 6495,
-        "taskUsd": 0.00011963888888888961,
-        "reusedUsd": 0.00008848333333333333,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
-      },
-      "novita": {
-        "name": "Novita AI Agent Sandbox",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1279,
-        "taskMs": 2166,
-        "taskUsd": 0.0001296,
-        "reusedUsd": 0.00007017839999999999,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-17T23:43:41.482Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "modal": {
         "name": "Modal",
@@ -437,27 +430,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 427,
         "taskUsd": 0.00013220000000000001,
         "reusedUsd": 0.0000282247,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
-      },
-      "daytona": {
-        "name": "Daytona",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1748,
-        "taskMs": 844,
-        "taskUsd": 0.000138,
-        "reusedUsd": 0.00003882399999999999,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-18T20:22:58.672Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "freestyle": {
         "name": "Freestyle",
@@ -469,11 +446,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 1782,
         "taskUsd": 0.00014846666666666665,
         "reusedUsd": 0.0000661419,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "agentcore": {
         "name": "Amazon Bedrock AgentCore Code Interpreter",
@@ -481,15 +458,15 @@ export const PUBLISHED: PublishedData = {
           "vcpu": 2,
           "memoryGb": 4
         },
-        "createMs": 1241,
-        "taskMs": 2864,
+        "createMs": 1113,
+        "taskMs": 2890,
         "taskUsd": 0.00015244166666666663,
-        "reusedUsd": 0.00013001366666666664,
+        "reusedUsd": 0.00013028666666666666,
         "successRate": 1,
-        "runs": 3,
-        "ok": 3,
+        "runs": 6,
+        "ok": 6,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "beam": {
         "name": "Beam",
@@ -501,27 +478,27 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 3676,
         "taskUsd": 0.00019444444444444446,
         "reusedUsd": 0.00014295555555555558,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-18T17:44:19.747Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "e2b": {
         "name": "E2B",
         "size": {
           "vcpu": 2,
-          "memoryGb": 4
+          "memoryGb": 0.5
         },
-        "createMs": 1001,
-        "taskMs": 3098,
-        "taskUsd": 0.00022999999999999998,
-        "reusedUsd": 0.00014250799999999998,
+        "createMs": 408,
+        "taskMs": 6944,
+        "taskUsd": 0.000242,
+        "reusedUsd": 0.00021005599999999997,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-18T20:22:58.672Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "google": {
         "name": "Google Cloud Agent Platform",
@@ -533,11 +510,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 7298,
         "taskUsd": 0.0002861111111111111,
         "reusedUsd": 0.0002088038888888889,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-18T17:49:01.865Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "morph": {
         "name": "Morph Cloud",
@@ -549,11 +526,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 8131,
         "taskUsd": 0.0003055555555555556,
         "reusedUsd": 0.00022586111111111111,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-18T17:44:07.988Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "lambda": {
         "name": "AWS Lambda MicroVMs",
@@ -561,15 +538,15 @@ export const PUBLISHED: PublishedData = {
           "vcpu": 2,
           "memoryGb": 4
         },
-        "createMs": 3859,
-        "taskMs": 3792,
+        "createMs": 3287,
+        "taskMs": 3791,
         "taskUsd": 0.0005604448000000001,
-        "reusedUsd": 0.00026565083519999996,
+        "reusedUsd": 0.0002655807796,
         "successRate": 1,
-        "runs": 3,
-        "ok": 3,
+        "runs": 6,
+        "ok": 6,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:36:05.829Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       },
       "vercel": {
         "name": "Vercel Sandbox",
@@ -581,12 +558,12 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 3822,
         "taskUsd": 0.0016643555555555553,
         "reusedUsd": 0.0003410515555555555,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
         "minimumSeconds": 60,
-        "measuredAt": "2026-11-17T23:39:46.957Z"
+        "measuredAt": "2026-12-03T12:03:24.113Z"
       }
     },
     "long": {
@@ -1316,28 +1293,28 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 60878,
         "taskUsd": 0.00021691689497716892,
         "reusedUsd": 0.00011004555610350075,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
         "minimumSeconds": 60,
-        "measuredAt": "2026-11-17T23:51:25.110Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "openscale": {
         "name": "OpenScale Sandboxes",
         "size": {
           "vcpu": 2,
-          "memoryGb": 4
+          "memoryGb": 1
         },
-        "createMs": 1505,
-        "taskMs": 61733,
-        "taskUsd": 0.0003022222222222222,
-        "reusedUsd": 0.00029151694444444444,
+        "createMs": 1416,
+        "taskMs": 63101,
+        "taskUsd": 0.00025277777777777777,
+        "reusedUsd": 0.00024539277777777777,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-18T20:33:46.227Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "maritime": {
         "name": "Maritime",
@@ -1345,15 +1322,15 @@ export const PUBLISHED: PublishedData = {
           "vcpu": 2,
           "memoryGb": 4
         },
-        "createMs": 1389,
-        "taskMs": 61170,
+        "createMs": 1351,
+        "taskMs": 61462,
         "taskUsd": 0.000385,
-        "reusedUsd": 0.00037381666666666665,
+        "reusedUsd": 0.00037560111111111107,
         "successRate": 1,
-        "runs": 3,
-        "ok": 3,
+        "runs": 6,
+        "ok": 6,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:54:45.098Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "sail": {
         "name": "Sailboxes (Sail Research)",
@@ -1361,15 +1338,15 @@ export const PUBLISHED: PublishedData = {
           "vcpu": 2,
           "memoryGb": 4
         },
-        "createMs": 2294,
-        "taskMs": 61613,
-        "taskUsd": 0.0005908472222222218,
-        "reusedUsd": 0.0005696294444444445,
+        "createMs": 1531,
+        "taskMs": 61275,
+        "taskUsd": 0.0005757708333333326,
+        "reusedUsd": 0.0005604375,
         "successRate": 1,
-        "runs": 3,
-        "ok": 3,
+        "runs": 6,
+        "ok": 6,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:47:54.312Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "agentcore": {
         "name": "Amazon Bedrock AgentCore Code Interpreter",
@@ -1377,15 +1354,31 @@ export const PUBLISHED: PublishedData = {
           "vcpu": 2,
           "memoryGb": 4
         },
-        "createMs": 1087,
-        "taskMs": 60649,
-        "taskUsd": 0.0006798388888888888,
-        "reusedUsd": 0.0006656533888888889,
+        "createMs": 1045,
+        "taskMs": 60764,
+        "taskUsd": 0.0006841895833333333,
+        "reusedUsd": 0.0006712115833333335,
+        "successRate": 1,
+        "runs": 6,
+        "ok": 6,
+        "limited": 0,
+        "measuredAt": "2026-12-03T12:09:55.906Z"
+      },
+      "daytona": {
+        "name": "Daytona",
+        "size": {
+          "vcpu": 1,
+          "memoryGb": 1
+        },
+        "createMs": 666,
+        "taskMs": 60861,
+        "taskUsd": 0.0011469999999999998,
+        "reusedUsd": 0.0011259285,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:47:54.312Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "cloudflare": {
         "name": "Cloudflare Sandbox",
@@ -1397,11 +1390,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 60821,
         "taskUsd": 0.0012613999999999998,
         "reusedUsd": 0.0012378199999999995,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:47:54.312Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "vercel": {
         "name": "Vercel Sandbox",
@@ -1413,12 +1406,12 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 61145,
         "taskUsd": 0.0015586666666666665,
         "reusedUsd": 0.001514971111111111,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
         "minimumSeconds": 60,
-        "measuredAt": "2026-11-17T23:44:45.227Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "google": {
         "name": "Google Cloud Agent Platform",
@@ -1430,27 +1423,27 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 61085,
         "taskUsd": 0.0018311111111111113,
         "reusedUsd": 0.0017477097222222222,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-18T17:53:44.923Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
-      "novita": {
-        "name": "Novita AI Agent Sandbox",
+      "e2b": {
+        "name": "E2B",
         "size": {
           "vcpu": 2,
-          "memoryGb": 4
+          "memoryGb": 0.5
         },
-        "createMs": 1196,
-        "taskMs": 60777,
-        "taskUsd": 0.0020088,
-        "reusedUsd": 0.0019691748,
+        "createMs": 470,
+        "taskMs": 61190,
+        "taskUsd": 0.0018754999999999998,
+        "reusedUsd": 0.0018509974999999998,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:47:54.312Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "freestyle": {
         "name": "Freestyle",
@@ -1462,11 +1455,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 61466,
         "taskUsd": 0.0023383499999999995,
         "reusedUsd": 0.0022814130333333334,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:47:54.312Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "beam": {
         "name": "Beam",
@@ -1478,43 +1471,11 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 61068,
         "taskUsd": 0.00245,
         "reusedUsd": 0.002374866666666667,
-        "successRate": 1,
-        "runs": 3,
+        "successRate": 0.5,
+        "runs": 6,
         "ok": 3,
         "limited": 0,
-        "measuredAt": "2026-11-18T17:47:54.680Z"
-      },
-      "daytona": {
-        "name": "Daytona",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 2080,
-        "taskMs": 60889,
-        "taskUsd": 0.002898,
-        "reusedUsd": 0.002800894,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-18T20:33:46.227Z"
-      },
-      "e2b": {
-        "name": "E2B",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1046,
-        "taskMs": 61202,
-        "taskUsd": 0.002898,
-        "reusedUsd": 0.002815292,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-18T20:33:46.227Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       },
       "lambda": {
         "name": "AWS Lambda MicroVMs",
@@ -1522,15 +1483,15 @@ export const PUBLISHED: PublishedData = {
           "vcpu": 2,
           "memoryGb": 4
         },
-        "createMs": 3808,
-        "taskMs": 62745,
-        "taskUsd": 0.0046937252,
-        "reusedUsd": 0.004395638622,
+        "createMs": 3328,
+        "taskMs": 62556,
+        "taskUsd": 0.0046236696,
+        "reusedUsd": 0.0043823981136,
         "successRate": 1,
-        "runs": 3,
-        "ok": 3,
+        "runs": 6,
+        "ok": 6,
         "limited": 0,
-        "measuredAt": "2026-11-17T23:47:54.312Z"
+        "measuredAt": "2026-12-03T12:09:55.906Z"
       }
     },
     "repo": {
