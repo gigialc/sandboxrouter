@@ -450,6 +450,9 @@ export function cappedByLimit(r: { n: number; ok: number; limited?: number }): b
   return r.ok < r.n && (r.limited ?? 0) > 0;
 }
 
+/** A table that compares fewer providers than this is not a ranking, and is not published as one. */
+export const MIN_RANKED = 3;
+
 /**
  * Each provider's latest burst of each kind (plain, or with a job), newest location wins, for the website:
  * how many started, time to interactive at p50/p95/p99, and what the burst cost. Most started first, then

@@ -7,7 +7,7 @@ import { imageTable, loadImageReports } from "../src/image-bench.js";
 import { loadSteadyReports, steadyTable } from "../src/steady.js";
 import { assistantJobs, assistantTable, loadAssistantReports } from "../src/assistant.js";
 import { browserJobs, browserTable, loadBrowserReports } from "../src/browser.js";
-import { agentTable, aggregate, burstTable, cappedByLimit, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
+import { MIN_RANKED, agentTable, aggregate, burstTable, cappedByLimit, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
 import { TASKS } from "../src/task.js";
 import { priceIndex, priceSpread } from "../src/price-index.js";
 import { computerCatalog } from "../src/computers.js";
@@ -245,7 +245,7 @@ const data = {
           outcomes: selected.map(({ outcome }) => outcome),
         };
       })
-      .filter((k) => k.outcomes.length),
+      .filter((k) => k.rows.length >= MIN_RANKED),
   },
   useCases,
   // Under load: N sandboxes at once, alone, each running the quick Python job, or the agent loop (parallel agents).
@@ -271,7 +271,9 @@ const data = {
             notTested: all.filter(cappedByLimit).map((r) => ({ provider: r.provider, name: r.name })).sort((a, b) => a.name.localeCompare(b.name)),
           };
         })
-        .filter((k) => k.rows.length),
+        // Fewer than MIN_RANKED providers is not a comparison: one provider re-run on a newer job version
+        // would be "#1 of 1". The table waits until enough providers have run that version.
+        .filter((k) => k.rows.length >= MIN_RANKED),
     );
   })(),
   // A real agent (Gemini) doing the same task in a sandbox on each provider.

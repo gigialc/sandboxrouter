@@ -122,7 +122,7 @@
     }
   },
   "version": "0.20.1",
-  "generatedAt": "2026-12-04T21:46:15.368Z",
+  "generatedAt": "2026-12-04T21:46:37.755Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -8564,39 +8564,6 @@
           "name": "Superserve"
         }
       ]
-    },
-    {
-      "id": "rl-10",
-      "n": 10,
-      "job": "rl",
-      "title": "Quick Python runs",
-      "blurb": "10 sandboxes at once, each running the 1 to 2 second Python job, like a batch of code-interpreter calls.",
-      "rows": [
-        {
-          "provider": "maritime",
-          "n": 10,
-          "ok": 10,
-          "limited": 0,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 0,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 2722,
-          "p95Ms": 3075,
-          "p99Ms": 3075,
-          "wallMs": 5792,
-          "jobP50Ms": 2072,
-          "usd": 0.00033,
-          "name": "Maritime",
-          "measuredAt": "2026-11-17T23:49:19.260Z",
-          "label": "home-eu"
-        }
-      ],
-      "notTested": []
     },
     {
       "id": "start-100",

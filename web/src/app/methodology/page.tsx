@@ -237,7 +237,9 @@ export default function MethodologyPage() {
             A latency rank requires every request in the batch to complete. The table also shows partial results. A batch
             that a quota or rate limit stopped before it reached its size did not test the provider at that size: it is
             listed as not tested, with no numbers, and is left out of the ranking and of recommendations. Older reports
-            cannot tell us which stage caused a failure. Complete-batch costs are estimates scaled to 100 requests.
+            cannot tell us which stage caused a failure. Complete-batch costs are estimates scaled to 100 requests. A table
+            is shown only when at least three providers have a result for it, so a job only one provider has been re-run on
+            is not presented as a ranking.
           </p>
 
           <h2 id="image">Straight from an image</h2>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "@/components/code";
 import { time } from "@/components/results";
-import { CAPABILITY_LABEL, NPM, OWN_IMAGE_NOTE, PACKAGE, provider, REPO, REPO_PUBLIC, shapeLabel, site, usd } from "@/lib/site";
+import { CAPABILITY_LABEL, NPM, OWN_IMAGE_NOTE, PACKAGE, PROVIDER_DISCLOSURE, provider, REPO, REPO_PUBLIC, shapeLabel, site, usd } from "@/lib/site";
 
 const billDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
 
@@ -290,7 +290,8 @@ await sbx.kill();`;
       </div>
 
       <p className="mt-10 max-w-2xl text-[13px] leading-6 text-muted">
-        sandboxRouter isn&apos;t affiliated with {p.name}. Prices come from its public pricing page and results from our own runs.
+        {/* TODO(owner-approve): PROVIDER_DISCLOSURE (lib/site.ts) holds proposed wording for Maritime, pending the owner's approval. */}
+        {PROVIDER_DISCLOSURE[p.id] ?? <>sandboxRouter isn&apos;t affiliated with {p.name}.</>} Prices come from its public pricing page and results from our own runs.
         Something wrong or out of date?{" "}
         <a
           href={`${REPO}/issues/new?title=${encodeURIComponent(`Correction: ${p.name}`)}&labels=correction&body=${encodeURIComponent(`What's wrong on https://www.sandboxrouter.ai/providers/${p.id}, and a link to the source:\n\n`)}`}

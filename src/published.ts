@@ -2365,31 +2365,6 @@ export const PUBLISHED: PublishedData = {
       }
     },
     {
-      "n": 10,
-      "job": "rl",
-      "rows": {
-        "maritime": {
-          "name": "Maritime",
-          "n": 10,
-          "ok": 10,
-          "limited": 0,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 0,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 2722,
-          "p99Ms": 3075,
-          "wallMs": 5792,
-          "usdPer100": 0.0033,
-          "measuredAt": "2026-11-17T23:49:19.260Z"
-        }
-      }
-    },
-    {
       "n": 100,
       "job": "start",
       "notTested": [
