@@ -939,7 +939,9 @@ export function fixedSize(id: ProviderId, spec: SandboxSpec = {}): { vcpu: numbe
  * compare them at the asked size. Starting one for real needs your own image or template built at that size.
  */
 export function withOwnImages(spec: SandboxSpec): SandboxSpec {
-  const image = Object.fromEntries(CATALOG.filter((c) => c.defaultSize).map((c) => [c.id, "your-image"]));
+  // Every provider gets one, not only those with a fixed default size: naming an image for some
+  // providers leaves the rest out of routing (see `unfit`), and this is a comparison across all of them.
+  const image = Object.fromEntries(CATALOG.map((c) => [c.id, "your-image"]));
   return { ...spec, image: { ...image, ...spec.image } };
 }
 
@@ -1049,6 +1051,10 @@ export function unfit(id: ProviderId, spec: SandboxSpec, require: Capability[] =
   if (spec.gpu) needs.add("gpu");
   if (spec.ports?.length) needs.add("ports");
   for (const c of needs) if (!p.capabilities.includes(c)) return `no ${c} support`;
+  // An image is named per provider. A provider given none would start its own default image, which is
+  // not what was asked for, so once any image is named only the providers named can take the sandbox.
+  const imaged = Object.entries(spec.image ?? {}).filter(([, v]) => v).map(([k]) => k);
+  if (imaged.length > 0 && !imaged.includes(id)) return `no image given for ${id} (image names ${imaged.join(", ")})`;
   if (spec.ports?.length && p.limits.maxPorts !== undefined && spec.ports.length > p.limits.maxPorts) return `max ${p.limits.maxPorts} preview ports`;
   const reserved = spec.ports?.find((port) => p.limits.reservedPorts?.includes(port));
   if (reserved !== undefined) return `port ${reserved} is reserved by the provider`;

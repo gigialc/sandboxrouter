@@ -2,10 +2,14 @@
 
 All notable changes. Versions follow [semver](https://semver.org/); while the version is 0.x, a minor bump can change the API.
 
-## Unreleased
+## 0.20.0 (2026-12-04)
 
 ### Changed
+- **Routing only uses providers you gave an image for.** Once `spec.image` names any provider, a provider without an entry is skipped (`no image given for ...`) where it used to start its own default image, on a first pick or by fallback. `image: { daytona: "...", modal: "..." }` with `strategy: "cheapest"` is now the cheapest of those two that starts your image. `router.plan()` shows the skips.
 - **Vercel: `@vercel/sandbox` 5.** Vercel sandboxes now start from an image, not a runtime name. `image: { vercel }` takes a Vercel Container Registry image (`vercel/sandbox/node:22`, `my-repo:v1`); without one the sandbox is Vercel's default `vercel/sandbox/universal` (Ubuntu, Node 24, Python 3.14), where it was the `node22` runtime before. The old names `node22`, `node24` and `node26` still work. An old Python runtime name is refused with the image to pass instead.
+
+### Benchmarks
+- **100 sandboxes at once, measured again (2026-12-04).** A fresh start-only burst on 14 providers replaces the 2026-11-17 numbers on the At scale table.
 
 ### Added
 - **Saving work outside the sandbox.** `router.save(sbx, store)` packs a sandbox's folder into your own storage (`folderStore(dir)`, or anything with put/get/delete), `router.keepSaved(sbx, store, { everySeconds })` does it on an interval while a job runs, and `router.recover(store, name)` starts a new sandbox on another provider with the saved folder in it, for when the sandbox doing the work is gone. `router.restore` puts a save into a sandbox you already have. A new save replaces the last one only once it is complete.

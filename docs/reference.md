@@ -104,8 +104,10 @@ const c = await router.create({}, { provider: ["e2b", "daytona"], fallback: fals
 // that off; { factor, minSeconds } tunes it.
 const e = await router.create({}, { fallback: "any", createTimeoutSeconds: 300, deadlineSeconds: 600 });
 
-// Per-provider images: each provider names its templates differently
-const d = await router.create({ image: { e2b: "code-interpreter-v1", modal: "python:3.13-slim" } });
+// Per-provider images: each provider names its templates differently. Once you name any image, only
+// the providers you named are used, so this is "the cheapest of E2B and Modal that can start my image"
+// and it never falls back to another provider's default image.
+const d = await router.create({ image: { e2b: "code-interpreter-v1", modal: "python:3.13-slim" } }, { strategy: "cheapest" });
 
 // Files
 await a.writeFile("/tmp/data.csv", "x,y\n1,2\n");
