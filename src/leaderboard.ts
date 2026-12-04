@@ -442,6 +442,15 @@ export function loadBursts(dir: string): BurstReport[] {
 }
 
 /**
+ * A burst that an account limit (a quota, plan cap or rate limit, the report's `limited` count) stopped short of
+ * its size never tested the provider at that size. Such a row is not a result: it is left out of rankings and of
+ * the published numbers, and listed only as "not tested at this size".
+ */
+export function cappedByLimit(r: { n: number; ok: number; limited?: number }): boolean {
+  return r.ok < r.n && (r.limited ?? 0) > 0;
+}
+
+/**
  * Each provider's latest burst of each kind (plain, or with a job), newest location wins, for the website:
  * how many started, time to interactive at p50/p95/p99, and what the burst cost. Most started first, then
  * fastest p50.

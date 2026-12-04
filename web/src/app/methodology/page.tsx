@@ -198,7 +198,8 @@ export default function MethodologyPage() {
             Older workload reports remain in the results archive. Current rankings require a rerun with the new workload
             checks. For those runs, time and cost are divided by the observed completion rate as a retry estimate.
             &ldquo;Best value&rdquo; multiplies those two estimates after each is divided by the corresponding median across providers.
-            The comparison records limit refusals, start failures and workload failures separately.
+            A request refused by a quota or rate limit never ran, so it is counted neither as a run nor as a failure; start
+            failures and workload failures are counted separately.
           </p>
           <p>
             Each job is priced two ways: in a <strong>new sandbox</strong> (its start and minimum charge count
@@ -233,10 +234,10 @@ export default function MethodologyPage() {
             includes failures. Python and simulated-agent workloads require the newer task versions before they get a rank.
           </p>
           <p>
-            A latency rank requires every request in the batch to complete. The table also shows partial and zero-completion
-            results. Reported limit refusals describe those attempts and can depend on the plan, account or provider.
-            Older reports cannot tell us which stage caused other failures. Complete-batch costs are estimates scaled to 100
-            requests.
+            A latency rank requires every request in the batch to complete. The table also shows partial results. A batch
+            that a quota or rate limit stopped before it reached its size did not test the provider at that size: it is
+            listed as not tested, with no numbers, and is left out of the ranking and of recommendations. Older reports
+            cannot tell us which stage caused a failure. Complete-batch costs are estimates scaled to 100 requests.
           </p>
 
           <h2 id="image">Straight from an image</h2>

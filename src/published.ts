@@ -2152,6 +2152,20 @@ export const PUBLISHED: PublishedData = {
     {
       "n": 10,
       "job": "start",
+      "notTested": [
+        {
+          "provider": "lambda",
+          "name": "AWS Lambda MicroVMs"
+        },
+        {
+          "provider": "boat",
+          "name": "Boat"
+        },
+        {
+          "provider": "superserve",
+          "name": "Superserve"
+        }
+      ],
       "rows": {
         "cloudflare": {
           "name": "Cloudflare Sandbox",
@@ -2347,45 +2361,6 @@ export const PUBLISHED: PublishedData = {
           "wallMs": 12345,
           "usdPer100": 0.01405,
           "measuredAt": "2026-11-17T18:33:05.397Z"
-        },
-        "lambda": {
-          "name": "AWS Lambda MicroVMs",
-          "n": 10,
-          "ok": 2,
-          "limited": 8,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "p50Ms": 3077,
-          "p99Ms": 4545,
-          "wallMs": 4545,
-          "usdPer100": 0.028,
-          "measuredAt": "2026-11-17T18:33:05.397Z"
-        },
-        "boat": {
-          "name": "Boat",
-          "n": 10,
-          "ok": 0,
-          "limited": 10,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "wallMs": 1694,
-          "measuredAt": "2026-11-17T18:33:05.397Z"
-        },
-        "superserve": {
-          "name": "Superserve",
-          "n": 10,
-          "ok": 0,
-          "limited": 10,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "wallMs": 3573,
-          "measuredAt": "2026-11-17T18:33:05.397Z"
         }
       }
     },
@@ -2417,6 +2392,40 @@ export const PUBLISHED: PublishedData = {
     {
       "n": 100,
       "job": "start",
+      "notTested": [
+        {
+          "provider": "agent37",
+          "name": "Agent37"
+        },
+        {
+          "provider": "lambda",
+          "name": "AWS Lambda MicroVMs"
+        },
+        {
+          "provider": "boat",
+          "name": "Boat"
+        },
+        {
+          "provider": "daytona",
+          "name": "Daytona"
+        },
+        {
+          "provider": "e2b",
+          "name": "E2B"
+        },
+        {
+          "provider": "freestyle",
+          "name": "Freestyle"
+        },
+        {
+          "provider": "maritime",
+          "name": "Maritime"
+        },
+        {
+          "provider": "vercel",
+          "name": "Vercel Sandbox"
+        }
+      ],
       "rows": {
         "novita": {
           "name": "Novita AI Agent Sandbox",
@@ -2545,158 +2554,6 @@ export const PUBLISHED: PublishedData = {
           "p99Ms": 19329,
           "wallMs": 19460,
           "usdPer100": 0.103711,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "vercel": {
-          "name": "Vercel Sandbox",
-          "n": 100,
-          "ok": 81,
-          "limited": 19,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 19,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 2263,
-          "p99Ms": 6232,
-          "wallMs": 6274,
-          "usdPer100": 0.568,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "maritime": {
-          "name": "Maritime",
-          "n": 100,
-          "ok": 65,
-          "limited": 35,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 35,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 9687,
-          "p99Ms": 14166,
-          "wallMs": 14977,
-          "usdPer100": 0.006449,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "e2b": {
-          "name": "E2B",
-          "n": 100,
-          "ok": 43,
-          "limited": 57,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 0.5
-          },
-          "createFailures": 57,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 8799,
-          "p99Ms": 10042,
-          "wallMs": 10042,
-          "usdPer100": 0.026451,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "freestyle": {
-          "name": "Freestyle",
-          "n": 100,
-          "ok": 40,
-          "limited": 60,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 60,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 2272,
-          "p99Ms": 2677,
-          "wallMs": 2677,
-          "usdPer100": 0.011135,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "agent37": {
-          "name": "Agent37",
-          "n": 100,
-          "ok": 40,
-          "limited": 60,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 60,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 5038,
-          "p99Ms": 6614,
-          "wallMs": 6614,
-          "usdPer100": 0.010845,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "boat": {
-          "name": "Boat",
-          "n": 100,
-          "ok": 12,
-          "limited": 88,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 88,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 3036,
-          "p99Ms": 3520,
-          "wallMs": 5773,
-          "usdPer100": 0.001833,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "daytona": {
-          "name": "Daytona",
-          "n": 100,
-          "ok": 10,
-          "limited": 90,
-          "size": {
-            "vcpu": 1,
-            "memoryGb": 1
-          },
-          "createFailures": 90,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 1794,
-          "p99Ms": 1900,
-          "wallMs": 1900,
-          "usdPer100": 0.0037,
-          "measuredAt": "2026-12-04T16:09:40.651Z"
-        },
-        "lambda": {
-          "name": "AWS Lambda MicroVMs",
-          "n": 100,
-          "ok": 2,
-          "limited": 98,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 98,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 4428,
-          "p99Ms": 4565,
-          "wallMs": 4565,
-          "usdPer100": 0.03505,
           "measuredAt": "2026-12-04T16:09:40.651Z"
         }
       }

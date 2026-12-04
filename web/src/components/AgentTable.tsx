@@ -29,7 +29,6 @@ export function AgentTable() {
                 sizeNote(r.size),
                 needsOwnImage(r.provider, r.size) ? OWN_IMAGE_NOTE : "",
                 r.started !== undefined ? `${r.started} started` : "",
-                r.limited ? `${r.limited} reported limit refusals` : "",
               ].filter(Boolean)}
             >
               <BarNum value={r.medianUsd ?? 0} max={max}>

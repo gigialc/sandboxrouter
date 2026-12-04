@@ -36,7 +36,8 @@ export function TaskTable() {
   const idleCpu = k.cpuUtilization !== null && k.cpuUtilization < 1 ? k.cpuUtilization : undefined;
   const rows = [...k.rows].sort((a, b) => (order.get(a.provider)?.rank ?? Infinity) - (order.get(b.provider)?.rank ?? Infinity));
   const mostRuns = Math.max(...k.rows.map((r) => r.runs), 1);
-  const requested = k.outcomes.reduce((total, row) => total + row.requested, 0);
+  // A request an account limit refused never ran: it is not part of what the provider was asked to do.
+  const requested = k.outcomes.reduce((total, row) => total + row.requested - row.limited, 0);
   const completed = k.outcomes.reduce((total, row) => total + row.completed, 0);
   const maxCost = barMax(rows.map(cost));
   const maxTime = barMax(rows.map(took));
@@ -113,8 +114,7 @@ export function TaskTable() {
               mode === "fresh" && r.minimumSeconds > 1 ? `bills at least ${r.minimumSeconds} s` : "",
               mode === "fresh" && r.perSandboxUsd ? `+${money(r.perSandboxUsd)} per sandbox` : "",
               r.activeCpu ? (r.cpuMs !== undefined ? "billed for CPU used" : "priced at full CPU") : "",
-              `${r.ok}/${r.runs} workloads verified`,
-              r.limited ? `${r.limited} reported limit refusals` : "",
+              `${r.ok}/${r.runs - r.limited} workloads verified`,
               r.runs < mostRuns / 2 ? `only ${r.runs} runs` : "",
             ].filter(Boolean)}
           >
@@ -130,12 +130,11 @@ export function TaskTable() {
         {sort === "value" ? " Value is cost times time, each against the median: 1.0 is the median, lower is better." : ""}
         {mode === "fresh" && <> <ConditionalStartFeeNote ids={rows.map((r) => r.provider)} /></>}
       </Footnote>}
-      {k.outcomes.some((r) => r.completed < r.requested) && (
+      {k.outcomes.some((r) => r.completed < r.requested - r.limited) && (
         <ul className="mt-3 list-disc space-y-1 pl-5 text-[13px] text-muted">
-          {k.outcomes.filter((r) => r.completed < r.requested).map((r) => (
+          {k.outcomes.filter((r) => r.completed < r.requested - r.limited).map((r) => (
             <li key={r.provider}>
-              {r.name} verified {r.completed}/{r.requested}.
-              {r.limited > 0 && ` ${r.limited} reported limit refusals.`}
+              {r.name} verified {r.completed}/{r.requested - r.limited}.
               {r.failures > 0 && ` ${r.failures} other start or first-command failures.`}
               {r.taskFailures > 0 && ` ${r.taskFailures} workload failures.`}
             </li>

@@ -45,7 +45,8 @@ function Section({ id, title, how, children, line }: { id: string; title: string
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
 export default function BenchmarksPage() {
-  const rows = site.leaderboard;
+  // A provider every one of whose requests a quota or rate limit refused has no start measurement: not listed.
+  const rows = site.leaderboard.filter((r) => r.runs > 0);
   const timedStarts = rows.filter((r) => r.medianCreateMs !== undefined);
   const latestStart = timedStarts.map((r) => r.measuredAt).sort().at(-1);
   const maxCreate = barMax(rows.map((r) => r.medianCreateMs ?? 0));
@@ -142,7 +143,7 @@ export default function BenchmarksPage() {
           { label: "Median create" },
           { label: "Command", className: "hidden sm:table-cell" },
           ...(timedDeletes ? [{ label: "Delete", className: "hidden sm:table-cell" }] : []),
-          { label: "Ready, excluding limit refusals", className: "hidden md:table-cell" },
+          { label: "Ready", className: "hidden md:table-cell" },
           { label: "Per hour" },
         ]}
       >
@@ -154,12 +155,12 @@ export default function BenchmarksPage() {
             name={r.name}
             notes={[
               r.size.vcpu !== 2 || r.size.memoryGb !== 4 ? `${r.size.vcpu} vCPU / ${r.size.memoryGb} GB` : "",
-              r.runs === 0 ? "All requests refused by the test account limit" : `${r.runs} requests excluding limit refusals`,
+              `${r.runs} requests`,
               r.killWaitsUntilGone ? "Delete time includes waiting until the sandbox is gone" : "",
             ].filter(Boolean)}
           >
             {r.medianCreateMs === undefined ? <Num>—</Num> : (
-              <BarNum value={r.medianCreateMs} max={maxCreate} title={`${r.name}: median create response ${time(r.medianCreateMs)} across ${r.runs} requests excluding limit refusals, measured ${shortDay(r.measuredAt)}`}>
+              <BarNum value={r.medianCreateMs} max={maxCreate} title={`${r.name}: median create response ${time(r.medianCreateMs)} across ${r.runs} requests, measured ${shortDay(r.measuredAt)}`}>
                 {time(r.medianCreateMs)}
               </BarNum>
             )}

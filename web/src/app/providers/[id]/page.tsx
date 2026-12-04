@@ -41,7 +41,8 @@ await sbx.kill();`;
   const streamed = p.check?.steps["exec: streaming"];
   const execLabel = streamed === "pass" ? "Exec + streaming" : streamed === "info" ? "Exec (output arrives at the end)" : "Exec";
 
-  const lb = site.leaderboard.find((r) => r.provider === p.id);
+  // No start measurement when a quota or rate limit refused every request: treated as not measured yet.
+  const lb = site.leaderboard.find((r) => r.provider === p.id && r.runs > 0);
   // Newest first, so every provider's facts come from its newest run that has them.
   const costs = site.costRuns.filter((r) => r.provider === p.id).sort((a, b) => b.date.localeCompare(a.date));
   // The newest run that measured the sandbox's resources, for every provider.
@@ -68,7 +69,7 @@ await sbx.kill();`;
         `${lb.size.vcpu} vCPU / ${lb.size.memoryGb} GB · ${lb.runs} requests · ${lb.measuredAt.slice(0, 10)}`,
       ]);
     }
-    if (lb.runs > 0) facts.push(["Ready", `${Math.round(lb.successRate * 100)}%`, "Excluding recorded limit refusals"]);
+    if (lb.runs > 0) facts.push(["Ready", `${Math.round(lb.successRate * 100)}%`, `of ${lb.runs} requests`]);
   }
   if (!hidden && size && sizeRun) {
     const onDefault = p.defaultSize && size.vcpu === p.defaultSize.vcpu && size.memoryGb === p.defaultSize.memoryGb;
@@ -227,9 +228,6 @@ await sbx.kill();`;
             </dl>
           )}
           {gaps.length > 0 && <p className="mt-4 max-w-2xl text-[13px] text-muted">Awaiting results for {gaps.join(", ")}.</p>}
-          {!hidden && lb?.runs === 0 && (
-            <p className="mt-3 max-w-2xl text-[13px] text-muted">All startup requests were refused by the test account limit.</p>
-          )}
           {!hidden && noBillingApi && !usage && (
             <p className="mt-3 max-w-2xl text-[13px] text-muted">The cost run had no billing API to query. A provider dashboard or invoice can supply usage charges.</p>
           )}

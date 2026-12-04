@@ -46,7 +46,7 @@ export interface PublishedLoadRow {
   /** How many were asked for at once, and how many started. */
   n: number;
   ok: number;
-  /** Of those that didn't start, how many the benchmarking account's own limit refused. */
+  /** Always 0 in published data: a batch an account limit cut short is not published (not tested at that size). */
   limited: number;
   size?: BenchmarkSize;
   createFailures?: number;
@@ -63,6 +63,8 @@ export interface PublishedLoadRow {
 export interface PublishedLoad {
   /** Sandboxes asked for at once. */
   n: number;
+  /** Providers with no result at this size: an account limit stopped their batch short, so it tested nothing. */
+  notTested?: { provider: string; name: string }[];
   /** "start": one command each; "rl": a short Python step each; "agents": the minute-long agent loop each. */
   job: "start" | "rl" | "agents";
   rows: Record<string, PublishedLoadRow>;
@@ -155,8 +157,8 @@ const mid = (xs: number[]) => {
  * Rank providers for a job from the published benchmarks. Costs and times are per successful job: each is
  * divided by the provider's success rate, so one that fails often pays for it. For `count` of 10 or more, the
  * start time is the one measured with that many asked for at once (the largest measured size not above
- * `count`); providers not yet measured at that size are listed after the ones that were, since the limit that
- * stopped them was the benchmarking account's, not theirs.
+ * `count`); providers not tested at that size are listed after the ones that were. A batch that an account
+ * limit stopped short is not in the published data at all, so it is never read as the provider failing.
  */
 export function recommend(data: PublishedData, opts: RecommendOptions = {}): RecommendResult {
   const job = opts.job ?? "short";
@@ -184,7 +186,6 @@ export function recommend(data: PublishedData, opts: RecommendOptions = {}): Rec
       const notes: string[] = [];
       if (!reuse && j.minimumSeconds && j.minimumSeconds > 1) notes.push(`bills at least ${j.minimumSeconds} s per sandbox`);
       if (!reuse && j.perSandboxUsd) notes.push(`$${j.perSandboxUsd} per sandbox started`);
-      if (j.limited) notes.push(`${j.limited} reported limit refusals`);
       if (j.note) notes.push(j.note);
       raw.push({
         provider: id,
@@ -217,9 +218,9 @@ export function recommend(data: PublishedData, opts: RecommendOptions = {}): Rec
       const startS = job === "start" ? r.secondsEach : r.secondsEach - (data.jobs[job as Exclude<RecJob, "start">]?.[r.provider]?.createMs ?? 0) / 1000;
       r.secondsEach = (job === "start" ? 0 : startS) + l.p50Ms / 1000;
     } else if (l) {
-      r.notes.push(`${l.ok} of ${l.n} completed${l.limited ? ` (${l.limited} reported limit refusals)` : ""}`);
+      r.notes.push(`${l.ok} of ${l.n} started when asked for at once`);
     } else {
-      r.notes.push(`not measured at ${load.n} at once yet`);
+      r.notes.push(`not tested at ${load.n} at once`);
     }
   }
 
@@ -237,7 +238,7 @@ export function recommend(data: PublishedData, opts: RecommendOptions = {}): Rec
   const by = priority === "cost" ? "lowest cost" : priority === "speed" ? "shortest time" : "best value (cost times time, each against the median)";
   const basis = !results.length ? `No current verified results for ${what}.` :
     `Ranked by ${by} for ${what} with a success-rate adjustment` +
-    (load ? `, with readiness measured on batches of ${load.n}; providers that did not finish the batch are listed after` : "") +
+    (load ? `, with readiness measured on batches of ${load.n}; providers not tested at that size, or that did not finish the batch, are listed after` : "") +
     (job === "start" && !paired ? ". Single-request timings use the create response; the first command is measured separately" : "") + ".";
   return { job, count, priority, reuse, basis, dataThrough: data.dataThrough, results };
 }

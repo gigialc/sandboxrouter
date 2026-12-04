@@ -310,7 +310,8 @@ export const site = data as unknown as {
   checkSteps: string[];
   desktops: SiteDesktop[];
   leaderboard: LeaderRow[];
-  load: { id: string; n: number; job: string; title: string; blurb: string; rows: LoadRow[] }[];
+  /** `notTested`: providers whose batch an account limit stopped short of `n`; no result is shown for them at this size. */
+  load: { id: string; n: number; job: string; title: string; blurb: string; rows: LoadRow[]; notTested: { provider: string; name: string }[] }[];
   agent: AgentRow[];
   image: ImageTableData[];
   steady: SteadyRow[];

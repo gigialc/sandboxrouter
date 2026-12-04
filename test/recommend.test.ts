@@ -43,7 +43,7 @@ describe("recommend", () => {
     const r = recommend(data, { job: "python", count: 50, priority: "speed" });
     expect(r.results.map((x) => x.provider)).toEqual(["a", "c", "b"]);
     expect(r.results[0]).toMatchObject({ measuredAtOnce: 10, readyAtOnceMs: 500, secondsEach: 4.5 });
-    expect(r.results[2].notes).toContain("4 of 10 completed (6 reported limit refusals)");
+    expect(r.results[2].notes).toContain("4 of 10 started when asked for at once");
     expect(r.results[0].usdTotal).toBeCloseTo(0.05);
     expect(r.basis).toContain("readiness measured on batches of 10");
   });

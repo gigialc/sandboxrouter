@@ -7,7 +7,7 @@ import { imageTable, loadImageReports } from "../src/image-bench.js";
 import { loadSteadyReports, steadyTable } from "../src/steady.js";
 import { assistantJobs, assistantTable, loadAssistantReports } from "../src/assistant.js";
 import { browserJobs, browserTable, loadBrowserReports } from "../src/browser.js";
-import { agentTable, aggregate, burstTable, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
+import { agentTable, aggregate, burstTable, cappedByLimit, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
 import { TASKS } from "../src/task.js";
 import { priceIndex, priceSpread } from "../src/price-index.js";
 import { computerCatalog } from "../src/computers.js";
@@ -259,10 +259,18 @@ const data = {
     ] as const;
     return [10, 100].flatMap((n) =>
       jobs
-        .map((j) => ({ id: `${j.job}-${n}`, n, job: j.job, title: j.title, blurb: `${n} sandboxes at once, ${j.blurb}.`, rows: burstTable(bursts, j.task, n)
-          .map((r) => (r.usd !== undefined && planOnlyStartFee(r.provider) ? { ...r, usd: Math.max(0, r.usd - planOnlyStartFee(r.provider) * r.ok) } : r))
-          // Reports that didn't record a size ran each provider at the size it takes as-is.
-          .map((r) => ({ ...r, size: r.size ?? fittingSpec(r.provider) })) }))
+        .map((j) => {
+          const all = burstTable(bursts, j.task, n);
+          return {
+            id: `${j.job}-${n}`, n, job: j.job, title: j.title, blurb: `${n} sandboxes at once, ${j.blurb}.`,
+            // A batch an account limit cut short is not a result at this size: it is named, with no numbers.
+            rows: all.filter((r) => !cappedByLimit(r))
+              .map((r) => (r.usd !== undefined && planOnlyStartFee(r.provider) ? { ...r, usd: Math.max(0, r.usd - planOnlyStartFee(r.provider) * r.ok) } : r))
+              // Reports that didn't record a size ran each provider at the size it takes as-is.
+              .map((r) => ({ ...r, size: r.size ?? fittingSpec(r.provider) })),
+            notTested: all.filter(cappedByLimit).map((r) => ({ provider: r.provider, name: r.name })).sort((a, b) => a.name.localeCompare(b.name)),
+          };
+        })
         .filter((k) => k.rows.length),
     );
   })(),
@@ -344,6 +352,7 @@ const published: PublishedData = {
     (k): PublishedLoad => ({
       n: k.n,
       job: k.job,
+      ...(k.notTested.length ? { notTested: k.notTested } : {}),
       rows: Object.fromEntries(
         k.rows.map((r) => [
           r.provider,

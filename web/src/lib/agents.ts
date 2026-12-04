@@ -51,8 +51,8 @@ export function benchmarksJson() {
       rawResults: `${REPO}/tree/${RESULTS_REF}/results`,
       jobs: JOB_TEXT,
       units: `Times in milliseconds (…Ms). Costs in US dollars: taskUsd is one job in a new sandbox (start and minimum charge included), reusedUsd one job in a sandbox already running, usdPer100 a burst's estimated cost per 100 sandboxes. ${START_FEE_TEXT} They are listed in conditionalStartFees.`,
-      successRate: "For tasks, completed workloads divided by all requests. Create observations exclude recorded limit refusals from that rate.",
-      load: "Bursts: n requests, ok verified completions (first command, and workload if applicable), limited reported limit refusals, p50Ms/p99Ms readiness among completions.",
+      successRate: "Completed requests divided by the requests the provider accepted. A request refused by a quota or rate limit never ran and is not counted.",
+      load: "Bursts: n requests, ok verified completions (first command, and workload if applicable), p50Ms/p99Ms readiness among completions. notTested lists providers with no result at that size: a quota or rate limit stopped the batch short, so it is not a measurement of the provider.",
       archive: "The raw results include older workload reports. Only current, verified workloads are ranked in this feed.",
       bills: "Vendor metered usage and provider estimates are typed separately. Hosted charges are SandboxRouter credit debits. USD values preserve up to six decimals. Where present, billResolutionUsd is the source's precision.",
       recommend: `Rank the current benchmark data with the MCP tool recommend_provider at ${ORIGIN}/mcp. The npm CLI uses the benchmark snapshot bundled with its installed version.`,
@@ -184,7 +184,8 @@ export function benchmarksMarkdown(): string {
         full.map(([, r], i) => [i + 1, r.name, sizeCell(r.size), secs(r.p50Ms), secs(r.p99Ms), secs(r.wallMs), money(r.usdPer100)]),
       ),
     );
-    if (rest.length) out.push("", `Incomplete: ${rest.map(([, r]) => `${r.name} (${r.ok} of ${r.n} completed, ${r.limited} reported limit refusals, ${r.n - r.ok - r.limited} other failures)`).join(", ")}.`);
+    if (rest.length) out.push("", `Incomplete: ${rest.map(([, r]) => `${r.name} (${r.ok} of ${r.n} completed)`).join(", ")}.`);
+    if (l.notTested?.length) out.push("", `Not tested at ${l.n} at once (no result, not a failure): ${l.notTested.map((r) => r.name).join(", ")}.`);
   }
   const start = Object.values(DATA.start).sort((a, b) => a.medianCreateMs - b.medianCreateMs);
   out.push(

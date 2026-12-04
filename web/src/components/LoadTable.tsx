@@ -9,7 +9,8 @@ import { site, sizeNote, type LoadRow } from "@/lib/site";
 const per100 = (r: LoadRow) => (r.usd === undefined || !r.ok ? undefined : (r.usd / r.ok) * 100);
 
 /**
- * Only complete batches get a latency rank. Preserve partial and zero-result rows with their outcomes.
+ * Only complete batches get a latency rank. Partial rows keep their outcomes. A batch that an account limit
+ * stopped short of its size is not a result (site-data drops it into `notTested`): it is named, with no numbers.
  */
 export function LoadTable() {
   const kinds = site.load;
@@ -49,9 +50,8 @@ export function LoadTable() {
           <ResultRow key={r.provider} rank={i < full.length ? i + 1 : 0} id={r.provider} name={r.name} notes={[
             sizeNote(r.size),
             `${r.ok}/${r.n} ${k.job === "start" ? "ready" : "completed"}`,
-            r.limited ? `${r.limited} reported limit refusals` : "",
-            r.createFailures === undefined && r.n - r.ok > r.limited ? `${r.n - r.ok - r.limited} other failures` : "",
-            r.createFailures && r.createFailures > r.limited ? `${r.createFailures - r.limited} other create failures` : "",
+            r.createFailures === undefined && r.n > r.ok ? `${r.n - r.ok} did not get ready` : "",
+            r.createFailures ? `${r.createFailures} create failures` : "",
             r.commandFailures ? `${r.commandFailures} first-command failures` : "",
             r.taskFailures ? `${r.taskFailures} failed workloads` : "",
             r.cleanupFailures ? `${r.cleanupFailures} cleanup failures` : "",
@@ -63,8 +63,13 @@ export function LoadTable() {
           </ResultRow>
         ))}
       </ResultTable>
+      {k.notTested.length > 0 && (
+        <Footnote>
+          Not tested at {k.n} at once: {k.notTested.map((r) => r.name).join(", ")}. These are left out of the table, not counted as failures.
+        </Footnote>
+      )}
       <Footnote>
-        Readiness ranks and scaled cost require a complete batch. Limit refusals are reported by the benchmark; other failures can have several causes.
+        Readiness ranks and scaled cost require a complete batch. Rows without a rank started fewer than all {k.n}; failures can have several causes.
         {k.n === 10 && " At ten requests, p99 is the slowest observation."}
         {k.rows.some((r) => sizeNote(r.size)) && " Batches ran at 2 vCPU / 4 GB unless a size is shown: those providers ran their default image."}
         {" "}<ConditionalStartFeeNote ids={full.map((r) => r.provider)} />
