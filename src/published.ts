@@ -5,7 +5,7 @@ import type { PublishedData } from "./recommend.js";
 
 export const PUBLISHED: PublishedData = {
   "schema": 1,
-  "dataThrough": "2026-12-01T16:27:15.687Z",
+  "dataThrough": "2026-12-04T16:09:40.651Z",
   "conditionalStartFees": {
     "boat": {
       "minUsd": 0.03,
@@ -2418,36 +2418,6 @@ export const PUBLISHED: PublishedData = {
       "n": 100,
       "job": "start",
       "rows": {
-        "cloudflare": {
-          "name": "Cloudflare Sandbox",
-          "n": 100,
-          "ok": 100,
-          "limited": 0,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "p50Ms": 1053,
-          "p99Ms": 5563,
-          "wallMs": 5860,
-          "usdPer100": 0.01434,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
-        },
-        "agentcore": {
-          "name": "Amazon Bedrock AgentCore Code Interpreter",
-          "n": 100,
-          "ok": 100,
-          "limited": 0,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "p50Ms": 1521,
-          "p99Ms": 2034,
-          "wallMs": 2094,
-          "usdPer100": 0.012044,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
-        },
         "novita": {
           "name": "Novita AI Agent Sandbox",
           "n": 100,
@@ -2472,26 +2442,15 @@ export const PUBLISHED: PublishedData = {
             "vcpu": 2,
             "memoryGb": 4
           },
-          "p50Ms": 2314,
-          "p99Ms": 2862,
-          "wallMs": 2890,
-          "usdPer100": 0.013,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
-        },
-        "modal": {
-          "name": "Modal",
-          "n": 100,
-          "ok": 100,
-          "limited": 0,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "p50Ms": 4349,
-          "p99Ms": 7210,
-          "wallMs": 7539,
-          "usdPer100": 0.01322,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 2407,
+          "p99Ms": 2702,
+          "wallMs": 3330,
+          "usdPer100": 0.016722,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "sail": {
           "name": "Sailboxes (Sail Research)",
@@ -2502,11 +2461,34 @@ export const PUBLISHED: PublishedData = {
             "vcpu": 2,
             "memoryGb": 4
           },
-          "p50Ms": 4465,
-          "p99Ms": 4956,
-          "wallMs": 5168,
-          "usdPer100": 0.003777,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 2836,
+          "p99Ms": 3662,
+          "wallMs": 3749,
+          "usdPer100": 0.005856,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
+        },
+        "agentcore": {
+          "name": "Amazon Bedrock AgentCore Code Interpreter",
+          "n": 100,
+          "ok": 100,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 4835,
+          "p99Ms": 6394,
+          "wallMs": 6435,
+          "usdPer100": 0.033785,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "openscale": {
           "name": "OpenScale Sandboxes",
@@ -2517,26 +2499,72 @@ export const PUBLISHED: PublishedData = {
             "vcpu": 2,
             "memoryGb": 1
           },
-          "p50Ms": 5615,
-          "p99Ms": 6504,
-          "wallMs": 6507,
-          "usdPer100": 0.000891,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 5455,
+          "p99Ms": 7465,
+          "wallMs": 7689,
+          "usdPer100": 0.002322,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
-        "vercel": {
-          "name": "Vercel Sandbox",
+        "cloudflare": {
+          "name": "Cloudflare Sandbox",
           "n": 100,
-          "ok": 83,
-          "limited": 17,
+          "ok": 100,
+          "limited": 0,
           "size": {
             "vcpu": 2,
             "memoryGb": 4
           },
-          "p50Ms": 1312,
-          "p99Ms": 6738,
-          "wallMs": 7050,
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 7235,
+          "p99Ms": 11573,
+          "wallMs": 13764,
+          "usdPer100": 0.0507,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
+        },
+        "modal": {
+          "name": "Modal",
+          "n": 100,
+          "ok": 100,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 14998,
+          "p99Ms": 19329,
+          "wallMs": 19460,
+          "usdPer100": 0.103711,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
+        },
+        "vercel": {
+          "name": "Vercel Sandbox",
+          "n": 100,
+          "ok": 81,
+          "limited": 19,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 19,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 2263,
+          "p99Ms": 6232,
+          "wallMs": 6274,
           "usdPer100": 0.568,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "maritime": {
           "name": "Maritime",
@@ -2547,56 +2575,91 @@ export const PUBLISHED: PublishedData = {
             "vcpu": 2,
             "memoryGb": 4
           },
-          "p50Ms": 6417,
-          "p99Ms": 8834,
-          "wallMs": 10028,
-          "usdPer100": 0.003929,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 35,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 9687,
+          "p99Ms": 14166,
+          "wallMs": 14977,
+          "usdPer100": 0.006449,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "e2b": {
           "name": "E2B",
           "n": 100,
-          "ok": 52,
-          "limited": 48,
+          "ok": 43,
+          "limited": 57,
           "size": {
             "vcpu": 2,
             "memoryGb": 0.5
           },
-          "p50Ms": 1396,
-          "p99Ms": 2252,
-          "wallMs": 2252,
-          "usdPer100": 0.004944,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 57,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 8799,
+          "p99Ms": 10042,
+          "wallMs": 10042,
+          "usdPer100": 0.026451,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "freestyle": {
           "name": "Freestyle",
           "n": 100,
-          "ok": 46,
-          "limited": 54,
+          "ok": 40,
+          "limited": 60,
           "size": {
             "vcpu": 2,
             "memoryGb": 4
           },
-          "p50Ms": 4436,
-          "p99Ms": 8357,
-          "wallMs": 8357,
-          "usdPer100": 0.0188,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 60,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 2272,
+          "p99Ms": 2677,
+          "wallMs": 2677,
+          "usdPer100": 0.011135,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "agent37": {
           "name": "Agent37",
           "n": 100,
-          "ok": 34,
-          "limited": 66,
+          "ok": 40,
+          "limited": 60,
           "size": {
             "vcpu": 2,
             "memoryGb": 4
           },
-          "p50Ms": 2791,
-          "p99Ms": 7854,
-          "wallMs": 7854,
-          "usdPer100": 0.010847,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 60,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 5038,
+          "p99Ms": 6614,
+          "wallMs": 6614,
+          "usdPer100": 0.010845,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
+        },
+        "boat": {
+          "name": "Boat",
+          "n": 100,
+          "ok": 12,
+          "limited": 88,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 88,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 3036,
+          "p99Ms": 3520,
+          "wallMs": 5773,
+          "usdPer100": 0.001833,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "daytona": {
           "name": "Daytona",
@@ -2607,11 +2670,15 @@ export const PUBLISHED: PublishedData = {
             "vcpu": 1,
             "memoryGb": 1
           },
-          "p50Ms": 1374,
-          "p99Ms": 2002,
-          "wallMs": 2002,
-          "usdPer100": 0.00204,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 90,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 1794,
+          "p99Ms": 1900,
+          "wallMs": 1900,
+          "usdPer100": 0.0037,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         },
         "lambda": {
           "name": "AWS Lambda MicroVMs",
@@ -2622,11 +2689,15 @@ export const PUBLISHED: PublishedData = {
             "vcpu": 2,
             "memoryGb": 4
           },
-          "p50Ms": 3992,
-          "p99Ms": 4001,
-          "wallMs": 4001,
-          "usdPer100": 0.028,
-          "measuredAt": "2026-11-17T17:02:09.715Z"
+          "createFailures": 98,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 4428,
+          "p99Ms": 4565,
+          "wallMs": 4565,
+          "usdPer100": 0.03505,
+          "measuredAt": "2026-12-04T16:09:40.651Z"
         }
       }
     }

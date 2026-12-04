@@ -1,0 +1,277 @@
+{
+  "tool": "sandboxrouter-burst",
+  "version": "0.19.0",
+  "date": "2026-12-04T16:09:40.651Z",
+  "label": "home-eu",
+  "n": 100,
+  "node": "v22.22.0",
+  "platform": "darwin-arm64",
+  "rows": [
+    {
+      "provider": "tensorlake",
+      "n": 100,
+      "ok": 100,
+      "limited": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 0,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 2407,
+      "p95Ms": 2669,
+      "p99Ms": 2702,
+      "wallMs": 3330,
+      "usd": 0.016722
+    },
+    {
+      "provider": "sail",
+      "n": 100,
+      "ok": 100,
+      "limited": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 0,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 2836,
+      "p95Ms": 3649,
+      "p99Ms": 3662,
+      "wallMs": 3749,
+      "usd": 1.005856
+    },
+    {
+      "provider": "agentcore",
+      "n": 100,
+      "ok": 100,
+      "limited": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 0,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 4835,
+      "p95Ms": 6297,
+      "p99Ms": 6394,
+      "wallMs": 6435,
+      "usd": 0.033785
+    },
+    {
+      "provider": "openscale",
+      "n": 100,
+      "ok": 100,
+      "limited": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "createFailures": 0,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 5455,
+      "p95Ms": 7292,
+      "p99Ms": 7465,
+      "wallMs": 7689,
+      "usd": 0.002322
+    },
+    {
+      "provider": "cloudflare",
+      "n": 100,
+      "ok": 100,
+      "limited": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 0,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 7235,
+      "p95Ms": 10658,
+      "p99Ms": 11573,
+      "wallMs": 13764,
+      "usd": 0.0507
+    },
+    {
+      "provider": "modal",
+      "n": 100,
+      "ok": 100,
+      "limited": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 0,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 14998,
+      "p95Ms": 19061,
+      "p99Ms": 19329,
+      "wallMs": 19460,
+      "usd": 0.103711
+    },
+    {
+      "provider": "vercel",
+      "n": 100,
+      "ok": 81,
+      "limited": 19,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 19,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 2263,
+      "p95Ms": 3662,
+      "p99Ms": 6232,
+      "wallMs": 6274,
+      "usd": 0.46008
+    },
+    {
+      "provider": "maritime",
+      "n": 100,
+      "ok": 65,
+      "limited": 35,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 35,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 9687,
+      "p95Ms": 14118,
+      "p99Ms": 14166,
+      "wallMs": 14977,
+      "usd": 0.004192
+    },
+    {
+      "provider": "e2b",
+      "n": 100,
+      "ok": 43,
+      "limited": 57,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 0.5
+      },
+      "createFailures": 57,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 8799,
+      "p95Ms": 9893,
+      "p99Ms": 10042,
+      "wallMs": 10042,
+      "usd": 0.011374
+    },
+    {
+      "provider": "freestyle",
+      "n": 100,
+      "ok": 40,
+      "limited": 60,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 60,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 2272,
+      "p95Ms": 2419,
+      "p99Ms": 2677,
+      "wallMs": 2677,
+      "usd": 0.004454
+    },
+    {
+      "provider": "agent37",
+      "n": 100,
+      "ok": 40,
+      "limited": 60,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 60,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 5038,
+      "p95Ms": 6471,
+      "p99Ms": 6614,
+      "wallMs": 6614,
+      "usd": 0.004338
+    },
+    {
+      "provider": "boat",
+      "n": 100,
+      "ok": 12,
+      "limited": 88,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 88,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 3036,
+      "p95Ms": 3520,
+      "p99Ms": 3520,
+      "wallMs": 5773,
+      "usd": 0.00022
+    },
+    {
+      "provider": "daytona",
+      "n": 100,
+      "ok": 10,
+      "limited": 90,
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 1
+      },
+      "createFailures": 90,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 1794,
+      "p95Ms": 1900,
+      "p99Ms": 1900,
+      "wallMs": 1900,
+      "usd": 0.00037
+    },
+    {
+      "provider": "lambda",
+      "n": 100,
+      "ok": 2,
+      "limited": 98,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 98,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 4428,
+      "p95Ms": 4565,
+      "p99Ms": 4565,
+      "wallMs": 4565,
+      "usd": 0.000701
+    }
+  ]
+}
