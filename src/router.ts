@@ -15,6 +15,7 @@ import { PUBLISHED } from "./published.js";
 import { Ledger, defaultLedgerFile } from "./ledger.js";
 import { DEFAULT_EXEC_TIMEOUT_S, LIMIT_ERROR, SETUP_ERRORS, errorStatus, timeoutError, withDeadline } from "./util.js";
 import { copyFiles, moveSandbox, type CopyOptions, type CopyResult, type FileBox, type MoveOptions } from "./move.js";
+import { keepSaved, recoverSandbox, restoreFiles, saveFiles, type Keeper, type KeepOptions, type RecoverOptions, type RestoreOptions, type RestoreResult, type Saved, type SaveOptions, type SaveStore } from "./save.js";
 import { BILLED_VS_LIST } from "./billing.js";
 import { FAILING, VERIFIED } from "./verified.js";
 import { isPort, validate, validateStart } from "./validate.js";
@@ -676,6 +677,37 @@ export class Router {
    */
   move(from: FileBox, opts: MoveOptions = {}): Promise<RoutedSandbox & { moved: CopyResult }> {
     return moveSandbox({ candidates: async (spec, route) => this.plan(spec, route), create: (spec, route) => this.create(spec, route) }, from, opts);
+  }
+
+  /**
+   * Save a sandbox's folder to your own storage (`folderStore(dir)`, or anything with put/get/delete),
+   * so the work outlives the sandbox. Files only. Saving under the same name replaces the last save.
+   *
+   *   const store = folderStore("./saves");
+   *   await router.save(sbx, store, { name: "job-42", exclude: ["node_modules"] });
+   */
+  save(box: FileBox, store: SaveStore, opts: SaveOptions = {}): Promise<Saved> {
+    return saveFiles(box, store, opts);
+  }
+
+  /** Save a sandbox's folder every `everySeconds` (default 300) while it works. Call `stop()` when the job ends. */
+  keepSaved(box: FileBox, store: SaveStore, opts: KeepOptions = {}): Keeper {
+    return keepSaved(box, store, opts);
+  }
+
+  /** Put a saved folder into a sandbox you already have. */
+  restore(box: FileBox, store: SaveStore, name: string, opts: RestoreOptions = {}): Promise<RestoreResult> {
+    return restoreFiles(box, store, name, opts);
+  }
+
+  /**
+   * Start a new sandbox with a saved folder in it, for when the sandbox doing the work is gone. Other
+   * providers are tried first and the one the save came from last, unless `provider` names where to go.
+   *
+   *   sbx = await router.recover(store, "job-42");
+   */
+  recover(store: SaveStore, name: string, opts: RecoverOptions = {}): Promise<RoutedSandbox & { restored: RestoreResult }> {
+    return recoverSandbox({ candidates: async (spec, route) => this.plan(spec, route), create: (spec, route) => this.create(spec, route) }, store, name, opts);
   }
 
   /** Reattach to a sandbox by its routed id (`provider:nativeId`). */

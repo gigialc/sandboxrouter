@@ -61,7 +61,7 @@ export interface MoveOptions extends CopyOptions, RouteOptions {
 
 export const DEFAULT_COPY_MAX_BYTES = 1024 ** 3;
 /** Shell startup files the destination keeps as its image made them when a working folder is copied whole (no `path`). */
-const IMAGE_FILES = [".bashrc", ".bash_profile", ".bash_logout", ".profile", ".zshrc"];
+export const IMAGE_FILES = [".bashrc", ".bash_profile", ".bash_logout", ".profile", ".zshrc"];
 const DEFAULT_CHUNK_BYTES = 4 * 1024 * 1024;
 const DEFAULT_COPY_TIMEOUT_S = 600;
 
@@ -228,11 +228,12 @@ export async function moveSandbox<B extends FileBox>(mover: Mover<B>, from: File
   return Object.assign(next, { moved });
 }
 
-async function workdir(box: FileBox): Promise<string> {
+/** The folder a sandbox's commands run in. */
+export async function workdir(box: FileBox): Promise<string> {
   const r = await box.exec("pwd", { timeoutSeconds: 60 });
   const dir = r.stdout.trim().split("\n").pop()?.trim() ?? "";
   if (r.exitCode !== 0 || !dir.startsWith("/")) throw new RouterError(`couldn't find the working folder on ${box.provider}: pass path`, [], "all_failed");
   return dir;
 }
 
-const mb = (n: number) => `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+export const mb = (n: number) => `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
