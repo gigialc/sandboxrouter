@@ -427,6 +427,18 @@ describe("terminal: a live terminal in the sandbox", () => {
     expect(screen.text.match(/two\r\n/g)).toHaveLength(1);
   });
 
+  it("works without named pipes: what is typed goes through a plain file", async () => {
+    const { term, screen } = await open({}, (box) => (box.path = binWithout(["mkfifo"], ["python3"])));
+    expect(term.pty).toBe("python3");
+    await term.write("echo no-''pipes; stty size\n");
+    await screen.sees("no-pipes\r\n24 80\r\n");
+    await term.resize(90, 33);
+    await term.write("stty size\n");
+    await screen.sees("33 90");
+    await term.write("\x04");
+    expect(await term.wait()).toEqual({ exitCode: 0 });
+  }, 20_000);
+
   it("says what is missing when the image has no way to a pty", async () => {
     const { sbx, box } = await sandbox();
     box.path = binWithout(PTY_TOOLS);

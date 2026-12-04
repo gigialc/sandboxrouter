@@ -298,6 +298,7 @@ npx @sandboxrouter/sdk bench --task                 # also time and price a fixe
 npx @sandboxrouter/sdk bench --task --long --parallel 4   # the job 40 times in a row, 4 providers at once
 npx @sandboxrouter/sdk leaderboard results --out leaderboard.html
 npx @sandboxrouter/sdk serve --port 8787            # HTTP API
+npx @sandboxrouter/sdk terminal                     # a live terminal in a new sandbox (or: terminal <provider:id>)
 npx @sandboxrouter/sdk ls                           # sandboxes started here that were never killed
 npx @sandboxrouter/sdk gc                           # kill the ones past their lifetime (--all: every one)
 ```
@@ -452,6 +453,69 @@ cmd.detach();                             // or: stop reading and leave it runni
 - **No process is left behind** when the command ends, is killed, or its folder is removed: the supervisor ends with it.
 
 Checked live on Agent37, Cloudflare, Daytona, E2B, Freestyle, Maritime, Modal, Novita, OpenScale, Sail, Tensorlake and Vercel.
+
+### A live terminal: `terminal`
+
+`spawn` gives a command pipes. `terminal` gives a person a terminal: a real pseudo-terminal (pty) in the sandbox with the user's shell on it, as if sitting at that computer. Prompts, colours, Ctrl-C, full-screen programs such as `vim` and `top`, and window resizes all work.
+
+```ts
+const term = await sbx.terminal({
+  cols: 120,
+  rows: 30,
+  onData: (bytes) => process.stdout.write(bytes),   // raw terminal output, escape sequences included
+});
+await term.write("ls -la\n");
+await term.write("\x03");                 // Ctrl-C. "\x04" is Ctrl-D
+await term.resize(100, 40);               // the program is told (SIGWINCH), as when a window is resized
+const { exitCode } = await term.wait();   // when the shell exits
+
+term.detach();                            // or: stop reading and leave it open
+const back = await sbx.attachTerminal(term.id, { onData });   // recent output first, then live
+await back.kill();                        // close it and stop what runs in it; the sandbox keeps running
+```
+
+Options: `cmd` (a shell command to run in the terminal; default the user's own shell: the one the account is set up with, then `$SHELL`, then `bash`, then `sh`), `cols` and `rows` (default 80 x 24), `cwd`, `env` (`TERM` is `xterm-256color` unless you set it), `onData`, `pollMs`, `native`, `lostAfterMs` and `keep`. The shell is started as an interactive shell, not a login shell, so the image's environment is kept; pass `cmd: "bash -l"` for a login shell.
+
+- **Output is bytes, exactly as the terminal printed them,** in order: `onData` gets a `Uint8Array`. A character can be split across two calls, so hand the bytes to a terminal emulator (xterm.js takes them as they are) or decode with a streaming `TextDecoder`. Nothing is added, dropped or re-encoded.
+- **Input is bytes too.** `write` takes a string or bytes and they reach the pty unchanged: control characters, escape sequences (arrow keys, function keys), UTF-8. Writes arrive in the order made. Keys typed while a call is on its way are sent together in the next one.
+- **Every provider:** it is built on `spawn`'s launcher, so it needs only `exec` and `writeFile`. A small program in the sandbox holds the pty, writes what the terminal prints to a file and passes on what is typed from a named pipe. `resize` changes the pty's size (TIOCSWINSZ), which sends the program SIGWINCH.
+- **What the sandbox needs,** beyond what `spawn` needs: one way to open a pty. Looked for in this order, in one call, when the terminal is opened: `python3` (standard library only), `script` (util-linux, busybox or BSD), `socat`, or `perl` with `IO::Pty`. `term.pty` says which one holds the terminal. With none of them the call rejects (`unsupported`) and names them. A bare Alpine image is such an image (checked 2026-12-04 with `alpine:3.20`: its busybox has no `script`), so add one of those tools to an image like it.
+- **Without Python,** `script`, `socat` and Perl hold the pty just as well, with two differences. `resize` needs `stty` in the image. And programs in the terminal are started through `perl`, GNU `env` (coreutils 8.31 or later) or `node`, whichever the image has, so that Ctrl-C stops them; an image with `script` and none of those three gets a terminal where Ctrl-C does not interrupt a running program, and the terminal says so in its first line.
+- **Two ways the bytes travel,** chosen for you; `term.path` says which.
+  - `"exec"`, on every provider: your process reads the output file with calls that wait in the sandbox until there is something to read (three seconds at most, looking every `pollMs`, 50 ms by default, for the first second and five times a second after). So output arrives about one round trip to the provider after it is printed, and an idle terminal costs one call every three seconds. Where a provider runs one call at a time, reads do not wait in the sandbox: they are made every `pollMs` while the terminal is in use, every 250 ms after two quiet seconds, and once a second after ten.
+  - `"native"`, where the provider has a terminal or streaming API of its own: the same bytes travel over that live connection, in both directions, with no call per key. It is only a faster road for the same terminal, so everything else is identical: `attachTerminal`, replay, `kill`, the exit code. It is tried when the terminal is opened and takes over once the provider's connection is up (`exec` carries the bytes until then); if it cannot be set up, or drops later, `exec` goes on from the same byte, with nothing lost or repeated. It needs Python 3 in the sandbox. `native: false` turns it off.
+- **How fast it feels.** Measured 2026-12-04 from a laptop in Europe, as the time from writing one key to its echo arriving (median of 8 keys): 46 to 263 ms on the native path and 123 to 514 ms on `exec`, per provider in the table below. On `exec` that is about one round trip to the provider's API plus up to 50 ms, so it follows how far you are from the provider. At 300 ms and more, what you type visibly trails the keys.
+- **`kill`** stops everything on the pty: the shell, what runs in it and its background jobs (SIGHUP and SIGTERM, then SIGKILL up to a second later). `wait()` then resolves with a nonzero exit code.
+- **`attachTerminal(id)`** follows a terminal from any process that can reach the sandbox. It first replays the last `replayBytes` of output (65 536 by default), then continues live. That is the raw tail of the output, not a redrawn screen: a full-screen program redraws itself on the next key or resize. Pass `keep: true` to be able to attach after the terminal has ended; otherwise its files are removed once `wait()` has the result.
+- **Limits.** Everything the terminal prints is kept in a file in the sandbox (`/tmp/sr-run-<id>/out`) until the terminal ends, which is what replay reads; a terminal left open for days under a program that prints without pause fills the disk. Lost connections, `detach()`, `sbx.kill()` and a terminal whose process disappears behave as for `spawn`.
+
+Checked on real accounts on 2026-12-04, each provider's default image, with one script: the terminal is a tty of the size asked for; `resize` changes it and the program gets SIGWINCH; UTF-8 and colour codes arrive byte for byte; Ctrl-C interrupts a `sleep`; a full-screen program (alternate screen, single keys without Enter, cursor moves, a redraw on resize) and `top` where the image has it; the shell's exit code; `kill` with no process left; `detach` and `attachTerminal` with replay. Providers not in the table were not checked.
+
+| Provider | Path | Provider API used | Held by | Result | Key to echo, median |
+|---|---|---|---|---|---|
+| Daytona | native | `process.createPty` | python3 | pass | 46 ms (197 ms on `exec`) |
+| Tensorlake | native | `createPty` | python3 | pass | 104 ms (177 ms on `exec`) |
+| Modal | native | `exec` with binary streams | python3 | pass (no `top` in the image) | 109 ms (242 ms on `exec`) |
+| Novita | native | `sandbox.pty` | python3 | pass | 171 ms (198 ms on `exec`) |
+| E2B | native | `sandbox.pty` | python3 | pass | 216 ms (318 ms on `exec`) |
+| OpenScale | native | `sandbox.pty` (the `e2b` SDK) | python3 | pass | 263 ms (421 ms on `exec`) |
+| Cloudflare | exec | | python3 | pass (no `top` in the image) | 123 ms |
+| Maritime | exec | | python3 | pass | 206 ms |
+| Vercel | exec | | python3 | pass | 300 ms |
+| Freestyle | exec | | python3 | pass | 303 ms |
+| Sail | exec | | python3 | pass | 425 ms (682 ms in an earlier run) |
+| Agent37 | exec | | python3 | pass | 514 ms (681 ms in an earlier run) |
+
+The other ways to hold the pty were checked the same day in one Debian 13 sandbox (on Modal) by hiding tools from `PATH`: `script` (util-linux 2.41) with Perl, `script` with GNU `env`, `socat`, and Perl's `IO::Pty` all passed tty, size, resize, Ctrl-C, exit code and kill. `script` with none of Perl, GNU `env` and Node passed all but Ctrl-C, as described above.
+
+From a shell, `sandboxrouter terminal` joins your own terminal to one in a sandbox: keys go in as typed, a window resize is passed on, and your terminal is put back as it was at the end.
+
+```bash
+npx @sandboxrouter/sdk terminal                       # a new sandbox, killed when you leave (--keep leaves it)
+npx @sandboxrouter/sdk terminal e2b:abc123            # in a sandbox you already have
+npx @sandboxrouter/sdk terminal e2b:abc123 --cmd htop
+npx @sandboxrouter/sdk terminal e2b:abc123 --attach 1f7a249182b6   # come back to a terminal you let go of with Ctrl-]
+```
 
 ## HTTP API
 

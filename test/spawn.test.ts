@@ -420,6 +420,17 @@ describe("spawn: images that lack a tool", () => {
     for (const d of [...runs].slice(before)) expect(existsSync(d)).toBe(false);
   });
 
+  it("ends when the command ends by itself, where input goes through a plain file", async () => {
+    const { sbx, box } = await sandbox();
+    box.path = binWithout("mkfifo");
+    const cmd = await sbx.spawn(`read -r line; echo "got: $line"; exit 4`, { stdin: true, pollMs: 50 });
+    await cmd.write("only\n");
+    const r = await cmd.wait();
+    expect(r.exitCode).toBe(4);
+    expect(r.stdout).toBe("got: only\n");
+    expect(await until(() => processesOf(cmd.id).length === 0)).toBe(true);
+  });
+
   it("carries standard input through a plain file when the image has no mkfifo", async () => {
     const { sbx, box } = await sandbox();
     box.path = binWithout("mkfifo");

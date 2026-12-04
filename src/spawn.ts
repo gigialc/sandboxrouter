@@ -162,9 +162,12 @@ function launcherScript(d: string, input: "none" | "fifo" | "file"): string {
     "  alive && sig KILL",
     "  return 0",
     "}",
+    // The command has not been started yet, or is still there. Once it is gone nothing reads what feed copies.
+    `running() { [ -s "$D/pid" ] || return 0; read -r q < "$D/pid" && kill -0 "$q" 2> /dev/null; }`,
     "feed() {",
     "  o=0",
-    `  while kill -0 $$ 2> /dev/null && [ -d "$D" ] && [ ! -f "$D/code" ]; do`,
+    // It ends with the command: the shell waits for both sides of the pipe before it records the exit code.
+    `  while kill -0 $$ 2> /dev/null && [ -d "$D" ] && [ ! -f "$D/code" ] && running; do`,
     // Looked at before the size: when end() was called, everything written is already in the file.
     `    last=; [ -f "$D/eof" ] && last=1`,
     `    s=$(wc -c < "$D/in" 2> /dev/null | tr -d ' \\n'); s=\${s:-0}`,
