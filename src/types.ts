@@ -82,6 +82,8 @@ export interface SandboxSpec {
   /**
    * Provider-specific image/template, keyed by provider, e.g.
    * { maritime: "python", e2b: "code-interpreter-v1", modal: "python:3.13-slim" }.
+   * Once any image is named, only the providers named are routed to: the sandbox never starts on a
+   * provider's default image by fallback. Routing picks among them as usual (cheapest, fastest).
    */
   image?: Partial<Record<ProviderId, string>>;
   /** Free-form tags stored on the sandbox where the provider supports it. */

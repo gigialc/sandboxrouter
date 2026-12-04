@@ -242,6 +242,21 @@ describe("routing", () => {
     expect((await r.create({ gpu: "A10G" })).provider).toBe("modal");
   });
 
+  it("once an image is named, routes only among the providers given one, and never falls back to a default image", async () => {
+    const r = new Router({ failing: [], providers: fakes({ modal: { fail: "busy", failStatus: 503 } }), ledger: false });
+    const spec = { image: { modal: "registry.example/app:1", daytona: "registry.example/app:1" } };
+    const plan = r.plan(spec, { strategy: "cheapest" });
+    expect(plan.filter((c) => !c.skip).map((c) => c.provider).sort()).toEqual(["daytona", "modal"]);
+    expect(plan.find((c) => c.provider === "maritime")?.skip).toBe("no image given for maritime (image names modal, daytona)");
+    // Modal is down: the work goes to Daytona, the other provider with the image, and nowhere else.
+    expect((await r.create(spec, { provider: ["modal", "daytona", "maritime"] })).provider).toBe("daytona");
+    const only = new Router({ failing: [], providers: fakes({ modal: { fail: "busy", failStatus: 503 } }), ledger: false });
+    await expect(only.create({ image: { modal: "registry.example/app:1" } })).rejects.toThrow(/modal/);
+    // An empty entry names nothing, and without images every provider is in play as before.
+    expect(r.plan({ image: { modal: "" } }).find((c) => c.provider === "maritime")?.skip).toBeUndefined();
+    await expect(r.create(spec, { provider: "maritime", fallback: false })).rejects.toThrow(/no image given for maritime/);
+  });
+
   it("honors required capabilities and size limits", () => {
     const r = new Router({ failing: [], providers: fakes() });
     expect(r.plan({}, { require: ["custom-image"] }).find((c) => c.provider === "vercel")?.skip).toBe("no custom-image support");
