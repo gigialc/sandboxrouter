@@ -141,7 +141,7 @@ export default function MethodologyPage() {
           <h2 id="speed">Start time</h2>
           <p>
             Each run targets one provider. The standard request is 2 vCPU / 4 GB, or the provider&apos;s fixed default size. If a provider only
-            has results at a smaller requested size, the site shows that measurement and labels its size.{" "}
+            has results at another size, the site shows that measurement, labels its size and leaves it unranked.{" "}
             <strong>Create</strong> measures the API response. <strong>Command</strong> measures the subsequent{" "}
             <code>echo ok</code> round trip. New reports also measure <strong>readiness</strong> from the create request to that command&apos;s
             successful output. The dashboard lists create and command medians separately to keep older reports comparable.
@@ -190,9 +190,11 @@ export default function MethodologyPage() {
           </ul>
           <p>
             Workload reports use a versioned script, check the output and count all requests. A sandbox can start successfully
-            while its job fails. Rankings prefer the requested 2 vCPU / 4 GB cohort and can show a smaller measured cohort when a provider
-            has no verified runs for the standard request. The table labels each non-standard configured size. Each provider&apos;s timings come
-            from one size for that task.
+            while its job fails. Rankings compare providers at one size only, the requested 2 vCPU / 4 GB. When a provider has
+            verified runs only at another size (its default image, or its largest), the table still shows that measurement, labelled with
+            its size, after the ranked rows and without a rank: a smaller machine is cheaper and slower for that reason alone. The same
+            rule applies to every table on the benchmarks page and to <code>recommend()</code>. Each provider&apos;s timings come from one size
+            for that task.
           </p>
           <p>
             Older workload reports remain in the results archive. Current rankings require a rerun with the new workload

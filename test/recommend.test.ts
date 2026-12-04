@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PUBLISHED } from "../src/published.js";
-import { recommend, type PublishedData } from "../src/recommend.js";
+import { comparisonSize, recommend, type PublishedData } from "../src/recommend.js";
 
 const job = (name: string, taskUsd: number, taskMs: number, successRate = 1, runs = 10) => ({
   name,
@@ -79,5 +79,44 @@ describe("recommend", () => {
     const r = recommend(PUBLISHED, { job: "start", priority: "speed" });
     expect(r.results.length).toBeGreaterThan(0);
     expect(r.results.every(({ provider, secondsEach }) => PUBLISHED.start[provider] && secondsEach > 0)).toBe(true);
+  });
+});
+
+describe("recommend: one sandbox size per ranking", () => {
+  const row = (size: { vcpu: number; memoryGb: number }, taskMs: number, taskUsd: number) => ({
+    name: "x", size, createMs: 500, taskMs, taskUsd, reusedUsd: taskUsd, successRate: 1, runs: 3, measuredAt: "2026-11-18T00:00:00Z",
+  });
+  const sized: PublishedData = {
+    schema: 1,
+    dataThrough: "2026-11-18T00:00:00Z",
+    start: {},
+    load: [],
+    jobs: {
+      short: {
+        big1: row({ vcpu: 2, memoryGb: 4 }, 1000, 0.0002),
+        big2: row({ vcpu: 2, memoryGb: 4 }, 2000, 0.0003),
+        big3: row({ vcpu: 2, memoryGb: 4 }, 3000, 0.0004),
+        // Cheapest of all, on a machine a tenth of the size.
+        tiny: row({ vcpu: 0.2, memoryGb: 0.5 }, 26000, 0.00001),
+      },
+    },
+  };
+
+  it("compares at the size most providers ran", () => {
+    expect(comparisonSize([{ vcpu: 2, memoryGb: 4 }, { vcpu: 2, memoryGb: 4 }, { vcpu: 1, memoryGb: 2 }, undefined])).toEqual({ vcpu: 2, memoryGb: 4 });
+    expect(comparisonSize([])).toBeUndefined();
+  });
+
+  it("never ranks a provider measured at another size against the rest, even when it is cheapest", () => {
+    for (const priority of ["cost", "speed", "value"] as const) {
+      const r = recommend(sized, { job: "short", priority });
+      expect(r.results.at(-1)!.provider).toBe("tiny");
+      expect(r.results.at(-1)!.otherSize).toBe(true);
+      expect(r.results.slice(0, 3).every((x) => !x.otherSize)).toBe(true);
+    }
+    const r = recommend(sized, { job: "short", priority: "cost" });
+    expect(r.results[0].provider).toBe("big1");
+    expect(r.results.at(-1)!.notes.join(" ")).toContain("measured at 0.2 vCPU / 0.5 GB, not 2 vCPU / 4 GB");
+    expect(r.basis).toContain("Compared at 2 vCPU / 4 GB");
   });
 });

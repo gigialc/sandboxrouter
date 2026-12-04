@@ -9,7 +9,7 @@ import { PriceIndex } from "@/components/PriceIndex";
 import { ProviderLogo } from "@/components/ProviderName";
 import { BarNum, ResultRow, ResultTable, Num, barMax, money, time } from "@/components/results";
 import { RouteDemo } from "@/components/RouteDemo";
-import { HOSTED_FEE_PCT, HOSTED_PUBLIC, HOSTED_URL, NPM, NPM_URL, OWN_IMAGE_NOTE, REPO, REPO_PUBLIC, needsOwnImage, site, sizeNote } from "@/lib/site";
+import { HOSTED_FEE_PCT, HOSTED_PUBLIC, HOSTED_URL, NPM, NPM_URL, OWN_IMAGE_NOTE, REPO, REPO_PUBLIC, isStandardSize, needsOwnImage, site, sizeNote } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: pageAlternates("/") };
 
@@ -79,10 +79,12 @@ export function HomeContent() {
   const short_ = site.tasks.kinds.find((k) => k.id === "short");
   const scale = site.scale;
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  const fastest = short_ && [...short_.rows].sort((a, b) => a.taskMs - b.taskMs)[0];
+  // Only rows measured at the standard size are compared: a smaller machine is a different product.
+  const sameSize = (short_?.rows ?? []).filter((r) => isStandardSize(r.size));
+  const fastest = [...sameSize].sort((a, b) => a.taskMs - b.taskMs)[0];
   // Cost per successful run, like the Real jobs tab and the finder.
   const perOk = (r: { taskUsd: number; successRate: number }) => r.taskUsd / Math.max(r.successRate, 0.01);
-  const shortByCost = [...(short_?.rows ?? [])].sort((a, b) => perOk(a) - perOk(b));
+  const shortByCost = [...sameSize].sort((a, b) => perOk(a) - perOk(b));
   const cheapestTask = shortByCost[0];
   const shortRows = shortByCost.slice(0, 6);
 
@@ -231,7 +233,7 @@ export function HomeContent() {
             ]}
             visual={
               <div className="overflow-x-auto border border-line p-5 sm:p-8">
-                <p className="text-[12px] uppercase tracking-[0.12em] text-muted">{short_.title} · cheapest first</p>
+                <p className="text-[12px] uppercase tracking-[0.12em] text-muted">{short_.title} · 2 vCPU / 4 GB · cheapest first</p>
                 <ResultTable cols={[{ label: "Est. / 1,000 runs" }, { label: "Time incl. start", className: "hidden sm:table-cell" }]}>
                   {shortRows.map((r, k) => (
                     <ResultRow

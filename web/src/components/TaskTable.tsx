@@ -5,7 +5,7 @@ import { useState } from "react";
 import published from "@/data/published.json";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, Segmented, Toolbar, barMax, money, perHour, time } from "@/components/results";
 import { recommend, type PublishedData, type RecJob } from "@/lib/recommend";
-import { OWN_IMAGE_NOTE, needsOwnImage, site, sizeNote } from "@/lib/site";
+import { OTHER_SIZE_NOTE, OWN_IMAGE_NOTE, needsOwnImage, site, sizeNote } from "@/lib/site";
 
 type Sort = "cheapest" | "value" | "fastest";
 type Mode = "fresh" | "reused";
@@ -34,13 +34,16 @@ export function TaskTable() {
   const took = (r: (typeof k.rows)[number]) => (withStart ? r.createMs + r.taskMs : r.taskMs);
   // The hourly column is priced at the job's CPU share when it is mostly idle, so it is not the list rate.
   const idleCpu = k.cpuUtilization !== null && k.cpuUtilization < 1 ? k.cpuUtilization : undefined;
+  // recommend() puts providers measured at another sandbox size after the ranked ones: they get no rank here.
   const rows = [...k.rows].sort((a, b) => (order.get(a.provider)?.rank ?? Infinity) - (order.get(b.provider)?.rank ?? Infinity));
+  const unranked = (r: (typeof k.rows)[number]) => !!order.get(r.provider)?.otherSize;
+  const comparable = rows.filter((r) => !unranked(r));
   const mostRuns = Math.max(...k.rows.map((r) => r.runs), 1);
   // A request an account limit refused never ran: it is not part of what the provider was asked to do.
   const requested = k.outcomes.reduce((total, row) => total + row.requested - row.limited, 0);
   const completed = k.outcomes.reduce((total, row) => total + row.completed, 0);
-  const maxCost = barMax(rows.map(cost));
-  const maxTime = barMax(rows.map(took));
+  const maxCost = barMax(comparable.map(cost));
+  const maxTime = barMax(comparable.map(took));
 
   const costCol = (r: (typeof rows)[number]) =>
     sort === "fastest" ? (
@@ -105,11 +108,13 @@ export function TaskTable() {
         {rows.map((r, i) => (
           <ResultRow
             key={r.provider}
-            rank={i + 1}
+            rank={unranked(r) ? 0 : i + 1}
             id={r.provider}
             name={r.name}
+            dim={unranked(r)}
             notes={[
               sizeNote(r.size),
+              unranked(r) ? OTHER_SIZE_NOTE : "",
               needsOwnImage(r.provider, r.size) ? OWN_IMAGE_NOTE : "",
               mode === "fresh" && r.minimumSeconds > 1 ? `bills at least ${r.minimumSeconds} s` : "",
               mode === "fresh" && r.perSandboxUsd ? `+${money(r.perSandboxUsd)} per sandbox` : "",
@@ -126,6 +131,7 @@ export function TaskTable() {
       </ResultTable>}
       {rows.length > 0 && <Footnote>
         Cost is per successful run: rankings divide estimated cost and time by the share of requests that completed. This is a retry estimate.
+        {rows.some(unranked) ? " Rows without a rank ran at the sandbox size shown, not 2 vCPU / 4 GB, so they are not compared with the others." : ""}
         {sort !== "value" && idleCpu ? ` Effective / hour prices this job at ${Math.round(idleCpu * 100)}% CPU, so it is not the list rate.` : ""}
         {sort === "value" ? " Value is cost times time, each against the median: 1.0 is the median, lower is better." : ""}
         {mode === "fresh" && <> <ConditionalStartFeeNote ids={rows.map((r) => r.provider)} /></>}

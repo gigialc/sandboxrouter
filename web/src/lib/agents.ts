@@ -140,11 +140,11 @@ export function benchmarksMarkdown(): string {
       "",
       `### ${job}`,
       "",
-      JOB_TEXT[job] + " Each job in its own new sandbox; ranked by best value (cost times time, each against the median).",
+      JOB_TEXT[job] + " Each job in its own new sandbox; ranked by best value (cost times time, each against the median). Rows without a rank were measured at another sandbox size and are not compared with the rest.",
       "",
       table(
         ["#", "Provider", "Size", "Time (start + job)", "Cost per job", "Cost per 1,000", "Success", "Runs", "Value score", "Notes"],
-        r.results.map((x) => [x.rank, x.name, sizeCell(x.size), secs(x.secondsEach * 1000), money(x.usdEach), money((x.usdEach ?? 0) * 1000), `${Math.round(x.successRate * 100)}%`, x.runs, x.valueScore.toFixed(2),
+        r.results.map((x) => [x.otherSize ? "–" : x.rank, x.name, sizeCell(x.size), secs(x.secondsEach * 1000), money(x.usdEach), money((x.usdEach ?? 0) * 1000), `${Math.round(x.successRate * 100)}%`, x.runs, x.valueScore.toFixed(2),
           [...(needsOwnImage(x.provider, x.size ?? { vcpu: 2, memoryGb: 4 }) ? [OWN_IMAGE_NOTE] : []), ...x.notes].join("; ")]),
       ),
     );
@@ -173,7 +173,10 @@ export function benchmarksMarkdown(): string {
   out.push("", "## Under load", "", "Readiness measures time from the batch request to each successful first command. Only complete batches receive latency ranks and scaled cost estimates.");
   for (const l of DATA.load) {
     const rows = Object.entries(l.rows);
-    const full = rows.filter(([, r]) => r.ok === r.n).sort(([, a], [, b]) => (a.p50Ms ?? Infinity) - (b.p50Ms ?? Infinity));
+    const complete = rows.filter(([, r]) => r.ok === r.n).sort(([, a], [, b]) => (a.p50Ms ?? Infinity) - (b.p50Ms ?? Infinity));
+    const sized = (r: { size?: { vcpu: number; memoryGb: number } }) => !r.size || (r.size.vcpu === 2 && r.size.memoryGb === 4);
+    const full = [...complete.filter(([, r]) => sized(r)), ...complete.filter(([, r]) => !sized(r))];
+    let rank = 0;
     const rest = rows.filter(([, r]) => r.ok < r.n);
     out.push(
       "",
@@ -181,22 +184,26 @@ export function benchmarksMarkdown(): string {
       "",
       table(
         ["#", "Provider", "Size", "Ready p50", "Ready p99", "Last outcome", "Est. cost per 100"],
-        full.map(([, r], i) => [i + 1, r.name, sizeCell(r.size), secs(r.p50Ms), secs(r.p99Ms), secs(r.wallMs), money(r.usdPer100)]),
+        full.map(([, r]) => [sized(r) ? ++rank : "–", r.name, sizeCell(r.size), secs(r.p50Ms), secs(r.p99Ms), secs(r.wallMs), money(r.usdPer100)]),
       ),
     );
     if (rest.length) out.push("", `Incomplete: ${rest.map(([, r]) => `${r.name} (${r.ok} of ${r.n} completed)`).join(", ")}.`);
     if (l.notTested?.length) out.push("", `Not tested at ${l.n} at once (no result, not a failure): ${l.notTested.map((r) => r.name).join(", ")}.`);
   }
-  const start = Object.values(DATA.start).sort((a, b) => a.medianCreateMs - b.medianCreateMs);
+  // Same rule as every table: one size is ranked, rows at another size follow without a rank.
+  const std = (s: { size?: { vcpu: number; memoryGb: number } }) => !s.size || (s.size.vcpu === 2 && s.size.memoryGb === 4);
+  const byCreate = Object.values(DATA.start).sort((a, b) => a.medianCreateMs - b.medianCreateMs);
+  const start = [...byCreate.filter(std), ...byCreate.filter((s) => !std(s))];
+  let startRank = 0;
   out.push(
     "",
     "## Start time",
     "",
-    "Median create response, one request at a time, at the size shown. The first command is measured separately. Per hour is the list price at that size.",
+    "Median create response, one request at a time, at the size shown. The first command is measured separately. Per hour is the list price at that size. Rows without a rank ran at another size and are not ranked against the 2 vCPU / 4 GB rows.",
     "",
     table(
-      ["#", "Provider", "Size", "Median create", "Success (limits excluded)", "Runs", "Per hour (list)"],
-      start.map((s, i) => [i + 1, s.name, sizeCell(s.size), secs(s.medianCreateMs), `${Math.round(s.successRate * 100)}%`, s.runs, money(s.hourlyUsd)]),
+      ["#", "Provider", "Size", "Median create", "Success", "Runs", "Per hour (list)"],
+      start.map((s) => [std(s) ? ++startRank : "–", s.name, sizeCell(s.size), secs(s.medianCreateMs), `${Math.round(s.successRate * 100)}%`, s.runs, money(s.hourlyUsd)]),
     ),
     "",
   );

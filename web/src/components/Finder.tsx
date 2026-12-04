@@ -73,7 +73,8 @@ export function Finder() {
   const points: Point[] = useMemo(() => {
     const providers = batch && completeProviders(batch, job);
     const result = recommend(DATA, { job, count, providers, priority: "value" });
-    const ps = result.results.map((x) => ({
+    // Only providers measured at the same sandbox size are compared; the rest are named under the table.
+    const ps = result.results.filter((x) => !x.otherSize).map((x) => ({
       ...x,
       y: job === "start" ? (x.hourlyUsd ?? 0) : ((x.usdEach ?? 0) / Math.max(x.successRate, 0.01)) * 1000,
       frontier: false,
@@ -88,6 +89,10 @@ export function Finder() {
     }
     return ps;
   }, [batch, job, count]);
+  const otherSizes = useMemo(
+    () => recommend(DATA, { job, count, providers: batch && completeProviders(batch, job), priority: "value" }).results.filter((x) => x.otherSize),
+    [batch, job, count],
+  );
 
   const cheapest = [...points].sort((a, b) => a.y - b.y)[0];
   const fastest = [...points].sort((a, b) => a.secondsEach - b.secondsEach)[0];
@@ -152,7 +157,7 @@ export function Finder() {
         sourceUrl: chartLink.href,
         note: job === "start"
           ? `List prices for tested sandbox sizes. Time ${startLabel}.` + feeNotes.join("")
-          : `${points.length} providers plotted. Time includes startup. Cost per successful job is a retry estimate. The green line connects providers unbeaten on both axes. Sandbox sizes vary.`
+          : `${points.length} providers plotted. Time includes startup. Cost per successful job is a retry estimate. The green line connects providers unbeaten on both axes. Providers measured at one sandbox size.`
             + feeNotes.join(""),
         summaries: answers.map(([label, p, metric]) => ({ label, name: p.name, metric })),
       });
@@ -235,7 +240,7 @@ export function Finder() {
             ? " Readiness comes from the batch. Hourly prices use the single-run configuration."
             : " Time combines batch readiness with the measured single-sandbox job time.")}
           {job === "start" ? "" : " Cost per successful run is a retry estimate, including modelled start and minimum charges."}
-          {points.some((p) => measuredSize(p.size)) && " Sandbox sizes other than 2 vCPU / 4 GB are shown with their results."}
+          {otherSizes.length > 0 && ` Measured at another sandbox size, so not compared here: ${otherSizes.map((p) => `${p.name} (${measuredSize(p.size) || "2 vCPU / 4 GB"})`).join(", ")}.`}
           {" "}<ConditionalStartFeeNote ids={points.map((p) => p.provider)} what={job === "start" ? "hourly prices" : "estimates"} />
         </p>
 

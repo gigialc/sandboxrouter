@@ -364,6 +364,20 @@ export function sizeNote(size?: { vcpu: number; memoryGb: number }) {
   return size && (size.vcpu !== 2 || size.memoryGb !== 4) ? `${size.vcpu} vCPU / ${size.memoryGb} GB` : "";
 }
 
+/** The size the job tables compare at. A row measured at any other size is shown, labelled, and not ranked. */
+export const STANDARD_SIZE = { vcpu: 2, memoryGb: 4 } as const;
+export function isStandardSize(size?: { vcpu: number; memoryGb: number }) {
+  return !size || (size.vcpu === STANDARD_SIZE.vcpu && size.memoryGb === STANDARD_SIZE.memoryGb);
+}
+export const OTHER_SIZE_NOTE = "different size: not ranked";
+export const OTHER_SIZE_FOOTNOTE = " Rows without a rank ran at the size shown, not 2 vCPU / 4 GB, so they are listed after the others and not ranked against them.";
+
+/** Rows measured at the standard size keep their order and get ranks 1..n; rows at any other size follow with rank 0. */
+export function rankSameSize<T extends { size?: { vcpu: number; memoryGb: number } }>(rows: T[]): { row: T; rank: number }[] {
+  const same = rows.filter((r) => isStandardSize(r.size));
+  return [...same.map((row, i) => ({ row, rank: i + 1 })), ...rows.filter((r) => !isStandardSize(r.size)).map((row) => ({ row, rank: 0 }))];
+}
+
 export const OWN_IMAGE_NOTE = "needs your own image at this size";
 
 /** Whether a provider only runs this size from the customer's own image or template (its default image is smaller). */

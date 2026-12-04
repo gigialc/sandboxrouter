@@ -15,7 +15,7 @@ import { TaskTable } from "@/components/TaskTable";
 import { UseCaseTable } from "@/components/UseCaseTable";
 import { ConditionalStartFeeNote, hasStartFee } from "@/components/ConditionalStartFeeNote";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, barMax, perHour, time } from "@/components/results";
-import { REPO, site } from "@/lib/site";
+import { OTHER_SIZE_FOOTNOTE, OTHER_SIZE_NOTE, REPO, isStandardSize, rankSameSize, site } from "@/lib/site";
 
 const description = "Compare sandbox startup and job times, estimated costs, and bills from real provider accounts.";
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ export default function BenchmarksPage() {
   const rows = site.leaderboard.filter((r) => r.runs > 0);
   const timedStarts = rows.filter((r) => r.medianCreateMs !== undefined);
   const latestStart = timedStarts.map((r) => r.measuredAt).sort().at(-1);
-  const maxCreate = barMax(rows.map((r) => r.medianCreateMs ?? 0));
+  const maxCreate = barMax(rows.filter((r) => isStandardSize(r.size)).map((r) => r.medianCreateMs ?? 0));
   // Delete timing started later than create timing: the column appears once a report has it.
   const timedDeletes = rows.some((r) => r.medianKillMs !== undefined);
 
@@ -147,14 +147,16 @@ export default function BenchmarksPage() {
           { label: "Per hour" },
         ]}
       >
-        {rows.map((r, i) => (
+        {rankSameSize(rows).map(({ row: r, rank }) => (
           <ResultRow
             key={r.provider}
-            rank={r.medianCreateMs === undefined ? 0 : i + 1}
+            rank={r.medianCreateMs === undefined ? 0 : rank}
+            dim={!rank}
             id={r.provider}
             name={r.name}
             notes={[
               r.size.vcpu !== 2 || r.size.memoryGb !== 4 ? `${r.size.vcpu} vCPU / ${r.size.memoryGb} GB` : "",
+              rank ? "" : OTHER_SIZE_NOTE,
               `${r.runs} requests`,
               r.killWaitsUntilGone ? "Delete time includes waiting until the sandbox is gone" : "",
             ].filter(Boolean)}
@@ -177,6 +179,7 @@ export default function BenchmarksPage() {
           </ResultRow>
         ))}
       </ResultTable>
+      {rows.some((r) => !isStandardSize(r.size)) && <Footnote>{OTHER_SIZE_FOOTNOTE.trim()}</Footnote>}
       {timedDeletes && (
         <Footnote>
           Delete is the time the delete call takes to return. Where a row says so, the router waits until the sandbox is gone, because that

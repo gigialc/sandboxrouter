@@ -261,7 +261,7 @@ async function main() {
     console.log(`Data through ${r.dataThrough.slice(0, 10)}; sandboxrouter.ai/methodology explains how it's measured.\n`);
     for (const x of r.results.slice(0, 10)) {
       const cost = job === "start" ? `${money(x.hourlyUsd)}/h` : count > 1 ? `${money(x.usdTotal)} for ${count}` : money(x.usdEach);
-      console.log(`${String(x.rank).padStart(2)}. ${x.name.padEnd(34)} ${secs(x.secondsEach).padStart(6)}  ${cost.padStart(14)}  value ${x.valueScore.toFixed(2)}${x.notes.length ? `  · ${x.notes.join(" · ")}` : ""}`);
+      console.log(`${x.otherSize ? " –" : String(x.rank).padStart(2)}. ${x.name.padEnd(34)} ${secs(x.secondsEach).padStart(6)}  ${cost.padStart(14)}  value ${x.valueScore.toFixed(2)}${x.notes.length ? `  · ${x.notes.join(" · ")}` : ""}`);
     }
     return;
   }
