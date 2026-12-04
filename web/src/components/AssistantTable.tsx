@@ -1,4 +1,5 @@
 import { BarNum, Footnote, Num, ResultRow, ResultTable, Toolbar, barMax, money, time } from "@/components/results";
+import { range } from "@/lib/measured";
 import { OTHER_SIZE_FOOTNOTE, OTHER_SIZE_NOTE, isStandardSize, rankSameSize, site, sizeNote } from "@/lib/site";
 
 const mb = (bytes: number) => `${Math.round(bytes / 1e6)} MB`;
@@ -13,13 +14,15 @@ export function AssistantTable() {
   const max = barMax(rows.filter((r) => isStandardSize(r.size)).map((r) => r.firstAnswerMs));
   const dates = [...new Set(rows.map((r) => r.measuredAt.slice(0, 10)))].sort();
   const measured = dates.length > 1 ? `${dates[0]} to ${dates.at(-1)}` : dates[0];
-  const { runs, calls, idleSeconds, uploadBytes, downloadBytes } = rows[0];
+  const { calls, idleSeconds, uploadBytes, downloadBytes } = rows[0];
+  // Each row says its own count when providers ran a different number of sessions.
+  const mixedRuns = new Set(rows.map((r) => r.runs)).size > 1;
 
   return (
     <div>
       <Toolbar note={
         <>
-          {rows.length} providers, {runs} sessions each{measured ? `, measured ${measured}` : ""}. Times are what the person waiting sees,
+          {rows.length} providers, {range(rows.map((r) => r.runs))} sessions each{measured ? `, measured ${measured}` : ""}. Times are what the person waiting sees,
           from the test machine, network included.
         </>
       }>
@@ -36,7 +39,7 @@ export function AssistantTable() {
         ]}
       >
         {rankSameSize(rows).map(({ row: r, rank }) => (
-          <ResultRow key={r.provider} rank={rank} dim={!rank} id={r.provider} name={r.name} notes={[sizeNote(r.size), rank ? "" : OTHER_SIZE_NOTE, r.filesThroughCommands ? "Files are sent through commands" : ""].filter(Boolean)}>
+          <ResultRow key={r.provider} rank={rank} dim={!rank} id={r.provider} name={r.name} notes={[sizeNote(r.size), rank ? "" : OTHER_SIZE_NOTE, mixedRuns ? `${r.runs} sessions` : "", r.filesThroughCommands ? "Files are sent through commands" : ""].filter(Boolean)}>
             <BarNum value={r.firstAnswerMs} max={max} title={`${r.name}: start the sandbox and get the result of a first Python call, median of ${r.runs} sessions`}>
               {time(r.firstAnswerMs)}
             </BarNum>

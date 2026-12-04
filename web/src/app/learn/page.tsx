@@ -186,7 +186,7 @@ export default function LearnPage() {
               <>
                 {" "}
                 On the same short job at the same size (2 vCPU / 4 GB), {short_(fast.name)} took {secs(fast.taskMs)} and{" "}
-                {short_(slow.name)} took {secs(slow.taskMs)}.
+                {short_(slow.name)} took {secs(slow.taskMs)} (medians of {fast.runs - fast.limited} and {slow.runs - slow.limited} runs).
               </>
             ) : null}{" "}
             Some machines are fast for a moment and then slow down under steady load

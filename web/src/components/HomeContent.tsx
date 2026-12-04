@@ -244,7 +244,7 @@ export function HomeContent() {
                       rank={k + 1}
                       id={r.provider}
                       name={r.name.replace(/ \(.*\)$/, "")}
-                      notes={[sizeNote(r.size), needsOwnImage(r.provider, r.size) ? OWN_IMAGE_NOTE : ""].filter(Boolean)}
+                      notes={[sizeNote(r.size), needsOwnImage(r.provider, r.size) ? OWN_IMAGE_NOTE : "", `${r.runs - r.limited} runs`].filter(Boolean)}
                     >
                       <BarNum value={perOk(r)} max={barMax(shortRows.map(perOk))}>
                         {money(perOk(r) * 1000)}

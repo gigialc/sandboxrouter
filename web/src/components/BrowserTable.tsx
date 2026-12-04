@@ -1,4 +1,5 @@
 import { BarNum, Footnote, Num, ResultRow, ResultTable, Toolbar, barMax, money, time } from "@/components/results";
+import { range } from "@/lib/measured";
 import { OTHER_SIZE_FOOTNOTE, OTHER_SIZE_NOTE, isStandardSize, listNames, rankSameSize, site, sizeNote } from "@/lib/site";
 
 /**
@@ -11,13 +12,14 @@ export function BrowserTable() {
   const max = barMax(rows.filter((r) => isStandardSize(r.size)).map((r) => r.taskMs));
   const dates = [...new Set(rows.map((r) => r.measuredAt))].sort();
   const measured = dates.length > 1 ? `${dates[0]} to ${dates.at(-1)}` : dates[0];
-  const sessions = rows[0].sessions;
+  // Each row says its own count when providers ran a different number of sessions.
+  const mixedRuns = new Set(rows.map((r) => r.sessions)).size > 1;
 
   return (
     <div>
       <Toolbar note={
         <>
-          {rows.length} providers, {sessions} sessions each{measured ? `, measured ${measured}` : ""}. Headless Chromium, installed in
+          {rows.length} providers, {range(rows.map((r) => r.sessions))} sessions each{measured ? `, measured ${measured}` : ""}. Headless Chromium, installed in
           each provider&apos;s stock image and driven with Playwright.
         </>
       }>
@@ -34,7 +36,7 @@ export function BrowserTable() {
         ]}
       >
         {rankSameSize(rows).map(({ row: r, rank }) => (
-          <ResultRow key={r.provider} rank={rank} dim={!rank} id={r.provider} name={r.name} notes={[sizeNote(r.size), rank ? "" : OTHER_SIZE_NOTE].filter(Boolean)}>
+          <ResultRow key={r.provider} rank={rank} dim={!rank} id={r.provider} name={r.name} notes={[sizeNote(r.size), rank ? "" : OTHER_SIZE_NOTE, mixedRuns ? `${r.sessions} sessions` : ""].filter(Boolean)}>
             <BarNum value={r.taskMs} max={max} title={`${r.name}: launch the browser, load three pages, reload one five times, work in a page and take a screenshot; median of ${r.sessions} sessions`}>
               {time(r.taskMs)}
             </BarNum>

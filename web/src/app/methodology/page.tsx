@@ -89,7 +89,7 @@ export default function MethodologyPage() {
             Everywhere else the estimate is the list price, uncorrected.{" "}
             {unapplied.length > 0 && (
               <>
-                Shorter or idle usage records are published but not applied, because start-up and idle time distort them:{" "}
+                Shorter or idle usage records are published but not applied:{" "}
                 {unapplied.map((u) => `${u.name}'s reported usage for a ${u.seconds}-second ${u.load ? "loaded" : "idle"} run was ${Math.abs(u.pct)}% ${u.pct < 0 ? "below" : "above"} our estimate`).join("; ")}.
                 So an uncorrected estimate can be off by that much.{" "}
               </>
@@ -408,8 +408,11 @@ export default function MethodologyPage() {
             </tbody>
           </table>
           <p>
-            Where providers in one table have different numbers of runs, the count is shown under each provider&apos;s name. A row
-            built on three runs can move a lot on a rerun; read small differences between such rows as ties.
+            Where providers in one table have different numbers of runs, the count is shown under each provider&apos;s name: in
+            the start-time table, the provider finder and the providers table a provider timed on three requests sits beside
+            ones timed on a hundred. A row built on three runs can move a lot on a rerun; read small differences between such
+            rows as ties. <code>recommend()</code> returns <code>runs</code> for every provider and notes any measured on fewer
+            than half as many runs as the best-sampled one.
           </p>
 
           <h2 id="runs">Where it ran, and adding a run</h2>

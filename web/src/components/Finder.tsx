@@ -99,6 +99,12 @@ export function Finder() {
   const value = points[0];
   if (!value) return null;
   const unit = job === "start" ? "per hour" : "per 1,000 jobs";
+  // When providers in one ranking were measured a different number of times, every row shows its own count.
+  const mixedRuns = new Set(points.map((p) => p.runs)).size > 1;
+  const runCounts = points.map((p) => p.runs);
+  const runsLine = mixedRuns
+    ? ` Rows are medians of ${Math.min(...runCounts)} to ${Math.max(...runCounts)} ${job === "start" ? "requests" : "runs"}, shown under each provider: a row built on few runs can move a lot on a rerun.`
+    : ` Each row is the median of ${runCounts[0]} ${job === "start" ? "requests" : "runs"}.`;
   // The table lists the cheapest first, so the price column reads in order; the best-value pick is in the tiles above.
   const byPrice = [...points].sort((a, b) => a.y - b.y || a.secondsEach - b.secondsEach);
   const shown = all ? byPrice : byPrice.slice(0, 8);
@@ -264,6 +270,7 @@ export function Finder() {
                     {p.frontier ? <span className="text-[11px] text-accent-ink">best deal</span> : null}
                   </ProviderName>
                   {measuredSize(p.size) && <p className="mt-0.5 pl-[28px] text-[12px] text-muted">{measuredSize(p.size)}</p>}
+                  {mixedRuns && <p className="mt-0.5 pl-[28px] text-[12px] text-muted">{p.runs} {job === "start" ? "requests" : "runs"}</p>}
                 </td>
                 <td className="py-2.5 pr-4 font-mono tnum">{secs(p.secondsEach)}</td>
                 <td className="py-2.5 pr-4 font-mono tnum">{money(p.y)}</td>
@@ -279,7 +286,7 @@ export function Finder() {
           </button>
         ) : null}
         <p className="mt-6 text-[12px] leading-5 text-muted">
-          Cheapest first. The best-value pick combines cost and time, each compared with the median.{" "}
+          Cheapest first. The best-value pick combines cost and time, each compared with the median.{runsLine}{" "}
           <a href="/benchmarks.json" className="underline underline-offset-4 hover:text-ink">Current benchmark data</a>.
         </p>
       </div>

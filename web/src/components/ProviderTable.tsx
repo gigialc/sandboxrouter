@@ -92,10 +92,11 @@ export function ProviderTable() {
               )}
               <Num
                 className="hidden sm:table-cell"
-                title={start?.medianCreateMs ? `Median time for the create call to return, measured at ${start.size.vcpu} vCPU · ${start.size.memoryGb} GB` : undefined}
+                title={start?.medianCreateMs ? `Median time for the create call to return over ${start.runs} requests, measured at ${start.size.vcpu} vCPU · ${start.size.memoryGb} GB on ${start.measuredAt.slice(0, 10)}` : undefined}
               >
                 {start?.medianCreateMs ? time(start.medianCreateMs) : "—"}
                 {start?.medianCreateMs && startSize ? <span className="block font-sans text-[11px] text-muted">at {startSize}</span> : null}
+                {start?.medianCreateMs ? <span className="block font-sans text-[11px] text-muted">{start.runs} requests</span> : null}
               </Num>
               <Txt className="hidden md:table-cell" title={p.plan?.note}>
                 {p.planLabel}
@@ -120,7 +121,8 @@ export function ProviderTable() {
       <Footnote>
         Cheapest first, open sign-ups before waitlisted ones; the router tries ones that passed on a real account first. ≤ means CPU is
         billed only while busy, so an idle sandbox costs less. Create call is the median time for the create request to return, one
-        request at a time; a size under it means it was measured at that size, not the one selected. &ldquo;Not yet&rdquo; means tested
+        request at a time, over the number of requests shown under it (providers were not all timed the same number of times); a size
+        under it means it was measured at that size, not the one selected. &ldquo;Not yet&rdquo; means tested
         against mocks only. A pass is dated: it says the adapter passed on the day shown, and a row says so when a later release changed
         that provider&apos;s integration and the check has not been run again. The real-account filter lists hosted providers only, so local Docker is left out.{" "}
         <Link href="/docs#price-table" className="underline decoration-line-2 underline-offset-2 hover:text-ink">
