@@ -253,8 +253,9 @@ export async function spawnCommand(box: SpawnBox, cmd: string, opts: SpawnOption
     await sh(
       box,
       "starting the command",
-      `D=${shq(d)}; p=; command -v setsid > /dev/null 2>&1 && p=setsid; command -v nohup > /dev/null 2>&1 && p="$p nohup"; ` +
-        `$p sh "$D/run.sh" > /dev/null 2>&1 < /dev/null & ` +
+      // Run by sh itself: the provider's own shell may be zsh, which does not split "$p" into words.
+      `D=${shq(d)}; export D; sh -c 'p=; command -v setsid > /dev/null 2>&1 && p=setsid; command -v nohup > /dev/null 2>&1 && p="$p nohup"; ` +
+        `$p sh "$D/run.sh" > /dev/null 2>&1 < /dev/null &'; ` +
         `i=0; while [ ! -s "$D/pid" ] && [ $i -lt 100 ]; do ${NAP("0.05")}; i=$((i+1)); done; [ -s "$D/pid" ]`,
     );
   } catch (error) {
