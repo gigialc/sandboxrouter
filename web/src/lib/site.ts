@@ -415,11 +415,11 @@ export function listNames(names: string[]) {
  * What a provider's page says about sandboxRouter's relationship with it, where the default line
  * ("isn't affiliated with ...") would leave something out.
  */
-// TODO(owner-approve): the Maritime sentence below is proposed wording, not yet approved by the owner.
-// Approve it or reword it here before this ships; it is the only place the sentence lives.
+// TODO(owner-approve): Maritime's page says nothing about affiliation until the owner approves a sentence.
+// Proposed: "sandboxRouter is independent of Maritime. The author knows the Maritime team personally;
+// Maritime is measured and ranked by the same rules as every other provider."
 export const PROVIDER_DISCLOSURE: Record<string, string> = {
-  maritime:
-    "sandboxRouter is independent of Maritime. The author knows the Maritime team personally; Maritime is measured and ranked by the same rules as every other provider.",
+  maritime: "",
 };
 
 export function provider(id: string) {
