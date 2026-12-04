@@ -8,8 +8,9 @@ import { RouterError, type ExecOptions, type ExecResult, type ProviderId, type R
  * Who ends a lingering sandbox:
  * - "provider": the provider was told the new lifetime and ends the sandbox itself.
  * - "sandbox": a command left running inside the sandbox ends it (only on providers where that was seen to work).
- * - "create-timeout": nothing could be changed, so the sandbox ends when the lifetime it was created
- *   with (`timeoutMinutes`) runs out, which is not the time asked for.
+ * - "create-timeout": nothing could be changed, so the lifetime it was created with (`timeoutMinutes`)
+ *   still applies, which is not the time asked for. What a provider does when that runs out is its
+ *   adapter's mapping of `timeoutMinutes` (most delete the sandbox, a few put it to sleep).
  * - "none": nothing known will end it. Call `kill()`.
  */
 export type EnforcedBy = "provider" | "sandbox" | "create-timeout" | "none";
@@ -55,11 +56,31 @@ export interface LingerBox {
 }
 
 /**
- * Providers where a sandbox was seen to end, for good, when a command inside it runs this: checked
- * on a real account, the sandbox was gone afterwards and could not be woken. A provider is only
- * listed after that check; elsewhere linger falls back to the lifetime given at create.
+ * Run inside the sandbox to end it: power the machine off, as root where that is possible, and if
+ * that does nothing end its first process. Each step that works never returns.
  */
-export const SELF_END: Partial<Record<ProviderId, string>> = {};
+const END_FROM_INSIDE = [
+  `s() { if [ "$(id -u)" = 0 ]; then "$@"; elif command -v sudo > /dev/null 2>&1; then sudo -n "$@"; else "$@"; fi; }`,
+  "s poweroff -f > /dev/null 2>&1",
+  "sleep 3",
+  "s sh -c 'echo 1 > /proc/sys/kernel/sysrq; echo o > /proc/sysrq-trigger' > /dev/null 2>&1",
+  "sleep 3",
+  "s halt -f -p > /dev/null 2>&1",
+  "sleep 3",
+  "s kill -TERM 1 > /dev/null 2>&1",
+  "sleep 3",
+  "s kill -KILL 1 > /dev/null 2>&1",
+].join("\n");
+
+/**
+ * Providers where a sandbox ends for good when a command inside it runs this. A provider is listed
+ * only after that was seen on a real account (2026-12-04): the sandbox stopped answering and the
+ * provider itself then reported it as not found. Tried and left out: Vercel, Maritime, Sail and
+ * Tensorlake (the machine stops answering, but the provider reports an error, not an ended
+ * sandbox), Freestyle and Agent37 (the sandbox kept running). There linger falls back to the
+ * lifetime given at create.
+ */
+export const SELF_END: Partial<Record<ProviderId, string>> = { modal: END_FROM_INSIDE, cloudflare: END_FROM_INSIDE };
 
 /** Seconds a linger may ask for: up to a day. */
 export const MAX_LINGER_SECONDS = 86_400;
@@ -102,7 +123,7 @@ export async function lingerSandbox(box: LingerBox, seconds: number, opts: Linge
     if (box.createEndsAt) {
       endsAt = box.createEndsAt;
       enforcedBy = "create-timeout";
-      notes.push(`it ends when the lifetime it was created with runs out, not ${Math.ceil(seconds)} s from now: call kill() to end it sooner`);
+      notes.push(`the lifetime it was created with (timeoutMinutes) still applies and runs out then, not ${Math.ceil(seconds)} s from now: call kill() to end it sooner`);
     } else {
       notes.push("its create lifetime is not known here either (it was not created by this router): call kill() to end it");
     }
@@ -207,6 +228,8 @@ export async function suspendSandbox(box: SuspendBox, opts: SuspendOptions = {})
   const kind = asked ?? (box.canPause ? "paused" : "saved");
   if (kind === "paused") {
     if (!box.canPause) throw new RouterError(`${box.provider} does not support pause: suspend without kind saves the working folder to a store`, [], "unsupported");
+    // What was just written is on disk before the provider takes its snapshot.
+    await box.exec("sync", { timeoutSeconds: 60 }).catch(() => {});
     await box.pause();
     return { kind: "paused", v: 1, id: box.id, provider: box.provider, at: new Date().toISOString() };
   }
@@ -217,7 +240,13 @@ export async function suspendSandbox(box: SuspendBox, opts: SuspendOptions = {})
       "bad_request",
     );
   }
-  const saved = await saveFiles(box, store, save);
+  const saved = await saveFiles(box, store, save).catch((error: unknown) => {
+    // A sandbox whose commands run in / (Modal's stock image) has no working folder to save whole.
+    if (save.path === undefined && error instanceof RouterError && /whole filesystem/.test(error.message)) {
+      throw new RouterError(`commands on ${box.provider} run in /, which can't be saved whole: pass path, the folder your work is in`, [], "bad_request");
+    }
+    throw error;
+  });
   const { env: _env, ...spec } = box.spec ?? {};
   const handle: SavedSandbox = {
     kind: "saved",

@@ -4,7 +4,7 @@ import net from "node:net";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GATE_NODE, GATE_PYTHON } from "../src/gate-scripts.js";
-import { listeningWarnings, type GateRuntime, type PreviewLink } from "../src/preview.js";
+import { listeningWarnings, previewLink, type GateRuntime, type PreviewLink } from "../src/preview.js";
 import { RouterError } from "../src/types.js";
 import { cleanup, LocalProvider, localRouter } from "./localbox.js";
 
@@ -338,6 +338,7 @@ describe("previewUrl", () => {
     const hash = createHash("sha256").update(link.token!).digest("hex");
     // Plain files written since: other tests' leftovers in /tmp (named pipes among them) are not read.
     const files = "find /tmp/sr-gate-* /tmp/sr-run-* -type f -newer before 2>/dev/null";
+    expect((await sbx.exec(`${files} | grep -c gate.js`)).stdout.trim()).toBe("1");
     const found = await sbx.exec(`${files} | xargs grep -l -e ${link.token} 2>/dev/null | wc -l; ${files} | xargs grep -l -e ${hash} 2>/dev/null | wc -l`);
     const [withToken, withHash] = found.stdout.trim().split("\n").map((n) => Number(n.trim()));
     expect(withToken).toBe(0);
@@ -422,6 +423,39 @@ describe("previewUrl", () => {
     // A connection from that port is not a listener.
     expect((await listeningWarnings(table(["   1: 0100007F:1234 0100007F:0BB8 01 0 0"]), 3000))[0]).toMatch(/nothing is listening/);
     expect((await listeningWarnings({ provider: "modal", exec: async () => ({ exitCode: 0, stdout: "", stderr: "", durationMs: 1 }) }, 3000))[0]).toMatch(/could not check/);
+  });
+
+  it("says so when the provider's own URL for the app's port answers, which goes around the gate", async () => {
+    const table = (row: string) => ({
+      provider: "novita",
+      url: async (port: number) => `https://${port}-box.example/`,
+      exec: async () => ({ exitCode: 0, stdout: `proc=1\n${row}`, stderr: "", durationMs: 1 }),
+    });
+    const loopback = table("   0: 0100007F:0BB8 00000000:0000 0A 0 0");
+    const reached = await listeningWarnings(loopback, 3000, async () => 200);
+    expect(reached).toHaveLength(1);
+    expect(reached[0]).toMatch(/novita's own URL for port 3000 answers \(HTTP 200\).*goes around the gate.*forwards to local ports/);
+    // A gateway error, or no answer at all, is not the app.
+    expect(await listeningWarnings(loopback, 3000, async () => 502)).toEqual([]);
+    expect(await listeningWarnings(loopback, 3000, async () => undefined)).toEqual([]);
+    const open = await listeningWarnings(table("   0: 00000000:0BB8 00000000:0000 0A 0 0"), 3000, async () => 404);
+    expect(open[0]).toMatch(/answers \(HTTP 404\).*bind the app to 127\.0\.0\.1/);
+  });
+
+  it("warns when a provider's own preview cannot reach an app bound to 127.0.0.1", async () => {
+    const box = (row: string) => ({
+      provider: "blaxel",
+      exec: async () => ({ exitCode: 0, stdout: `proc=1\n${row}`, stderr: "", durationMs: 1 }),
+      writeFile: async () => {},
+      spawn: async () => {
+        throw new Error("no gate here");
+      },
+      privateUrl: async (port: number, seconds: number) => ({ url: `https://p${port}.example/?bl_preview_token=t`, expiresAt: new Date(Date.now() + seconds * 1000), reaches: "interface" as const, revoke: async () => {} }),
+    });
+    const local = await previewLink(box("   0: 0100007F:0BB8 00000000:0000 0A 0 0"), 3000);
+    expect(local.via).toBe("native");
+    expect(local.warnings[0]).toMatch(/loopback interface only.*bind the app to 0\.0\.0\.0/);
+    expect((await previewLink(box("   0: 00000000:0BB8 00000000:0000 0A 0 0"), 3000)).warnings).toEqual([]);
   });
 
   it("has gate scripts that fit a raw template string and exist for both runtimes", () => {

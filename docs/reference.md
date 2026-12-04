@@ -517,6 +517,139 @@ npx @sandboxrouter/sdk terminal e2b:abc123 --cmd htop
 npx @sandboxrouter/sdk terminal e2b:abc123 --attach 1f7a249182b6   # come back to a terminal you let go of with Ctrl-]
 ```
 
+### Private preview links: `previewUrl`
+
+`sbx.url(port)` is the provider's plain URL: no lock of ours and no expiry. `sbx.previewUrl(port)` gives a link that only its holder can open and that stops working.
+
+```ts
+const sbx = await router.create({ ports: [3001], timeoutMinutes: 30 }, { require: ["ports"] });
+(await sbx.spawn("exec python3 -m http.server 3000 --bind 127.0.0.1", { cwd: "/tmp/site" })).detach();
+
+const link = await sbx.previewUrl(3000, { expiresInSeconds: 900 });
+console.log(link.url);        // hand this to one person; it carries the token
+console.log(link.expiresAt, link.via, link.warnings);
+await link.revoke();          // stop it now
+```
+
+It returns `{ url, expiresAt, via, port, token?, gatePort?, runtime?, warnings, revoke() }`. `expiresInSeconds` is 3600 by default and 7 days at most. Two ways, chosen for you:
+
+- **`via: "native"`:** the provider issues the link and enforces it. Used on Daytona (a signed preview URL, expired early with `revoke()`) and Blaxel (a private preview with its own token, deleted by `revoke()`).
+- **`via: "gate"`:** on any other provider with port URLs, a small reverse proxy is started inside the sandbox (with `spawn`, detached) on a second port. It forwards to `127.0.0.1:<port>` only for requests that carry the link's token, and answers 410 to everything after the expiry. The first visit with `?sr_token=…` sets a cookie and redirects to the same path without the token, so the page's relative links, assets, fetches and WebSockets work. It needs `node` or `python3` in the image (standard library only, nothing is installed); with neither, `previewUrl` rejects (`unsupported`) saying so.
+- **No port URLs** (the provider lacks the `ports` capability): `unsupported`.
+
+`{ private: false }` asks for a link with no token that still stops at the expiry (the gate lets everyone in until then; a native link is signed either way). `{ via: "gate" }` uses the gate where a native link exists. `sbx.revokePreviews()` stops every gate in the sandbox and the native links made through that object.
+
+**What the gate does and does not lock.** The gate guards its own port. It cannot close the provider's own URL for the app's port:
+
+- Bind the app to `127.0.0.1`, not `0.0.0.0`. The gate only ever connects to `127.0.0.1:<port>`.
+- Where ports are named at create (Modal, Vercel), name the gate's port and leave the app's port out of `spec.ports`. The app's port then has no URL at all.
+- Where every port has a URL and the provider forwards to local ports (seen on Novita, below), the app can be reached around the gate whatever it binds to, by anyone who works out the port's URL from the link. There the token keeps strangers out only as far as the sandbox's host name is secret, and the expiry and `revoke()` do not close the direct URL.
+- `previewUrl` checks: it reads where the port is listening from the sandbox's socket table, and asks the provider's plain URL for the port once from your machine (`checkExposure: false` skips that request). `warnings` says what it found. It is one check at the moment the link is made.
+- A Blaxel preview does not reach an app bound to `127.0.0.1` (the request times out): bind `0.0.0.0` there. Blaxel keeps the preview private itself, and `warnings` says so when the app is on loopback only.
+
+How the gate is built, since it stands in front of your app:
+
+- **The token** is 256 random bits made on your machine. Only its SHA-256 is given to the sandbox, on the gate's command line: the gate can check a token and cannot produce one. It hashes what a request presents and compares in constant time. Nothing about a request is logged or written.
+- **The cookie** is `sr_gate_<gate port>`, `HttpOnly; Secure; SameSite=Lax; Path=/`, with a `Max-Age` of what is left of the link. The redirect that sets it has `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, and only ever goes to a path on the same host.
+- **Before the app sees a request** the `sr_token` parameter and the gate's cookie are taken off. `Host`, the path, the rest of the query and other cookies are passed as they came.
+- **One request per connection.** The gate reads one request head (32 KB at most, else 431), forwards exactly its `Content-Length` body, and marks both sides `Connection: close`, so a second request never rides on a connection the first one opened. A request body sent chunked is refused with 411. An upgraded connection (WebSocket) is piped both ways until it ends.
+- **Responses are passed on as they arrive**, streamed ones included, and nothing is stored. The gate adds no caching headers to the app's responses; its own answers are `no-store`.
+- **At the expiry** open connections are cut and every request gets 410. The expiry is counted on the sandbox's clock from when the gate started. Ten minutes later the gate exits. `revoke()` removes the gate's folder (`/tmp/sr-gate-<id>`) and the gate exits within a second.
+- **Limits:** a browser that blocks the cookie sees 401 after the redirect, and so does a page shown inside another site's frame (`SameSite=Lax`). A non-browser client can send `?sr_token=` on every request: only a GET or HEAD without the cookie is redirected, other methods and WebSocket upgrades are forwarded. The link is a secret: anyone it is forwarded to can open the app until it expires. HTTP/1.1 only towards the app.
+
+Checked on real accounts on 2026-12-04, with a static site in the sandbox:
+
+| Provider | Path | What was seen |
+|---|---|---|
+| Daytona | native | Link opened the page. 401 after `revoke()`, 401 after the expiry. |
+| Blaxel | native | App on `0.0.0.0`: link opened the page; 401 without the token, after `revoke()` and after the expiry. App on `127.0.0.1`: the request timed out. |
+| Modal | gate (python3; the stock image has no node) | Link: 302 with the cookie, then the page. 401 with no token and with a wrong one. Gate gone after `revoke()`. 410 after the expiry. The app on `127.0.0.1` did not answer at Modal's own URL for its port. |
+| Vercel | gate (node) | Same as Modal through the gate. With the app's port left out of `spec.ports` it has no URL. With it named, Vercel's own URL for it reached the app although it was bound to `127.0.0.1`. |
+| Novita | gate (node) | Same through the gate. Novita's own URL for the app's port reached the app although it was bound to `127.0.0.1`, and `warnings` said so: the direct URL cannot be closed there. |
+| E2B | unsupported on the account used | The account's project requires authenticated traffic, which E2B does with a request header, so there is no link a person can click and none for the gate. The gate was not checked on E2B itself. |
+| Agent37, Cloudflare, Freestyle, Maritime, OpenScale, Sail, Tensorlake | unsupported | No port URLs through this SDK. |
+
+Not checked on a real provider: WebSockets and streamed responses through a provider's edge (both are tested against the gate locally, for node and python3), and the gate on HopX, Run Cloud, Deno and Docker.
+
+### Staying a little longer: `linger`
+
+When a run ends, `sbx.linger(seconds)` keeps the sandbox that much longer, so a preview link still works, and then has it end by itself with no client alive.
+
+```ts
+const end = await sbx.linger(300);
+// { seconds: 300, endsAt: "2026-12-04T10:05:00.000Z", enforcedBy: "provider", previews: { gates: 1, revoked: 0 } }
+```
+
+`endsAt` and `enforcedBy` say what will really happen:
+
+| `enforcedBy` | Meaning |
+|---|---|
+| `"provider"` | The provider was given the new lifetime and ends the sandbox itself. |
+| `"sandbox"` | A command left running inside the sandbox ends it. Only on providers where that was seen to work and the provider then reported the sandbox gone. |
+| `"create-timeout"` | Nothing could be changed. The lifetime given at create (`timeoutMinutes`) still applies, and `endsAt` is that time, not the one you asked for. `note` says so. Call `kill()` to end it sooner. |
+| `"none"` | Nothing known will end it (a sandbox from `router.get()` that this machine did not create, on a provider with no lifetime setting). `endsAt` is `null`. Call `kill()`. |
+
+Preview links stop at the linger time too, unless you pass `{ previews: "keep" }`: every gate in the sandbox is given the new expiry (never a later one than it had), which matters where the sandbox itself lives on. A native link made through the same object that would outlive a sandbox nothing ends in time is revoked at once. `result.previews` counts both.
+
+- A provider rounds: Daytona takes whole minutes, so 90 seconds becomes two minutes, and `endsAt` is the rounded time.
+- Reconnecting can change the lifetime again: E2B's SDK documents that connecting to a running sandbox raises its timeout when the connect's own is longer, so a `router.get(id)` during the linger may keep an E2B sandbox longer.
+- The sandbox stays in the local ledger until `kill()` or `sandboxrouter gc`.
+
+Checked on real accounts on 2026-12-04. Each sandbox was asked to linger 60 seconds and then only polled through the handle already held; "gone" means the provider answered that the sandbox does not exist, to that handle and to a new `router.get(id)`.
+
+| Provider | `enforcedBy` | What was seen |
+|---|---|---|
+| E2B | provider (`setTimeout`) | Gone within about 75 s. |
+| Novita | provider (`setTimeout`) | Gone within about 75 s. |
+| OpenScale | provider (`setTimeout`) | Gone within about 80 s. |
+| Daytona | provider (`setTtl`, whole minutes) | Gone within about 95 s. |
+| Blaxel | provider (a `date` expiration policy) | Gone within about 115 s. |
+| Modal | sandbox | Gone within about 75 s. |
+| Cloudflare | sandbox | Gone within about 70 s. |
+| Vercel, Freestyle, Maritime, Sail, Tensorlake, Agent37 | create-timeout | `linger` reported the create lifetime (5 minutes in the test) and said why. Whether each provider then deletes the sandbox at that time was not checked in this run. |
+
+Ending from inside was tried on the six providers in the last row and is not used there: on Vercel, Maritime, Sail and Tensorlake the machine stopped answering but the provider reported an error, not an ended sandbox; on Freestyle and Agent37 the sandbox kept running.
+
+### Sleeping between runs: `suspend` and `resume`
+
+`sbx.suspend()` puts a sandbox to sleep keeping its work, on every provider, and returns a handle that is plain JSON. `router.resume(handle)` brings the work back, from any process.
+
+```ts
+const store = folderStore("./saves");            // only used where the provider has no pause
+const handle = await sbx.suspend({ store });     // { kind: "paused" | "saved", ... }: keep it anywhere
+// later
+const sbx2 = await router.resume(handle, { store });
+console.log(sbx2.resumed);                       // { kind, from, restored? }
+```
+
+The handle's `kind` says what was kept, and the two are different things:
+
+| | `kind: "paused"` | `kind: "saved"` |
+|---|---|---|
+| When | The provider has a pause (`sbx.canPause`). | It has none, or you passed `{ kind: "saved" }`. |
+| What happens | `pause()`, as before. | The working folder (or `path`) is packed into `store` with `router.save`, then the sandbox is killed. |
+| What is kept | The whole disk. Memory and running processes too on most providers; on some, pause is a stop and processes end (Daytona below). | That folder only: files, modes and symlinks. No running processes, no memory, no env vars, nothing installed outside the folder (system packages, global tools). |
+| `resume` | Wakes the same sandbox (`router.get`). | Starts a new sandbox from the saved spec and puts the folder back: on the provider it was on when that provider can take it, else on another (`provider` and the other route options choose). |
+
+- A saved suspend needs `store`; without one it rejects (`bad_request`) before anything is touched. `exclude`, `path`, `maxBytes` and the other save options apply (200 MB by default).
+- The handle carries the spec the sandbox was created with, without `env`: env values are often secrets and a handle gets stored and logged. Pass them again: `router.resume(handle, { store, spec: { env } })`.
+- Where commands run in `/` (Modal's stock image) there is no working folder to save whole: pass `path`.
+- Named images follow the usual rule: with `spec.image` set, only the providers named in it are routed to, so a saved sandbox moves to another provider only if you named an image for it.
+- A resumed "saved" sandbox has a new id. The save stays in your store until you delete it.
+- `pause()` is unchanged, and `suspend({ kind: "paused" })` rejects (`unsupported`) where there is no pause.
+
+Checked on real accounts on 2026-12-04: a file written in the working folder, another in `/tmp`, and a `sleep` left running, then `suspend`, `resume` and a look.
+
+| Provider | `kind` | After resume |
+|---|---|---|
+| E2B, Novita, OpenScale, Freestyle, Agent37, Sail, Maritime | paused | Same sandbox. Both files there, the process still running. |
+| Tensorlake | paused | Same sandbox. The `/tmp` file there, the process still running. (Its commands run in `/` as a user who cannot write there, so the working-folder file was not part of this check.) |
+| Daytona | paused | Same sandbox. Both files there, the process gone: Daytona's pause is a stop. |
+| Cloudflare, Vercel, Blaxel | saved | New sandbox on the same provider. The working-folder file there, the `/tmp` file and the process gone. |
+| Modal | saved, with `path` | Without `path`: rejected, commands run in `/`. With `path`: new sandbox on Modal, the folder back. |
+
+Not checked on a real provider: a saved resume landing on a different provider (tested locally).
+
 ## HTTP API
 
 ```bash

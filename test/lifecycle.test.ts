@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { lingerSandbox, type SavedSandbox, type Suspended } from "../src/lifecycle.js";
+import { lingerSandbox, SELF_END, type SavedSandbox, type Suspended } from "../src/lifecycle.js";
 import { folderStore } from "../src/save.js";
 import { RouterError } from "../src/types.js";
 import { cleanup, LocalProvider, localRouter, type LocalBox } from "./localbox.js";
@@ -58,7 +58,7 @@ describe("linger", () => {
   });
 
   it("falls back to the lifetime given at create, and says that is not the time asked for", async () => {
-    const p = new LocalProvider("modal");
+    const p = new LocalProvider("vercel");
     const sbx = await localRouter(p).create({ timeoutMinutes: 5 });
     const r = await sbx.linger(60);
     expect(r.enforcedBy).toBe("create-timeout");
@@ -80,7 +80,7 @@ describe("linger", () => {
   });
 
   it("claims nothing for a sandbox it knows no lifetime of", async () => {
-    const p = new LocalProvider("modal");
+    const p = new LocalProvider("vercel");
     const router = localRouter(p);
     const made = await router.create({});
     const again = await router.get(made.id);
@@ -104,7 +104,7 @@ describe("linger", () => {
   });
 
   it("makes gate links stop at the linger time, even where the sandbox lives on", async () => {
-    const p = new LocalProvider("modal", (box) => {
+    const p = new LocalProvider("vercel", (box) => {
       box.url = (port) => `http://127.0.0.1:${port}/`;
     });
     const sbx = await localRouter(p).create({ timeoutMinutes: 5 });
@@ -124,7 +124,7 @@ describe("linger", () => {
   }, 20_000);
 
   it('leaves links alone with previews: "keep"', async () => {
-    const p = new LocalProvider("modal", (box) => {
+    const p = new LocalProvider("vercel", (box) => {
       box.url = (port) => `http://127.0.0.1:${port}/`;
     });
     const sbx = await localRouter(p).create({});
@@ -160,8 +160,18 @@ describe("linger", () => {
     expect(ended.revoked).toEqual([]);
   });
 
+  it("never runs the command that ends a sandbox on the machine running the tests", async () => {
+    // Modal is a provider where linger ends the sandbox from inside. A test sandbox refuses that command.
+    expect(SELF_END.modal).toMatch(/poweroff/);
+    const p = new LocalProvider("modal");
+    const sbx = await localRouter(p).create({ timeoutMinutes: 5 });
+    const r = await sbx.linger(60, { previews: "keep" });
+    expect(r.enforcedBy).toBe("create-timeout");
+    expect(r.note).toMatch(/could not be started.*refused/);
+  });
+
   it("checks its arguments", async () => {
-    const sbx = await localRouter(new LocalProvider("modal")).create({});
+    const sbx = await localRouter(new LocalProvider("vercel")).create({});
     await expect(sbx.linger(0)).rejects.toBeInstanceOf(RouterError);
     await expect(sbx.linger(Number.NaN)).rejects.toBeInstanceOf(RouterError);
     await expect(sbx.linger(10, { previews: "drop" as never })).rejects.toBeInstanceOf(RouterError);
@@ -251,6 +261,15 @@ describe("suspend and resume", () => {
     await expect(router.resume(saved)).rejects.toMatchObject({ code: "bad_request", message: expect.stringContaining("pass the store") });
     await expect(router.resume({ kind: "frozen" } as never)).rejects.toMatchObject({ code: "bad_request" });
     await expect(router.resume({ kind: "saved", v: 1, provider: "modal", sandbox: "x", at: "", name: "never-saved", folder: "/x", bytes: 1, spec: {} }, { store })).rejects.toThrow(/nothing is saved/);
+  });
+
+  it("asks for a folder where commands run in /", async () => {
+    const modal = new LocalProvider("modal");
+    const sbx = await localRouter(modal).create({});
+    const exec = modal.boxes[0].exec.bind(modal.boxes[0]);
+    modal.boxes[0].exec = (cmd, opts) => (cmd === "pwd" ? Promise.resolve({ exitCode: 0, stdout: "/\n", stderr: "", durationMs: 1 }) : exec(cmd, opts));
+    await expect(sbx.suspend({ store: folderStore(dir()) })).rejects.toMatchObject({ code: "bad_request", message: expect.stringMatching(/run in \/.*pass path/) });
+    expect(modal.boxes[0].dead).toBe(false);
   });
 
   it("leaves pause() as it was", async () => {

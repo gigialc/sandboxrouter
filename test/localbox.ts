@@ -9,6 +9,16 @@ import type { ExecOptions, ExecResult, Provider, ProviderId, ProviderSandbox, Sa
 const made = new Set<string>();
 export const cleanup = () => [...made].forEach((d) => rmSync(d, { recursive: true, force: true }));
 
+/**
+ * These sandboxes run their commands on the machine running the tests. The command linger leaves in a
+ * real sandbox to end it (power off, end the first process) must never be given to one.
+ */
+function notThisMachine(text: string | Uint8Array) {
+  if (typeof text === "string" && /poweroff|sysrq-trigger|\bhalt\b|kill -(TERM|KILL) 1\b/.test(text)) {
+    throw new Error("refused: a test sandbox runs on this machine and will not run a command that ends the machine");
+  }
+}
+
 /** A sandbox that is a real folder on this machine: sh, node and python3 really run, ports are localhost's. */
 export class LocalBox implements ProviderSandbox {
   readonly home = mkdtempSync(join(tmpdir(), "sr-box-"));
@@ -23,9 +33,13 @@ export class LocalBox implements ProviderSandbox {
   constructor(readonly nativeId: string) {
     made.add(this.home);
   }
+  /** Each real sandbox has its own /tmp. These share one, so a box keeps its gates' folders in its own home: one test's gates are not another's. */
+  private own = <T extends string | Uint8Array>(text: T): T => (typeof text === "string" ? (text.replaceAll("/tmp/sr-gate-", `${this.home}/sr-gate-`) as T) : text);
   exec(cmd: string, opts: ExecOptions = {}): Promise<ExecResult> {
     const started = Date.now();
-    for (const m of cmd.matchAll(/\/tmp\/sr-(?:run|gate)-[a-z0-9]+/g)) made.add(m[0]);
+    notThisMachine(cmd);
+    cmd = this.own(cmd);
+    for (const m of cmd.matchAll(/\/tmp\/sr-run-[a-z0-9]+/g)) made.add(m[0]);
     if (this.dead) return Promise.reject(new Error("sandbox not found"));
     return new Promise((resolve) => {
       const env = { ...process.env, ...(this.path ? { PATH: this.path } : {}) };
@@ -35,8 +49,10 @@ export class LocalBox implements ProviderSandbox {
     });
   }
   async writeFile(path: string, content: string | Uint8Array) {
+    notThisMachine(content);
+    path = this.own(path);
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, content);
+    writeFileSync(path, this.own(content));
   }
   async readFile(path: string) {
     return new Uint8Array(readFileSync(path));
