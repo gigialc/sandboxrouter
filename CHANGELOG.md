@@ -2,6 +2,14 @@
 
 All notable changes. Versions follow [semver](https://semver.org/); while the version is 0.x, a minor bump can change the API.
 
+## 0.20.1 (2026-12-04)
+
+### Fixed
+- **Vercel needs `@vercel/sandbox` 5 or later, and the package now says so.** 0.20.0 starts Vercel sandboxes from an image, which older versions of `@vercel/sandbox` do not take, but its peer range still allowed 3 and 4. With one of those installed, a named Vercel image was not honoured. The range is now `>=5`: run `npm i @vercel/sandbox@latest`.
+
+### Changed
+- **Each release gets a GitHub release.** The publish workflow now creates the `vX.Y.Z` release from that version's changelog section (`scripts/changelog-section.mjs`).
+
 ## 0.20.0 (2026-12-04)
 
 ### Changed
