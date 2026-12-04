@@ -100,9 +100,15 @@ export function ProviderTable() {
                 {p.planLabel}
               </Txt>
               <Txt className="hidden md:table-cell">
-                <span className={p.live.status === "passed" ? "text-ink" : "text-muted"}>
+                <span className={p.live.status === "passed" ? "text-ink" : "text-muted"} title={p.live.label}>
                   {p.live.status === "passed" ? "passed" : p.live.status === "failing" ? "failed last run" : "not yet"}
                 </span>
+                {p.live.checked && (
+                  <span className="block text-[11px] text-muted">
+                    last checked {p.live.checked}
+                    {p.live.changedSince?.length ? `; changed in ${p.live.changedSince.join(", ")}, not re-checked` : ""}
+                  </span>
+                )}
               </Txt>
               <Txt className="hidden lg:table-cell">{p.capabilities.map((c) => CAPABILITY_LABEL[c] ?? c).join(" · ") || "—"}</Txt>
             </ResultRow>
@@ -114,7 +120,8 @@ export function ProviderTable() {
         Cheapest first, open sign-ups before waitlisted ones; the router tries ones that passed on a real account first. ≤ means CPU is
         billed only while busy, so an idle sandbox costs less. Create call is the median time for the create request to return, one
         request at a time; a size under it means it was measured at that size, not the one selected. &ldquo;Not yet&rdquo; means tested
-        against mocks only. The real-account filter lists hosted providers only, so local Docker is left out.{" "}
+        against mocks only. A pass is dated: it says the adapter passed on the day shown, and a row says so when a later release changed
+        that provider&apos;s integration and the check has not been run again. The real-account filter lists hosted providers only, so local Docker is left out.{" "}
         <Link href="/docs#price-table" className="underline decoration-line-2 underline-offset-2 hover:text-ink">
           How to read this table
         </Link>

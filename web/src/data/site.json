@@ -122,7 +122,7 @@
     }
   },
   "version": "0.20.1",
-  "generatedAt": "2026-12-04T21:49:10.004Z",
+  "generatedAt": "2026-12-04T21:54:38.322Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -198,7 +198,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": {
         "ratio": 0.998,
@@ -367,7 +368,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -465,7 +467,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -633,7 +636,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18",
+        "checked": "2026-11-18"
       },
       "billedVsList": null,
       "computers": [],
@@ -736,7 +740,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -836,7 +841,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-14)"
+        "label": "passed, last checked 2026-11-14; changed in 0.17.0, not re-checked",
+        "checked": "2026-11-14",
+        "changedSince": [
+          "0.17.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],
@@ -931,7 +940,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -1094,7 +1104,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13; changed in 0.18.0, not re-checked",
+        "checked": "2026-11-13",
+        "changedSince": [
+          "0.18.0"
+        ]
       },
       "billedVsList": null,
       "computers": [
@@ -1391,7 +1405,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -1487,7 +1502,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [
@@ -1650,7 +1666,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -1745,7 +1762,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -1844,7 +1862,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18",
+        "checked": "2026-11-18"
       },
       "billedVsList": null,
       "computers": [],
@@ -2219,7 +2238,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [
@@ -2319,7 +2339,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -2409,7 +2430,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18",
+        "checked": "2026-11-18"
       },
       "billedVsList": null,
       "computers": [],
@@ -2501,7 +2523,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18; changed in 0.18.0, not re-checked",
+        "checked": "2026-11-18",
+        "changedSince": [
+          "0.18.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],
@@ -2597,7 +2623,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13; changed in 0.18.0, not re-checked",
+        "checked": "2026-11-13",
+        "changedSince": [
+          "0.18.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],
@@ -2694,7 +2724,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -2922,7 +2953,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-14)"
+        "label": "passed, last checked 2026-11-14",
+        "checked": "2026-11-14"
       },
       "billedVsList": null,
       "computers": [],
@@ -3018,7 +3050,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -3109,7 +3142,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-14)"
+        "label": "passed, last checked 2026-11-14",
+        "checked": "2026-11-14"
       },
       "billedVsList": null,
       "computers": [],
@@ -3272,7 +3306,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13; changed in 0.20.0, not re-checked",
+        "checked": "2026-11-13",
+        "changedSince": [
+          "0.20.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],

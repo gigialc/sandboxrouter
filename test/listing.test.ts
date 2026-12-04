@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG, hourlyCost, listingOrder, planLabel, unfit } from "../src/catalog.js";
-import { liveStatus } from "../src/conformance.js";
+import { changedSinceCheck, liveStatus } from "../src/conformance.js";
 
 // Tables list providers for the default size, asked for explicitly.
 const SIZE = { vcpu: 2, memoryGb: 4 };
@@ -47,7 +47,27 @@ describe("liveStatus", () => {
   const run = { date: "2026-11-06T01:00:00Z", version: "0.2.0", passed: 14, failed: [], skipped: [], notRun: [], notes: [], steps: {} };
   it("says untested, passed or failing", () => {
     expect(liveStatus({ ...base, run: null })).toEqual({ status: "untested", label: "not run yet" });
-    expect(liveStatus({ ...base, run })).toEqual({ status: "passed", label: "passed (2026-11-06)" });
-    expect(liveStatus({ ...base, run: { ...run, failed: [{ step: "create" }] } }).status).toBe("failing");
+    expect(liveStatus({ ...base, run })).toEqual({ status: "passed", label: "passed, last checked 2026-11-06", checked: "2026-11-06" });
+    expect(liveStatus({ ...base, run: { ...run, failed: [{ step: "create" }] } })).toMatchObject({ status: "failing", label: "failed 1 step, last checked 2026-11-06" });
+  });
+
+  const changelog = [
+    "## 0.20.0 (2026-12-04)", "### Changed", "- **E2B: a new SDK.** Sandboxes start differently.", "- **Routing only uses providers you gave an image for.**",
+    "### Added", "- **E2B: something new.**",
+    "## 0.3.0 (2026-11-06)", "### Fixed", "- **E2B: fixed on the day of the check.**",
+    "## 0.2.0 (2026-11-04)", "### Fixed", "- **E2B: fixed before the check.**",
+  ].join("\n");
+  it("flags a check that is older than a released change to that provider", () => {
+    expect(changedSinceCheck(changelog, { id: "e2b", name: "E2B" }, "2026-11-06T01:00:00Z")).toEqual(["0.20.0"]);
+    expect(changedSinceCheck(changelog, { id: "daytona", name: "Daytona" }, "2026-11-06")).toEqual([]);
+    expect(changedSinceCheck(changelog, { id: "e2b", name: "E2B" }, "2026-12-04")).toEqual([]);
+    expect(liveStatus({ ...base, run }, changelog)).toEqual({
+      status: "passed", label: "passed, last checked 2026-11-06; changed in 0.20.0, not re-checked", checked: "2026-11-06", changedSince: ["0.20.0"],
+    });
+  });
+  it("matches a provider by id or by its name without \"Sandbox\"", () => {
+    const log = "## 0.20.0 (2026-12-04)\n### Changed\n- **Vercel: `@vercel/sandbox` 5.** x\n- **AgentCore: y.** z";
+    expect(changedSinceCheck(log, { id: "vercel", name: "Vercel Sandbox" }, "2026-11-13")).toEqual(["0.20.0"]);
+    expect(changedSinceCheck(log, { id: "agentcore", name: "Amazon Bedrock AgentCore Code Interpreter" }, "2026-11-13")).toEqual(["0.20.0"]);
   });
 });

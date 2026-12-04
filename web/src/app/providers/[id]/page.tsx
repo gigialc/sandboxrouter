@@ -60,7 +60,7 @@ await sbx.kill();`;
   const credit = (by: string | null) => (by ? ` by @${by}` : "");
   const facts: [string, string, string][] = [];
   if (p.check) {
-    facts.push(["Real-account check", `${p.check.passed} / ${total} steps`, `${p.check.date.slice(0, 10)}${credit(p.check.by)}`]);
+    facts.push(["Real-account check", `${p.check.passed} / ${total} steps`, `last checked ${p.check.date.slice(0, 10)}${credit(p.check.by)}`]);
   }
   if (!hidden && lb) {
     if (lb.medianCreateMs !== undefined) {
@@ -268,8 +268,11 @@ await sbx.kill();`;
         <section className="mt-12">
           <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Real-account check, step by step</h2>
             <p className="mt-4 text-[13px] text-ink-2">
-              {p.check.passed} of {total} steps passed on a real account, {p.check.date.slice(0, 10)} (v{p.check.version})
+              {p.check.passed} of {total} steps passed on a real account when last checked, {p.check.date.slice(0, 10)} (v{p.check.version})
               {credit(p.check.by)}.
+              {p.live.changedSince?.length
+                ? ` sandboxRouter's ${p.name} integration changed in ${p.live.changedSince.map((v) => `v${v}`).join(", ")}, after this check, and the check has not been run again since: these results describe the older version.`
+                : ""}
             </p>
             <ul className="mt-3 grid gap-x-10 text-[13px] sm:grid-cols-2">
               {site.checkSteps.map((step) => {

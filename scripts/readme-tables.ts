@@ -13,7 +13,9 @@ import { billedVsList } from "../src/cost.js";
 const SIZE = { vcpu: DEFAULT_VCPU, memoryGb: DEFAULT_MEMORY_GB };
 const rows = listingOrder(SIZE);
 const order = new Map(rows.map((c, i) => [c.id, i]));
-const live = new Map(conformanceTable().map((r) => [r.provider, liveStatus(r)]));
+// With the changelog, a check older than a released change to its provider says so.
+const CHANGELOG = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
+const live = new Map(conformanceTable().map((r) => [r.provider, liveStatus(r, CHANGELOG)]));
 
 // Billing fine print (per-provider notes) lives on each provider's page on the site, not here.
 const prices = ["| Provider | $/hr | Plan needed | Real-account check | Source |", "|---|---|---|---|---|"];

@@ -22,8 +22,11 @@ export interface SiteProvider {
   noBenchmarks: null | { clause: string; source: string; checked: string };
   /** The size the provider's default image gives whatever is asked for, and its list price there; bigger requests need a custom image. */
   defaultSize: null | { vcpu: number; memoryGb: number; usd: number };
-  /** Last real-account run: passed, failing, or untested (mock-tested only). */
-  live: { status: "passed" | "failing" | "untested"; label: string };
+  /**
+   * Last real-account run: passed, failing, or untested (mock-tested only). `checked` is the day of that run and
+   * `changedSince` the releases after it whose changelog lists a change to this provider, on which the check has not been re-run.
+   */
+  live: { status: "passed" | "failing" | "untested"; label: string; checked?: string; changedSince?: string[] };
   /** What the provider really billed / the list-price prediction, from a saved cost run; the router ranks by list price x this. */
   billedVsList: null | { ratio: number; date: string };
   computers: string[];

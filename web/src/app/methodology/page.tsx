@@ -136,7 +136,8 @@ export default function MethodologyPage() {
           <h2 id="check">The real-account check</h2>
           <p>
             A provider counts as tested once it passes {site.checkSteps.length} steps on a real account: {site.checkSteps.join("; ")}.
-            {" "}{passed} of {cloud.length} pass today. Providers whose last check failed are still used, but tried last. Nobody pays
+            {" "}{passed} of {cloud.length} passed the last time they were checked; each result is shown with the day it was last checked, and
+            says so when a later release changed that provider&apos;s integration without the check being run again. Providers whose last check failed are still used, but tried last. Nobody pays
             for a position: the order comes from price and these results only.
           </p>
 

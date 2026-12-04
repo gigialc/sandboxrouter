@@ -57,6 +57,8 @@ function benchmarkRows<T extends { provider: ProviderId }>(read: (size: Size) =>
 const rows = new Map(conformanceTable().map((r) => [r.provider, r]));
 const conformance = new Map([...rows].map(([id, r]) => [id, r.run]));
 const names = new Map(CATALOG.map((c) => [c.id, c.name]));
+// With the changelog, a check older than a released change to its provider says so (see liveStatus).
+const CHANGELOG = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
 
 /** Saved vendor usage and hosted credit ledger checks, newest first. */
 const COST_DIR = "results/cost";
@@ -197,7 +199,7 @@ const data = {
     // The default image's size and its list price at that size.
     defaultSize: c.defaultSize ? { vcpu: c.defaultSize.vcpu, memoryGb: c.defaultSize.memoryGb, usd: round4(hourlyCost(c.id)) } : null,
     check: conformance.get(c.id) ?? null,
-    live: liveStatus(rows.get(c.id)!),
+    live: liveStatus(rows.get(c.id)!, CHANGELOG),
     billedVsList: BILLED_VS_LIST[c.id] ?? null,
     computers: Object.keys(computerCatalog().find((d) => d.id === c.id)?.os ?? {}),
     prices: Object.fromEntries(
