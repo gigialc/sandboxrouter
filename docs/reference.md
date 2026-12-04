@@ -419,6 +419,35 @@ console.log(preview);
 
 Call `await server.kill()` to stop the command and keep using the sandbox. Launch the server binary with `exec` so the handle tracks it. Providers can signal only the tracked process when a command spawns children. Call `await sbx.kill()` to release the sandbox and all its processes.
 
+### Commands you write to: `spawn`
+
+`exec` runs a command to its end, and `start` hands a server to the provider. `spawn` is for a command you stay in touch with, such as an agent CLI that reads its tasks from standard input: its output arrives while it runs, you can write to it, and you can stop it and keep the sandbox.
+
+```ts
+const cmd = await sbx.spawn("python agent.py", {
+  stdin: true,
+  cwd: "/workspace",
+  env: { MODE: "batch" },
+  onStdout: (text) => process.stdout.write(text),
+});
+await cmd.write("first task\n");
+await cmd.write("second task\n");
+await cmd.end();                          // the command reads end-of-file
+const { exitCode, stdout, stderr } = await cmd.wait();
+
+const again = await sbx.attach(cmd.id);   // follow it again: output replays from the start
+await cmd.kill();                         // SIGTERM, then SIGKILL two seconds later; the sandbox keeps running
+```
+
+- **Every provider:** it uses only `exec` and `writeFile`, so it needs no provider feature. The command runs detached in the sandbox with its output going to files, its input coming from a named pipe, and your process reading the files on an interval. The sandbox needs `sh`, `mkfifo`, `tail` and `base64`.
+- **Output comes in pieces,** about every `pollMs` (500 ms by default), not byte by byte. `wait()` returns all of it.
+- **Input** needs `stdin: true`; without it the command reads from `/dev/null`. Writes arrive in the order you made them. Strings and bytes both work.
+- **`kill`** reaches what the command started where the image has `setsid` (the command gets its own process group); without it, the command and its direct children.
+- **`attach(id)`** follows a command from any process that can reach the sandbox. Pass `keep: true` to `spawn` to be able to attach after the command has ended; otherwise its files are removed once `wait()` has the result.
+- **If the command's process disappears** without an exit code, `wait()` rejects (`unsupported`) and does not hang: a provider stopped what the call left running.
+
+Checked live on Agent37, Cloudflare, Daytona, E2B, Freestyle, Maritime, Modal, Novita, OpenScale, Sail, Tensorlake and Vercel.
+
 ## HTTP API
 
 ```bash

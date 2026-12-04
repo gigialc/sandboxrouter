@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow [semver](https://semver.org/); while the version is 0.x, a minor bump can change the API.
 
+## Unreleased
+
+### Added
+- **`sbx.spawn(cmd)`: a command you stay in touch with.** Output arrives while it runs (`onStdout`, `onStderr`), `write()` and `end()` drive its standard input (`stdin: true`), `kill()` stops it and what it started without stopping the sandbox, `wait()` gives the result, and `sbx.attach(id)` follows it again with the output replayed from the start. It is built on `exec` and `writeFile` only, so it works on every provider; output is delivered in pieces about every 500 ms. For agent CLIs that read tasks from standard input.
+
 ## 0.20.1 (2026-12-04)
 
 ### Fixed

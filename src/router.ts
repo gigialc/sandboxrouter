@@ -15,6 +15,7 @@ import { PUBLISHED } from "./published.js";
 import { Ledger, defaultLedgerFile } from "./ledger.js";
 import { DEFAULT_EXEC_TIMEOUT_S, LIMIT_ERROR, SETUP_ERRORS, errorStatus, timeoutError, withDeadline } from "./util.js";
 import { copyFiles, moveSandbox, type CopyOptions, type CopyResult, type FileBox, type MoveOptions } from "./move.js";
+import { attachCommand, spawnCommand, type AttachOptions, type Spawned, type SpawnOptions } from "./spawn.js";
 import { keepSaved, recoverSandbox, restoreFiles, saveFiles, type Keeper, type KeepOptions, type RecoverOptions, type RestoreOptions, type RestoreResult, type Saved, type SaveOptions, type SaveStore } from "./save.js";
 import { BILLED_VS_LIST } from "./billing.js";
 import { FAILING, VERIFIED } from "./verified.js";
@@ -809,6 +810,24 @@ export class RoutedSandbox {
         throw error;
       }),
     };
+  }
+
+  /**
+   * Start a command and stay in touch with it: output arrives while it runs (`onStdout`), `write()`
+   * sends bytes to its standard input (with `stdin: true`), `kill()` stops it without stopping the
+   * sandbox, and `wait()` gives the result. Works on every provider. See `SpawnOptions`.
+   *
+   *   const cmd = await sbx.spawn("python agent.py", { stdin: true, onStdout: (s) => process.stdout.write(s) });
+   *   await cmd.write("first task\n");
+   *   const { exitCode } = await cmd.wait();
+   */
+  spawn(cmd: string, opts: SpawnOptions = {}): Promise<Spawned> {
+    return spawnCommand(this, cmd, opts);
+  }
+
+  /** Follow a spawned command again by its id: its output is replayed from the start, then continues. */
+  attach(id: string, opts: AttachOptions = {}): Promise<Spawned> {
+    return attachCommand(this, id, opts);
   }
 
   writeFile(path: string, content: string | Uint8Array): Promise<void> {
