@@ -182,13 +182,13 @@ describe("VercelProvider", () => {
   });
 
   it("maps the spec onto Sandbox.create with 2 GB per vCPU, passing the credentials", async () => {
-    const sbx = await p().create({ vcpu: 1, memoryGb: 8, timeoutMinutes: 20, env: { A: "1" }, image: { vercel: "python3.13" }, metadata: { team: "a" } });
+    const sbx = await p().create({ vcpu: 1, memoryGb: 8, timeoutMinutes: 20, env: { A: "1" }, image: { vercel: "node22" }, metadata: { team: "a" } });
     expect(sbx.nativeId).toMatch(/^sbx_\d+$/);
     expect(creates[0]).toEqual({
       token: "vt_test",
       teamId: "team_test",
       projectId: "prj_test",
-      runtime: "python3.13",
+      image: "vercel/sandbox/node:22",
       timeout: 1_200_000,
       resources: { vcpus: 4 },
       env: { A: "1" },
@@ -196,9 +196,11 @@ describe("VercelProvider", () => {
       persistent: false,
     });
     await p().create({});
-    expect(creates[1]).toEqual({ token: "vt_test", teamId: "team_test", projectId: "prj_test", runtime: "node22", timeout: 1_800_000, resources: { vcpus: 2 }, env: undefined, tags: undefined, persistent: false });
-    await p().create({ vcpu: 16, memoryGb: 1 });
+    expect(creates[1]).toEqual({ token: "vt_test", teamId: "team_test", projectId: "prj_test", timeout: 1_800_000, resources: { vcpus: 2 }, env: undefined, tags: undefined, persistent: false });
+    await p().create({ vcpu: 16, memoryGb: 1, image: { vercel: "my-repo:v1" } });
     expect(creates[2].resources).toEqual({ vcpus: 8 });
+    expect(creates[2].image).toBe("my-repo:v1");
+    await expect(p().create({ image: { vercel: "python3.13" } })).rejects.toThrow(/Vercel now starts from images/);
     await p().create({ vcpu: 2.5, memoryGb: 4 });
     expect(creates[3].resources).toEqual({ vcpus: 4 });
     await p().create({ vcpu: 1, memoryGb: 5 });

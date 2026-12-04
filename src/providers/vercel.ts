@@ -1,9 +1,25 @@
 import { vercelSandboxSize } from "../catalog.js";
-import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderProcess, type ProviderSandbox, type SandboxSpec, type StartOptions } from "../types.js";
+import { ProviderError, RouterError, type ExecOptions, type ExecResult, type Provider, type ProviderProcess, type ProviderSandbox, type SandboxSpec, type StartOptions } from "../types.js";
 import { DEFAULT_EXEC_TIMEOUT_S, errorStatus, killedByTimeout, optionalImport, timeoutError, toBytes, wrapCommand } from "../util.js";
 
 type VercelModule = typeof import("@vercel/sandbox");
 type VercelSandbox = Awaited<ReturnType<VercelModule["Sandbox"]["get"]>>;
+
+/** Runtime names `@vercel/sandbox` took before version 5, and the managed image each one is now. */
+const OLD_RUNTIMES: Record<string, string> = { node22: "vercel/sandbox/node:22", node24: "vercel/sandbox/node:24", node26: "vercel/sandbox/node:26" };
+
+/**
+ * The image to start from. Since `@vercel/sandbox` 5 a sandbox starts from a Vercel Container Registry
+ * image ("vercel/sandbox/node:22", "my-repo:v1"), not a runtime name. The old Node runtime names still
+ * work; an old Python one is refused, since only another Python version is offered now.
+ */
+export function vercelImage(image: string): string {
+  if (OLD_RUNTIMES[image]) return OLD_RUNTIMES[image];
+  if (/^python3\.\d+$/.test(image)) {
+    throw new RouterError(`vercel: "${image}" was a runtime name, and Vercel now starts from images: pass image: { vercel: "vercel/sandbox/python:3.14" } or your own`, [], "bad_request");
+  }
+  return image;
+}
 
 /**
  * Vercel Sandbox via `@vercel/sandbox`. Auth: VERCEL_OIDC_TOKEN (from `vercel env pull`), or
@@ -29,7 +45,8 @@ export class VercelProvider implements Provider {
     const { vcpu: vcpus } = vercelSandboxSize(spec);
     const sbx = await Sandbox.create({
       ...this.creds(),
-      runtime: spec.image?.vercel ?? "node22",
+      // Without an image Vercel starts its own default (vercel/sandbox/universal).
+      ...(spec.image?.vercel ? { image: vercelImage(spec.image.vercel) } : {}),
       timeout: (spec.timeoutMinutes ?? 30) * 60_000,
       resources: { vcpus },
       env: spec.env,
