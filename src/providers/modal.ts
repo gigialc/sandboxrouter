@@ -106,7 +106,7 @@ class ModalBox implements ProviderSandbox {
    */
   async terminal(o: ProviderTerminalOptions): Promise<ProviderTerminal> {
     try {
-      const p = await this.sb.exec(["sh", "-c", o.cmd], { mode: "binary", timeoutMs: 0 });
+      const p = await this.sb.exec(["sh", "-c", o.cmd], { mode: "binary" });
       void (async () => {
         for await (const chunk of p.stdout) o.onData(chunk);
       })().then(o.onClose, o.onClose);
