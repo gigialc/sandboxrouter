@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, billedSize, hourlyCost, listingOrder, planLabel, unfit } from "../src/catalog.js";
+import { CATALOG, billedSize, hourlyCost, listingOrder, planLabel, shortName, tablePrice, unfit } from "../src/catalog.js";
 import { changedSinceCheck, liveStatus } from "../src/conformance.js";
 
 // Tables list providers for the default size, asked for explicitly.
@@ -84,5 +84,26 @@ describe("billedSize", () => {
     expect(billedSize("modal", { vcpu: 2, memoryGb: 4 })).toBeNull();
     expect(billedSize("boat", { vcpu: 2, memoryGb: 4 })).toBeNull();
     expect(billedSize("e2b", { vcpu: 2, memoryGb: 4 })).toBeNull();
+  });
+});
+
+describe("tablePrice: one source for the README and the site", () => {
+  it("prices a default-image provider at the asked size and says it needs your own image", () => {
+    const e2b = tablePrice("e2b", SIZE);
+    expect(e2b).toMatchObject({ unfit: null, ownImage: true });
+    expect(e2b.usd).toBeGreaterThan(0);
+    // Without an image the router skips it at this size, which is what `unfit` alone reports.
+    expect(unfit("e2b", SIZE)).toMatch(/^default image/);
+  });
+  it("reports a size the provider cannot run, and a plain price otherwise", () => {
+    expect(tablePrice("azure", SIZE).unfit).toBe("max 1 vCPU");
+    expect(tablePrice("modal", SIZE)).toEqual({ usd: hourlyCost("modal", SIZE), unfit: null });
+    expect(tablePrice("cloudflare", SIZE).billedAs).toEqual({ vcpu: 2, memoryGb: 8 });
+  });
+  it("names every hosted provider for the README's list", () => {
+    expect(shortName("vercel")).toBe("Vercel");
+    expect(shortName("langsmith")).toBe("LangSmith");
+    expect(shortName("alibaba")).toBe("Alibaba Cloud Agent Sandbox");
+    for (const c of CATALOG) expect(shortName(c.id).length).toBeGreaterThan(0);
   });
 });

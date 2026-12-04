@@ -1,6 +1,6 @@
 # sandboxRouter
 
-**One API for every sandbox.** A free, open-source router for the places an AI agent can run code: Agent37, Alibaba Cloud, AWS (Bedrock AgentCore and Lambda MicroVMs), Azure Container Apps, Beam, Blaxel, Boat, Cloudflare, CodeSandbox, Daytona, Dedalus Machines, Deno, DigitalOcean Harness Runtime, E2B, exe.dev, Fly.io Sprites, Freestyle, Google Cloud Agent Platform, HOPX, InstaBox, Koyeb, Maritime, Modal, Morph, Northflank, Novita, OpenScale, Run Cloud, Runloop, Sail, Superserve, Tensorlake, Upstash Box and Vercel, plus Docker on your own machine. It picks a provider by price, speed or capability, and falls back to the next one when a provider is down or rate-limited.
+**One API for every sandbox.** A free, open-source router for the places an AI agent can run code: <!-- providers:start -->36 hosted providers (Agent37, Alibaba Cloud Agent Sandbox, Amazon Bedrock AgentCore Code Interpreter, AWS Lambda MicroVMs, Azure Container Apps dynamic sessions, Beam, Blaxel, Boat, Cloudflare, CodeSandbox SDK, Daytona, Dedalus Machines, Deno, DigitalOcean Harness Runtime, E2B, exe.dev, Fly.io Sprites, Freestyle, Google Cloud Agent Platform, HOPX, InstaBox, Koyeb, LangSmith, Maritime, Modal, Morph Cloud, Northflank, Novita, OpenScale, Run Cloud, Runloop, Sailboxes, Superserve, Tensorlake, Upstash Box, Vercel)<!-- providers:end -->, plus Docker on your own machine. It picks a provider by price, speed or capability, and falls back to the next one when a provider is down or rate-limited.
 
 E2B quickstart (Node 22.19+ and an E2B API key):
 
@@ -44,11 +44,12 @@ AI agents need a disposable computer to run code a model wrote: install packages
 
 ## Prices
 
-List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups follow. The router ranks by these, corrected by measured usage for the few providers that have a precise figure (`src/billing.ts`), and tries providers whose last real-account check failed last. "Up to" = CPU billed only while busy, shown with every core busy. "Not run yet" = built from the provider's docs and tested against mocks only. Click a provider for its billing details; more in [Reading the price table](https://sandboxrouter.ai/docs#price-table).
+List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups follow. The router ranks by these, corrected by measured usage for the few providers that have a precise figure (`src/billing.ts`), and tries providers whose last real-account check failed last. "Up to" = CPU billed only while busy, shown with every core busy. "From your own image" = the provider's default image is smaller, so the price is for 2 vCPU / 4 GB started from your own image or template, and the router skips that provider at this size until you name one (`image.<provider>`). A size in brackets = the provider only sells fixed sizes, and the price is for the smallest that fits. "Not run yet" = built from the provider's docs and tested against mocks only. Click a provider for its billing details; more in [Reading the price table](https://sandboxrouter.ai/docs#price-table).
 
 | Provider | $/hr | Plan needed | Real-account check | Source |
 |---|---|---|---|---|
 | [Agent37](https://sandboxrouter.ai/providers/agent37) | $0.007 | none | passed, last checked 2026-11-13 | [pricing](https://www.agent37.com/docs/agents-api/billing) |
+| [OpenScale Sandboxes](https://sandboxrouter.ai/providers/openscale) | $0.017 (from your own image; the default image is 2 vCPU / 1 GB) | none | passed, last checked 2026-11-13 | [pricing](https://openscale.so/sandboxes) |
 | [Boat](https://sandboxrouter.ai/providers/boat) | $0.018 | $20/mo (credited) | passed, last checked 2026-11-14; changed in 0.17.0, not re-checked | [pricing](https://docs.boat.dev/pricing.md) |
 | [Maritime](https://sandboxrouter.ai/providers/maritime) | $0.022 | $20/mo (credited) | passed, last checked 2026-11-13 | [pricing](https://maritime.sh/pricing) |
 | [Run Cloud](https://sandboxrouter.ai/providers/runcloud) | $0.030 | none | not run yet | [pricing](https://run.cloud/pricing) |
@@ -56,12 +57,15 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Northflank](https://sandboxrouter.ai/providers/northflank) | $0.067 | none | passed, last checked 2026-11-18; changed in 0.18.0, not re-checked | [pricing](https://northflank.com/pricing) |
 | [Morph Cloud](https://sandboxrouter.ai/providers/morph) | $0.100 | none | passed, last checked 2026-11-18 | [pricing](https://cloud.morph.so/web/pricing) |
 | [exe.dev](https://sandboxrouter.ai/providers/exedev) | $0.105 | $15/mo | not run yet | [pricing](https://exe.dev/docs/standalone-vms.md) |
+| [Novita AI Agent Sandbox](https://sandboxrouter.ai/providers/novita) | $0.117 (from your own image; the default image is 2 vCPU / 1 GB) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://docs.novita.ai/guides/sandbox-pricing) |
 | [DigitalOcean Harness Runtime](https://sandboxrouter.ai/providers/digitalocean) | up to $0.126 | none | not run yet | [pricing](https://docs.digitalocean.com/products/managed-agents/agent-harness-runtime/details/pricing/) |
 | [Freestyle](https://sandboxrouter.ai/providers/freestyle) | $0.134 | none | passed, last checked 2026-11-13 | [pricing](https://www.freestyle.sh/docs/vms/pricing-and-limits) |
 | [Beam](https://sandboxrouter.ai/providers/beam) | $0.140 | $20/mo (credited) | passed, last checked 2026-11-18 | [pricing](https://www.beam.cloud/pricing) |
 | [CodeSandbox SDK (Together)](https://sandboxrouter.ai/providers/codesandbox) | $0.149 | none | not run yet | [pricing](https://docs.together.ai/docs/together-code-sandbox-legacy) |
 | [Fly.io Sprites](https://sandboxrouter.ai/providers/sprites) | up to $0.164 | none | passed, last checked 2026-11-13 | [pricing](https://fly.io/sprites) |
 | [Blaxel](https://sandboxrouter.ai/providers/blaxel) | $0.166 | none | passed, last checked 2026-11-13 | [pricing](https://blaxel.ai/pricing) |
+| [Daytona](https://sandboxrouter.ai/providers/daytona) | $0.166 (from your own image; the default image is 1 vCPU / 1 GB) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://www.daytona.io/pricing) |
+| [E2B](https://sandboxrouter.ai/providers/e2b) | $0.166 (from your own image; the default image is 2 vCPU / 0.5 GB) | none | passed, last checked 2026-11-13 | [pricing](https://e2b.dev/pricing) |
 | [HOPX](https://sandboxrouter.ai/providers/hopx) | $0.166 | none | not run yet | [pricing](https://hopx.ai/pricing) |
 | [Superserve](https://sandboxrouter.ai/providers/superserve) | $0.166 | maybe $20/mo (credited) | passed, last checked 2026-11-13 | [pricing](https://superserve.ai/pricing) |
 | [Tensorlake](https://sandboxrouter.ai/providers/tensorlake) | up to $0.200 | none | passed, last checked 2026-11-14 | [pricing](https://www.tensorlake.ai/pricing) |
@@ -77,13 +81,9 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Koyeb Sandboxes (not taking new accounts)](https://sandboxrouter.ai/providers/koyeb) | $0.058 (its 4 vCPU / 4 GB size) | $29/mo | not run yet | [pricing](https://www.koyeb.com/docs/reference/instances) |
 | [Dedalus Machines (sign-up waitlisted)](https://sandboxrouter.ai/providers/dedalus) | $0.149 | none | not run yet | [pricing](https://docs.dedaluslabs.ai/dcs/dm/pricing) |
 | [LangSmith Sandboxes (sign-up waitlisted)](https://sandboxrouter.ai/providers/langsmith) | $0.189 | none | not run yet | [pricing](https://www.langchain.com/pricing) |
-| [OpenScale Sandboxes](https://sandboxrouter.ai/providers/openscale) | skipped (default image is 2 vCPU / 1 GB; a bigger size needs image.openscale) | none | passed, last checked 2026-11-13 | [pricing](https://openscale.so/sandboxes) |
-| [Azure Container Apps dynamic sessions](https://sandboxrouter.ai/providers/azure) | skipped (max 1 vCPU) | none | not run yet | [pricing](https://learn.microsoft.com/en-us/azure/container-apps/billing#dynamic-sessions) |
-| [Daytona](https://sandboxrouter.ai/providers/daytona) | skipped (default image is 1 vCPU / 1 GB; a bigger size needs image.daytona) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://www.daytona.io/pricing) |
-| [Alibaba Cloud Agent Sandbox](https://sandboxrouter.ai/providers/alibaba) | skipped (max 2 GB memory) | none | not run yet | [pricing](https://www.alibabacloud.com/help/en/agent-sandbox/product-overview/billing-overview) |
-| [Novita AI Agent Sandbox](https://sandboxrouter.ai/providers/novita) | skipped (default image is 2 vCPU / 1 GB; a bigger size needs image.novita) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://docs.novita.ai/guides/sandbox-pricing) |
-| [Google Cloud Agent Platform](https://sandboxrouter.ai/providers/google) | skipped (max 1 vCPU) | none | passed, last checked 2026-11-18 | [pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
-| [E2B](https://sandboxrouter.ai/providers/e2b) | skipped (default image is 2 vCPU / 0.5 GB; a bigger size needs image.e2b) | none | passed, last checked 2026-11-13 | [pricing](https://e2b.dev/pricing) |
+| [Azure Container Apps dynamic sessions](https://sandboxrouter.ai/providers/azure) | not at this size (max 1 vCPU) | none | not run yet | [pricing](https://learn.microsoft.com/en-us/azure/container-apps/billing#dynamic-sessions) |
+| [Alibaba Cloud Agent Sandbox](https://sandboxrouter.ai/providers/alibaba) | not at this size (max 2 GB memory) | none | not run yet | [pricing](https://www.alibabacloud.com/help/en/agent-sandbox/product-overview/billing-overview) |
+| [Google Cloud Agent Platform](https://sandboxrouter.ai/providers/google) | not at this size (max 1 vCPU) | none | passed, last checked 2026-11-18 | [pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
 | [Docker (local)](https://sandboxrouter.ai/providers/docker) | free | none | passed, last checked 2026-11-13 | [pricing](https://docs.docker.com/engine/) |
 
 Checked 2026-11-04 to 2026-11-27.

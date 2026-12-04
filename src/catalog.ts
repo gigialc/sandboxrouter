@@ -1043,6 +1043,34 @@ export function billedSize(id: ProviderId, spec: SandboxSpec = {}): { vcpu: numb
 }
 
 /**
+ * One cell of a price table: what this provider's list price is at this size, and what a reader must be told
+ * about it. The README table and the website's tables are both built from this, so they cannot disagree.
+ *
+ * - `unfit`: the provider cannot run this size at all (and `usd` is then not a price to show).
+ * - `ownImage`: its default image is smaller, but it runs this size from your own image or template; `usd` is
+ *   the price at this size, which needs that image. The router skips it at this size until you name one.
+ * - `billedAs`: it only sells fixed sizes and `usd` is for the smallest that fits (see `billedSize`).
+ */
+export function tablePrice(
+  id: ProviderId,
+  size: { vcpu: number; memoryGb: number },
+): { usd: number; unfit: string | null; ownImage?: true; billedAs?: { vcpu: number; memoryGb: number } } {
+  const reason = unfit(id, size);
+  if (reason?.startsWith("default image") && info(id).capabilities.includes("custom-image") && !unfit(id, withOwnImages(size))) {
+    return { usd: hourlyCost(id, withOwnImages(size)), unfit: null, ownImage: true };
+  }
+  const sold = reason ? null : billedSize(id, size);
+  return { usd: hourlyCost(id, size), unfit: reason, ...(sold ? { billedAs: sold } : {}) };
+}
+
+/** A provider's name as running text uses it: no parenthetical, and no trailing "Sandbox" when one word is left. */
+export function shortName(id: ProviderId): string {
+  const name = info(id).name.replace(/ \(.*\)$/, "");
+  const bare = name.replace(/ (AI Agent )?Sandbox(es)?$/, "");
+  return bare.includes(" ") ? name : bare;
+}
+
+/**
  * Estimated USD per hour for this spec on this provider (list price, while running). For providers that
  * bill CPU only while it's busy ("active-cpu"), the CPU part is scaled by `spec.cpuUtilization` (default
  * 1, every core busy, so the price is the most an hour costs), never below the provider's `cpuFloor`.
