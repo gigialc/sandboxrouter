@@ -4,6 +4,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+### Changed
+- **Vercel: `@vercel/sandbox` 5.** Vercel sandboxes now start from an image, not a runtime name. `image: { vercel }` takes a Vercel Container Registry image (`vercel/sandbox/node:22`, `my-repo:v1`); without one the sandbox is Vercel's default `vercel/sandbox/universal` (Ubuntu, Node 24, Python 3.14), where it was the `node22` runtime before. The old names `node22`, `node24` and `node26` still work. An old Python runtime name is refused with the image to pass instead.
+
 ### Added
 - **Benchmark: a browsing agent.** A new report type (`sandboxrouter-browser`) and the script that writes it (`scripts/browser-bench.ts`): in each provider's stock sandbox, install headless Chromium with Playwright, open three real pages, reload one five times, filter and sort a table in a page, and take a full-page screenshot. It records the time to a working browser, each step, and the cost of the task and of the whole session. Stock images that cannot be given a browser are named, not counted as failures. `recommend({ job: "browser" })` and `sandboxrouter recommend --job browser` rank it.
 
