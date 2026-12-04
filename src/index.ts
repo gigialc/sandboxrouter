@@ -40,6 +40,24 @@ export { validate, splitRequest, SPEC_KEYS, ROUTE_KEYS, STRATEGIES } from "./val
 export { CATALOG, hourlyCost, unfit, info, billingRules, billedUsd, type ProviderInfo } from "./catalog.js";
 export { createApp, HttpError, ERROR_STATUS, ORPHAN_GRACE_MS, type ServerHooks } from "./server.js";
 export { Client, ClientError, RemoteSandbox, RemoteWorkspace, type CreateResponse, type WorkspaceInfo, type WorkspaceOptions, type WorkspaceWake } from "./client.js";
+export {
+  findSaved,
+  folderStore,
+  keepSaved,
+  recoverSandbox,
+  restoreFiles,
+  saveFiles,
+  DEFAULT_SAVE_EVERY_S,
+  DEFAULT_SAVE_MAX_BYTES,
+  type Keeper,
+  type KeepOptions,
+  type RecoverOptions,
+  type RestoreOptions,
+  type RestoreResult,
+  type Saved,
+  type SaveOptions,
+  type SaveStore,
+} from "./save.js";
 export { copyFiles, moveSandbox, DEFAULT_COPY_MAX_BYTES, type CopyOptions, type CopyResult, type FileBox, type MoveOptions, type Mover } from "./move.js";
 export {
   RoutedComputer,
