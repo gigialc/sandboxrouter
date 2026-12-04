@@ -72,7 +72,7 @@ export default function MethodologyPage() {
           <h2 id="pricing">Prices</h2>
           <p>
             Every price starts from the provider&apos;s public pricing page; each <Link href="/providers">provider page</Link> links the source
-            and the date a person last read it. A scheduled job compares the dollar amounts on every pricing page with the last accepted
+            and the date it was last read in full. A scheduled job compares the dollar amounts on every pricing page with the last accepted
             copy each Monday and opens a draft change when one differs; it does not re-read plans or limits, so a date on a provider page is
             the last time that page was read in full. A price is for the size you ask for, or the
             size the provider really gives: some round up to their next size, and a few fix the size of their default image ({fixedSize.join(", ")}).

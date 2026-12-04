@@ -19,7 +19,7 @@ export function Sources() {
       title: "Prices are list prices",
       body: (
         <>
-          From each provider&apos;s public pricing page, read by a person on the date shown on its provider page (between {oldest} and{" "}
+          From each provider&apos;s public pricing page, last read in full on the date shown on its provider page (between {oldest} and{" "}
           {newest}). A scheduled job compares the dollar amounts on those pages with the last copy every Monday and flags a page that
           changed; it does not re-read plans, limits or fine print. Estimates, not bills.
         </>
