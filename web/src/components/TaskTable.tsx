@@ -5,6 +5,7 @@ import { useState } from "react";
 import published from "@/data/published.json";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, Segmented, Toolbar, barMax, money, perHour, time } from "@/components/results";
 import { recommend, type PublishedData, type RecJob } from "@/lib/recommend";
+import { range, span } from "@/lib/measured";
 import { OTHER_SIZE_NOTE, OWN_IMAGE_NOTE, needsOwnImage, site, sizeNote } from "@/lib/site";
 
 type Sort = "cheapest" | "value" | "fastest";
@@ -70,7 +71,8 @@ export function TaskTable() {
         note={
           <>
             {k.blurb}{" "}
-            {completed} of {requested} workloads passed output verification across {k.outcomes.length} tested {k.outcomes.length === 1 ? "provider" : "providers"}.{" "}
+            {completed} of {requested} workloads passed output verification across {k.outcomes.length} tested {k.outcomes.length === 1 ? "provider" : "providers"},
+            measured {span(k.rows.map((r) => r.measuredAt))} with {range(k.rows.map((r) => r.runs - r.limited))} runs per provider.{" "}
             {mode === "fresh"
               ? "Each job starts its own sandbox, so its start and minimum charge count every time. Start fees that depend on your plan are left out and noted below."
               : "Every job runs in one sandbox that's already up, so only the job's own time counts."}

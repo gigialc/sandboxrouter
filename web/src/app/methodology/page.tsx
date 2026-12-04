@@ -4,12 +4,13 @@ import { PageHeader } from "@/components/chrome";
 import Link from "next/link";
 import { ConditionalStartFeeNote } from "@/components/ConditionalStartFeeNote";
 import { CodeBlock } from "@/components/code";
+import { ONE_LOCATION, coverage } from "@/lib/measured";
 import { HOSTED_FEE_PCT, NPM, REPO, REPO_PUBLIC, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: pageAlternates("/methodology"),
   title: "Methodology",
-  description: "How sandboxRouter prices providers, tests them on real accounts and runs its benchmarks.",
+  description: "How sandboxRouter prices providers, checks them and runs its benchmarks: what was measured, how many times, from where and when.",
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
@@ -30,6 +31,7 @@ const SECTIONS = [
   ["browser", "A browsing agent"],
   ["bills", "Measured bills"],
   ["limits", "What this doesn't cover"],
+  ["samples", "How much data, and when"],
   ["runs", "Where it ran, and adding a run"],
 ] as const;
 
@@ -354,6 +356,37 @@ export default function MethodologyPage() {
               </li>
             )}
           </ul>
+
+          <h2 id="samples">How much data, and when</h2>
+          <p>
+            Every number on the benchmarks page so far comes from {ONE_LOCATION}, calling each provider&apos;s own API. The samples are small: most job rows are the median of three runs, and nothing here
+            is a continuous measurement. The tables were measured on different days, so each one carries its own dates rather
+            than the site carrying one. A provider&apos;s result is a snapshot of that day from that place.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Providers</th>
+                <th>Runs behind each row</th>
+                <th>Measured (UTC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {coverage().map((c) => (
+                <tr key={c.title}>
+                  <td>{c.title}</td>
+                  <td>{c.providers}</td>
+                  <td>{c.samples}</td>
+                  <td>{c.from === c.to ? c.from : `${c.from} to ${c.to}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            Where providers in one table have different numbers of runs, the count is shown under each provider&apos;s name. A row
+            built on three runs can move a lot on a rerun; read small differences between such rows as ties.
+          </p>
 
           <h2 id="runs">Where it ran, and adding a run</h2>
           <ul>

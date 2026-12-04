@@ -259,7 +259,7 @@ export default function LearnPage() {
           <p>
             Where it&apos;s going: lower prices, paying for what you use, sandboxes that sleep between an agent&apos;s turns,
             snapshots and forks for running many agents in parallel, and agent platforms letting you bring your own sandbox.
-            sandboxRouter tracks {cloud.length} providers, {passed} of them tested on real accounts; see{" "}
+            sandboxRouter tracks {cloud.length} providers, {passed} of them passing our {site.checkSteps.length}-step check; see{" "}
             <Link href="/providers">all of them side by side</Link>.
           </p>
 

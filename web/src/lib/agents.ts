@@ -5,6 +5,7 @@ import published from "@/data/published.json";
 import { recommend, type PublishedData, type RecJob, type RecPriority } from "@/lib/recommend";
 import { HOSTED_FEE_PCT, HOSTED_URL, NPM, NPM_URL, OWN_IMAGE_NOTE, REPO, RESULTS_REF, needsOwnImage, shapeLabel, site } from "@/lib/site";
 import { markdownPath, ORIGIN, publicPages } from "@/lib/public-pages";
+import { coverage, coverageSentence } from "@/lib/measured";
 
 export const DATA = published as PublishedData;
 export const JOBS = ["start", "short", "long", "python", "download", "agent", "repo", "assistant", "browser"] as const satisfies readonly RecJob[];
@@ -46,6 +47,8 @@ export function benchmarksJson() {
     ...DATA,
     about: {
       what: "Sandbox provider create timings, request bursts, verified workload results, and billing evidence.",
+      coverage: `${coverageSentence()}. dataThrough is only the newest measurement anywhere in the feed; use each row's measuredAt and runs.`,
+      tables: coverage(),
       methodology: `${ORIGIN}/methodology`,
       page: `${ORIGIN}/benchmarks`,
       rawResults: `${REPO}/tree/${RESULTS_REF}/results`,
@@ -108,11 +111,15 @@ export function benchmarksMarkdown(): string {
   const out: string[] = [
     "# sandboxRouter benchmarks",
     "",
-    `Sandbox providers measured on real accounts. Data through ${DATA.dataThrough.slice(0, 10)}. How it's measured: ${ORIGIN}/methodology. Machine-readable: ${ORIGIN}/benchmarks.json. Raw results: ${REPO}/tree/${RESULTS_REF}/results.`,
+    `${coverageSentence()}. Costs are published prices applied to measured times, not amounts from bills. How it's measured: ${ORIGIN}/methodology. Machine-readable: ${ORIGIN}/benchmarks.json. Raw results: ${REPO}/tree/${RESULTS_REF}/results.`,
     "",
     "Task rankings divide estimated time and cost by the share of requests that succeeded. Older workload and real-agent results are available in the raw archive. New rankings require the current verification versions.",
     "",
     START_FEE_MARKDOWN,
+    "",
+    "## What is behind each table",
+    "",
+    table(["Table", "Providers", "Runs behind each row", "Measured (UTC)"], coverage().map((c) => [c.title, c.providers, c.samples, c.from === c.to ? c.from : `${c.from} to ${c.to}`])),
     "",
     "## Estimated cost for common scenarios",
   ];
@@ -241,7 +248,7 @@ export function benchmarksMarkdown(): string {
 export function llmsTxt(): string {
   return `# sandboxRouter
 
-> One API for every sandbox provider for AI agents (${site.providers.filter((p) => !p.local).length} hosted providers, plus local Docker: E2B, Daytona, Modal, Vercel Sandbox, Cloudflare and more). Open-source SDK and CLI (${NPM}), an optional hosted key (${HOSTED_URL}, ${HOSTED_FEE_PCT}% fee, or bring your own provider keys for free), and public benchmarks measured on real accounts.
+> One API for every sandbox provider for AI agents (${site.providers.filter((p) => !p.local).length} hosted providers, plus local Docker: E2B, Daytona, Modal, Vercel Sandbox, Cloudflare and more). Open-source SDK and CLI (${NPM}), an optional hosted key (${HOSTED_URL}, ${HOSTED_FEE_PCT}% fee, or bring your own provider keys for free), and public benchmarks run from one test machine, with the dates and run counts published beside every table.
 
 ## When to use sandboxRouter
 

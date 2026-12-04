@@ -1,5 +1,6 @@
 import { ConditionalStartFeeNote } from "@/components/ConditionalStartFeeNote";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, barMax, money, time } from "@/components/results";
+import { range, span } from "@/lib/measured";
 import { OTHER_SIZE_FOOTNOTE, OTHER_SIZE_NOTE, OWN_IMAGE_NOTE, isStandardSize, needsOwnImage, rankSameSize, site, sizeNote } from "@/lib/site";
 
 /** A real model doing the same task in a sandbox on each provider: cheapest per session first. */
@@ -48,7 +49,8 @@ export function AgentTable() {
         })}
       </ResultTable>
       <Footnote>
-        Model: {rows[0].model}. Costs estimate sandbox usage. Idle is the share of the session spent waiting on the model.
+        Model: {rows[0].model}. Measured {span(rows.map((r) => r.measuredAt))}, {range(rows.map((r) => r.requested ?? r.runs))} sessions per provider.
+        Costs estimate sandbox usage from published prices. Idle is the share of the session spent waiting on the model.
         {rows.some((r) => sizeNote(r.size)) && " Sessions ran at 2 vCPU / 4 GB unless a size is shown." + OTHER_SIZE_FOOTNOTE}
         {" "}<ConditionalStartFeeNote ids={rows.map((r) => r.provider)} />
       </Footnote>

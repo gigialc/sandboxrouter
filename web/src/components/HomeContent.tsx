@@ -9,6 +9,7 @@ import { PriceIndex } from "@/components/PriceIndex";
 import { ProviderLogo } from "@/components/ProviderName";
 import { BarNum, ResultRow, ResultTable, Num, barMax, money, time } from "@/components/results";
 import { RouteDemo } from "@/components/RouteDemo";
+import { ONE_LOCATION, range, span } from "@/lib/measured";
 import { HOSTED_FEE_PCT, HOSTED_PUBLIC, HOSTED_URL, NPM, NPM_URL, OWN_IMAGE_NOTE, REPO, REPO_PUBLIC, isStandardSize, needsOwnImage, site, sizeNote } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: pageAlternates("/") };
@@ -223,8 +224,8 @@ export function HomeContent() {
                 body: `On the short job, ${cheapestTask.name} had the lowest estimated cost before account-specific fees, at $${(perOk(cheapestTask) * 1000).toFixed(3)} per 1,000 successful runs. ${fastest.name} finished fastest after startup (${time(fastest.taskMs)}) and ranks #${shortByCost.findIndex((r) => r.provider === fastest.provider) + 1} of ${shortByCost.length} on cost.`,
               },
               {
-                title: "Real jobs, real accounts",
-                body: `We measured the short job on real accounts. ${short_.rows.length} providers completed it. The benchmarks also cover starts under load, Python jobs, repo setup and an agent session.`,
+                title: "The same job on every provider",
+                body: `${sameSize.length} providers ran the short job at 2 vCPU / 4 GB, ${range(sameSize.map((r) => r.runs - r.limited))} runs each, from ${ONE_LOCATION} (${span(sameSize.map((r) => r.measuredAt))}). The benchmarks also cover starts under load, Python jobs, repo setup and an agent session, each with its own dates and run counts.`,
               },
               {
                 title: "Estimated costs",
@@ -271,7 +272,7 @@ export function HomeContent() {
             </>
           }
           points={[
-            { title: "Tested on real accounts", body: `${passed.length} providers pass our real-account check. Ones that fail it are tried last.` },
+            { title: "Checked end to end", body: `${passed.length} providers passed all of our ${site.checkSteps.length}-step check the last time it ran on them (${span(passed.flatMap((p) => (p.check ? [p.check.date] : [])))}). Ones that fail it are tried last.` },
             { title: "No paid placement", body: "Order comes from price and test results only. No provider pays for its position." },
             { title: "Desktops and phones too", body: `Computers your model can see and click, from ${desktops} providers.` },
           ]}

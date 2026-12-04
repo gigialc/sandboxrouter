@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "@/components/code";
 import { time } from "@/components/results";
+import { ONE_LOCATION } from "@/lib/measured";
 import { CAPABILITY_LABEL, NPM, OWN_IMAGE_NOTE, PACKAGE, PROVIDER_DISCLOSURE, provider, REPO, REPO_PUBLIC, shapeLabel, site, usd } from "@/lib/site";
 
 const billDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
@@ -215,7 +216,12 @@ await sbx.kill();`;
 
       {!p.local && (
         <section className="mt-12">
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Measured on real accounts</h2>
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">What we measured</h2>
+          {facts.length > 0 && (
+            <p className="mt-3 max-w-2xl text-[13px] text-muted">
+              Run from {ONE_LOCATION}. Each figure shows its own date and how many requests are behind it.
+            </p>
+          )}
           {facts.length > 0 && (
             <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-px border border-line bg-line">
               {facts.map(([k, v, sub]) => (
