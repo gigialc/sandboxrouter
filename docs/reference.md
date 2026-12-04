@@ -135,6 +135,36 @@ await a.kill();
 
 `router.move(sandbox)` starts a sandbox on another provider, copies the working folder across and kills the old one. `router.copy(a, b)` copies between two sandboxes you already have. Both work across any two providers, and on the hosted `Client` too.
 
+### Saving work outside the sandbox
+
+A move needs the old sandbox alive. `router.save` puts a sandbox's folder in your own storage, so the work is still there when the sandbox is not, and `router.recover` starts a new sandbox on another provider with that folder in it. `router.keepSaved` saves on an interval while a long job runs.
+
+```ts
+import { Router, folderStore } from "@sandboxrouter/sdk";
+
+const router = new Router();
+const store = folderStore("./saves");                          // or your own put/get/delete over S3, R2, a database
+let sbx = await router.create({ vcpu: 4, memoryGb: 8 });
+
+const keeper = router.keepSaved(sbx, store, { name: "job-42", everySeconds: 300, exclude: ["node_modules"] });
+try {
+  await sbx.exec("./run-agent.sh", { timeoutSeconds: 3600 });
+} catch {
+  sbx = await router.recover(store, "job-42");                 // a new sandbox, another provider first
+  console.log(sbx.provider, sbx.restored);                     // { name, at, to, bytes, ms }
+  await sbx.exec("./run-agent.sh --resume", { timeoutSeconds: 3600 });
+} finally {
+  await keeper.stop();
+}
+```
+
+- **What is saved:** files, their modes and symlinks, from `path` or the folder commands run in. Running processes, memory and env vars are not: a recovered job starts its commands again from the files, so write progress to disk as you go.
+- **What you lose:** the work since the last save. `everySeconds` is 300 by default and 30 at least; `keeper.saveNow()` saves at a step you choose, and `router.save(sbx, store, opts)` saves once without a keeper.
+- **One save per name:** a new save replaces the last one only once it is complete, so a save cut short when the sandbox dies leaves the last good one in place. A file being written at that moment may be saved half-written.
+- **Where it goes:** your `SaveStore`. `folderStore(dir)` is a folder on the machine running the router. The store holds the files as they were, not encrypted, so it should be storage you already trust with that work.
+- **Where it comes back:** `recover` tries the other providers first and the one the save came from last, at the saved sandbox's size where a provider sells it; `provider` names where to go. `router.restore(sbx, store, name)` puts a save into a sandbox you already have. A saved working folder goes into the new sandbox's own working folder, or back at its saved path when the new image runs commands in `/`; `restored.to` says where. The new sandbox needs whatever the job needs installed: start it from the same image (`spec.image`) where the provider takes one.
+- **Limits:** the folder is packed with `tar` and passes through your process's memory, so it suits working folders, not disks. A folder that packs to over 200 MB is refused (`maxBytes`). On a stock image whose working folder is large before you write anything, pass `path` or `exclude`.
+
 ### Workspaces (hosted)
 
 On the hosted service, a workspace is a computer with an id that outlives any one sandbox. It sleeps when nothing has used it for `idleSeconds` and wakes on the next call, with its files as you left them; it is charged only while awake.
