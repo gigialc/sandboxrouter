@@ -437,14 +437,19 @@ const { exitCode, stdout, stderr } = await cmd.wait();
 
 const again = await sbx.attach(cmd.id);   // follow it again: output replays from the start
 await cmd.kill();                         // SIGTERM, then SIGKILL two seconds later; the sandbox keeps running
+cmd.detach();                             // or: stop reading and leave it running
 ```
 
-- **Every provider:** it uses only `exec` and `writeFile`, so it needs no provider feature. The command runs detached in the sandbox with its output going to files, its input coming from a named pipe, and your process reading the files on an interval. The sandbox needs `sh`, `mkfifo`, `tail` and `base64`.
-- **Output comes in pieces,** about every `pollMs` (500 ms by default), not byte by byte. `wait()` returns all of it.
-- **Input** needs `stdin: true`; without it the command reads from `/dev/null`. Writes arrive in the order you made them. Strings and bytes both work.
+- **Every provider:** it uses only `exec` and `writeFile`, so it needs no provider feature. The command runs detached in the sandbox with its output going to files, its input coming from a named pipe, and your process reading the files on an interval. A small supervisor runs beside the command in the sandbox: it alone holds the input open and signals the command, so nothing depends on a later call seeing the command's processes.
+- **What the sandbox needs:** `sh` and `cat`, `date`, `head`, `mkdir`, `mv`, `rm`, `sleep`, `tail`, `tr` and `wc`, which every coreutils and busybox image has. Output is carried with `base64`, or with `openssl`, `xxd` or `od` when the image has no `base64`. Input uses `mkfifo`, or a plain file when the image or its disk has no named pipes. `spawn` checks this first, in one call, and rejects (`unsupported`) naming what is missing.
+- **Output comes in pieces,** about every `pollMs` (500 ms by default), not byte by byte. `wait()` returns all of it. If `onStdout` or `onStderr` throws, `wait()` rejects with what it threw and reading stops.
+- **Input** needs `stdin: true`; without it the command reads from `/dev/null`. Writes arrive in the order you made them. Strings and bytes both work. After `end()` a write is refused.
 - **`kill`** reaches what the command started where the image has `setsid` (the command gets its own process group); without it, the command and its direct children.
-- **`attach(id)`** follows a command from any process that can reach the sandbox. Pass `keep: true` to `spawn` to be able to attach after the command has ended; otherwise its files are removed once `wait()` has the result.
-- **If the command's process disappears** without an exit code, `wait()` rejects (`unsupported`) and does not hang: a provider stopped what the call left running.
+- **`attach(id)`** follows a command from any process that can reach the sandbox. Pass `keep: true` to `spawn` to be able to attach after the command has ended; otherwise its files (`/tmp/sr-run-<id>`) are removed once `wait()` has the result. Removing that folder yourself stops the command.
+- **A connection that fails** does not end `wait()`. Failed reads are retried with a growing pause (up to 5 s), and no output is lost or repeated. After `lostAfterMs` without one good read (60 000 by default) `wait()` rejects (`all_failed`) saying the connection was lost. The command is not stopped: `attach(id)` follows it again.
+- **Reading stops** when `wait()` settles, when you call `cmd.detach()` (the command keeps running, `wait()` rejects, and `kill()` still works), when you call `sbx.kill()` (`wait()` rejects), and when the provider answers twice in a row that the sandbox does not exist. A command started without `keep` and then detached leaves its files in the sandbox until someone attaches and waits. A handle you neither wait on nor gave a callback does not keep your process alive.
+- **If the command's process disappears** without an exit code, `wait()` rejects (`unsupported`) and does not hang: a provider stopped what the call left running. This is judged by a heartbeat the supervisor writes every second, compared against the sandbox's own clock, so it takes about 13 s to be reported. If the script that records the exit code is stopped from outside, the supervisor stops the command too.
+- **No process is left behind** when the command ends, is killed, or its folder is removed: the supervisor ends with it.
 
 Checked live on Agent37, Cloudflare, Daytona, E2B, Freestyle, Maritime, Modal, Novita, OpenScale, Sail, Tensorlake and Vercel.
 
