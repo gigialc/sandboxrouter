@@ -365,7 +365,11 @@ export default function MethodologyPage() {
           <h2 id="limits">What this doesn&apos;t cover</h2>
           <ul>
             <li>Archived results come from one location in Europe. Start times and download speed depend on where you are.</li>
-            <li>Burst tests clean up each sandbox as it finishes. Establishing peak live concurrency requires holding sandboxes open at a common barrier.</li>
+            <li>
+              Burst tests clean up each sandbox as it finishes, so a burst of 1,000 requests is 1,000 sandboxes started in total, not 1,000
+              running at once. Establishing peak live concurrency requires holding sandboxes open at a common barrier, which has not been done.
+              The 1,000-request burst on the home page was spread across providers by the router and was run once.
+            </li>
             <li>Compute speed isn&apos;t normalized across providers: the jobs measure it, but the router doesn&apos;t route on it yet.</li>
             <li>Networking beyond one download, package installs, GPUs, and snapshot and restore aren&apos;t measured.</li>
             <li>Most prices come from pricing pages, not invoices.</li>

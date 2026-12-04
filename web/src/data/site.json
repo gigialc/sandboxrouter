@@ -46,7 +46,7 @@
     "ok": 1000,
     "poolSize": 12,
     "wallMs": 63772,
-    "standaloneProviders": 2,
+    "standaloneProviders": 0,
     "byProvider": [
       {
         "provider": "cloudflare",
@@ -115,14 +115,10 @@
         "spilledIn": 0
       }
     ],
-    "bestSingle": {
-      "provider": "cloudflare",
-      "name": "Cloudflare Sandbox",
-      "ok": 637
-    }
+    "bestSingle": null
   },
   "version": "0.20.1",
-  "generatedAt": "2026-12-04T21:57:26.671Z",
+  "generatedAt": "2026-12-04T21:58:22.590Z",
   "shapes": [
     "1x2",
     "2x4",

@@ -142,8 +142,10 @@ const useCases = USE_CASES.map((u) => {
   return { id: u.id, title: u.title, blurb: u.blurb, spec: u.spec, require: u.require ?? [], runSeconds: Math.round(hours * 3600), top };
 });
 
-// The at-scale proof on the homepage: the newest spread report (N at once over several providers, with spillover),
-// compared with the recorded standalone tests in the same location at the same burst size.
+// The at-scale test on the homepage: the newest spread report (one burst of N requests dealt over several
+// providers, with spillover), compared with standalone tests in the same location at the same burst size. A
+// standalone burst an account limit cut short is not a result for that provider (cappedByLimit), so it is not
+// compared: quoting "637 of 1,000" for one provider would show a quota as that provider's ceiling.
 const scale = (() => {
   const spreads = readdirSync("results")
     .filter((f) => f.endsWith(".json"))
@@ -154,7 +156,7 @@ const scale = (() => {
   if (!s) return null;
   const singles = loadBursts("results")
     .filter((b) => b.n === s.n && !b.task && b.label === s.label)
-    .flatMap((b) => b.rows.map((r) => ({ provider: r.provider, ok: r.ok })))
+    .flatMap((b) => b.rows.filter((r) => !cappedByLimit(r)).map((r) => ({ provider: r.provider, ok: r.ok })))
     .sort((a, b) => b.ok - a.ok);
   const best = singles[0];
   return {

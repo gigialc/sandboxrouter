@@ -79,7 +79,9 @@ export function HomeContent() {
   // The benchmarks section quotes the short job: who finished first, and who cost least.
   const short_ = site.tasks.kinds.find((k) => k.id === "short");
   const scale = site.scale;
-  const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  // The per-provider batches (10 or 100 at once on one provider) are a different test from the spread burst above.
+  const batchDates = site.load.filter((k) => k.job === "start").flatMap((k) => k.rows.map((r) => r.measuredAt));
   // Only rows measured at the standard size are compared: a smaller machine is a different product.
   const sameSize = (short_?.rows ?? []).filter((r) => isStandardSize(r.size));
   const fastest = [...sameSize].sort((a, b) => a.taskMs - b.taskMs)[0];
@@ -190,8 +192,8 @@ export function HomeContent() {
             }
             points={[
               {
-                title: "A burst across providers",
-                body: `On ${day(scale.date)}, ${scale.byProvider.length} providers in our ${scale.poolSize}-provider test pool started ${scale.ok.toLocaleString("en-US")} of ${scale.n.toLocaleString("en-US")} requested sandboxes. The test took ${time(scale.wallMs)} using our provider accounts.`,
+                title: "One burst, spread across providers",
+                body: `On ${day(scale.date)} we sent one burst of ${scale.n.toLocaleString("en-US")} sandbox requests and let the router spread it over ${scale.poolSize} providers. ${scale.ok.toLocaleString("en-US")} of the ${scale.n.toLocaleString("en-US")} requests got a sandbox that answered a command: that is the total across ${scale.byProvider.length} providers, not ${scale.n.toLocaleString("en-US")} on each. Every sandbox was deleted after its first command, so they were never all running at once. The burst took ${time(scale.wallMs)}, measured once.`,
               },
               {
                 title: "Failover when starting, that remembers",
@@ -202,7 +204,7 @@ export function HomeContent() {
                 body: "Capacity varies by provider account and plan. The hosted API has its own per-account concurrency limit.",
               },
             ]}
-            visual={<ScaleChart scale={scale} day={day} />}
+            visual={<ScaleChart scale={scale} day={day} batchDates={batchDates} />}
           />
         )}
 
@@ -336,12 +338,12 @@ export function HomeContent() {
 }
 
 /** Where the sandboxes of the spread burst ran: one bar per provider, out of the whole burst. */
-function ScaleChart({ scale, day }: { scale: NonNullable<typeof site.scale>; day: (iso: string) => string }) {
+function ScaleChart({ scale, day, batchDates }: { scale: NonNullable<typeof site.scale>; day: (iso: string) => string; batchDates: string[] }) {
   const max = Math.max(...scale.byProvider.map((b) => b.ok), 1);
   return (
     <figure className="border border-line p-5 sm:p-8">
       <p className="text-[12px] uppercase tracking-[0.12em] text-muted">
-        {scale.n.toLocaleString("en-US")} concurrent requests, {day(scale.date)} · where they ran
+        One burst of {scale.n.toLocaleString("en-US")} requests, {day(scale.date)} · how many ran on each provider
       </p>
       <ul className="mt-5 space-y-2.5">
         {scale.byProvider.map((b) => (
@@ -361,7 +363,7 @@ function ScaleChart({ scale, day }: { scale: NonNullable<typeof site.scale>; day
         <span className="font-mono text-ink tnum">
           {scale.ok.toLocaleString("en-US")}/{scale.n.toLocaleString("en-US")}
         </span>{" "}
-        answered a command across {scale.byProvider.length} of {scale.poolSize} providers in our test pool.
+        requests ended with a sandbox that answered a command, in total across {scale.byProvider.length} of the {scale.poolSize} providers in the pool.
         {scale.bestSingle ? (
           <>
             {" "}
@@ -369,8 +371,17 @@ function ScaleChart({ scale, day }: { scale: NonNullable<typeof site.scale>; day
             ({scale.bestSingle.ok.toLocaleString("en-US")} of {scale.n.toLocaleString("en-US")}, across {scale.standaloneProviders} providers tested).
           </>
         ) : null}{" "}
-        <span className="text-muted">The test killed each sandbox after its first command. Peak live concurrency was unmeasured.</span>
+        <span className="text-muted">
+          The test deleted each sandbox after its first command, so {scale.n.toLocaleString("en-US")} were never alive together; peak live
+          concurrency was not measured. The split shows how the router dealt this one burst. It is not a measure of what any provider can run.
+        </span>
         <span className="mt-2 block text-muted">A running sandbox stays on its original provider.</span>
+        {batchDates.length > 0 && (
+          <span className="mt-2 block text-muted">
+            Batches of 10 and 100 on one provider at a time are a separate test, measured {span(batchDates)}:{" "}
+            <Link href="/benchmarks#load" className="underline underline-offset-4 decoration-line-2 hover:text-ink">see each provider</Link>.
+          </span>
+        )}
       </figcaption>
     </figure>
   );

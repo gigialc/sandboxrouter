@@ -299,7 +299,11 @@ export const site = data as unknown as {
   version: string;
   generatedAt: string;
   shapes: Shape[];
-  /** A spread run compared with recorded standalone runs in the same location at the same burst size. */
+  /**
+   * The newest spread run: one burst of `n` requests dealt over `poolSize` providers, `ok` started in total (not
+   * per provider), each sandbox deleted after its first command. `bestSingle` is the best standalone burst of
+   * the same size that no account limit cut short, or null when there is none to compare.
+   */
   scale: {
     date: string;
     n: number;
