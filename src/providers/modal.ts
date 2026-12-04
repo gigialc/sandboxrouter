@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DEFAULT_MEMORY_GB, DEFAULT_VCPU } from "../catalog.js";
-import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderSandbox, type SandboxSpec } from "../types.js";
+import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderSandbox, type ProviderTerminal, type ProviderTerminalOptions, type SandboxSpec } from "../types.js";
 import { DEFAULT_EXEC_TIMEOUT_S, killedByTimeout, optionalImport, timeoutError, toBytes } from "../util.js";
 
 type ModalModule = typeof import("modal");
@@ -97,6 +97,23 @@ class ModalBox implements ProviderSandbox {
       // Newer SDKs end the output streams with "Deadline exceeded" at timeoutMs instead of a signal exit.
       if (/deadline exceeded/i.test(message) && killedByTimeout(-1, Date.now() - t0, seconds)) throw timeoutError("modal", seconds);
       throw new ProviderError("modal", message);
+    }
+  }
+
+  /**
+   * A command whose input and output stay open as binary streams (`exec` with `mode: "binary"`).
+   * No terminal is asked of Modal: the router's own holds it, and this carries its bytes.
+   */
+  async terminal(o: ProviderTerminalOptions): Promise<ProviderTerminal> {
+    try {
+      const p = await this.sb.exec(["sh", "-c", o.cmd], { mode: "binary", timeoutMs: 0 });
+      void (async () => {
+        for await (const chunk of p.stdout) o.onData(chunk);
+      })().then(o.onClose, o.onClose);
+      void p.stderr.readBytes().catch(() => {});
+      return { write: (data) => p.stdin.writeBytes(data), close: () => p.stdin.close().catch(() => {}) };
+    } catch (err: any) {
+      throw new ProviderError("modal", err?.message ?? String(err));
     }
   }
 

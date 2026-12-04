@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DEFAULT_MEMORY_GB, DEFAULT_VCPU } from "../catalog.js";
-import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderSandbox, type SandboxSpec } from "../types.js";
+import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderSandbox, type ProviderTerminal, type ProviderTerminalOptions, type SandboxSpec } from "../types.js";
 import { DEFAULT_EXEC_TIMEOUT_S, optionalImport, shq, timeoutError, toBytes, wrapCommand } from "../util.js";
 
 type TensorlakeModule = typeof import("@tensorlakeai/tensorlake");
@@ -144,6 +144,17 @@ class TensorlakeBox implements ProviderSandbox {
       throw fail(err);
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  /** Tensorlake's own terminal sessions (`createPty`), over a WebSocket. */
+  async terminal(o: ProviderTerminalOptions): Promise<ProviderTerminal> {
+    try {
+      const pty = await this.sbx.createPty({ command: "/bin/sh", args: ["-c", o.cmd], cols: o.cols, rows: o.rows, onData: (data) => o.onData(data) });
+      void pty.wait().then(o.onClose, o.onClose);
+      return { write: (data) => pty.sendInput(data), close: () => pty.kill() };
+    } catch (err: any) {
+      throw new ProviderError("tensorlake", err?.message ?? String(err));
     }
   }
 

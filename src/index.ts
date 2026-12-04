@@ -59,6 +59,7 @@ export {
   type SaveStore,
 } from "./save.js";
 export { attachCommand, spawnCommand, type AttachOptions, type SpawnBox, type Spawned, type SpawnOptions } from "./spawn.js";
+export { attachTerminal, openTerminal, type Terminal, type TerminalAttachOptions, type TerminalBox, type TerminalOptions } from "./terminal.js";
 export { copyFiles, moveSandbox, DEFAULT_COPY_MAX_BYTES, type CopyOptions, type CopyResult, type FileBox, type MoveOptions, type Mover } from "./move.js";
 export {
   RoutedComputer,
