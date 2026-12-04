@@ -41,7 +41,13 @@ export default function MethodologyPage() {
   const passed = cloud.filter((p) => p.live.status === "passed").length;
   const active = cloud.filter((p) => p.billing === "active-cpu").map((p) => p.name.replace(/ \(.*\)$/, ""));
   const billed = cloud.filter((p) => p.billedVsList);
+  // Usage records that differ from the estimate by more than 5% on a provider whose price is not corrected.
+  const unapplied = site.costRuns
+    .filter((r) => !r.error && r.billKind === "provider-usage" && r.billedUsd && r.predictedUsd && r.seconds && !cloud.find((p) => p.id === r.provider)?.billedVsList)
+    .map((r) => ({ name: r.name, seconds: r.seconds!, load: r.load, pct: Math.round((r.billedUsd! / r.predictedUsd! - 1) * 100) }))
+    .filter((u) => Math.abs(u.pct) > 5);
   const noBench = cloud.filter((p) => p.noBenchmarks).map((p) => p.name);
+  const fixedUp = cloud.filter((p) => !p.prices["2x4"].unfit && p.prices["2x4"].billedAs);
   const fixedSize = cloud.filter((p) => p.defaultSize).map((p) => p.name.replace(/ \(.*\)$/, ""));
   const subs = [...site.submissions].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -66,7 +72,9 @@ export default function MethodologyPage() {
           <h2 id="pricing">Prices</h2>
           <p>
             Every price starts from the provider&apos;s public pricing page; each <Link href="/providers">provider page</Link> links the source
-            and the date it was checked, and a watcher flags pricing pages that change. A price is for the size you ask for, or the
+            and the date a person last read it. A scheduled job compares the dollar amounts on every pricing page with the last accepted
+            copy each Monday and opens a draft change when one differs; it does not re-read plans or limits, so a date on a provider page is
+            the last time that page was read in full. A price is for the size you ask for, or the
             size the provider really gives: some round up to their next size, and a few fix the size of their default image ({fixedSize.join(", ")}).
           </p>
           <p>
@@ -76,8 +84,17 @@ export default function MethodologyPage() {
             <code>timeoutMinutes</code>.
           </p>
           <p>
-            Where we measured what a provider really bills ({billed.map((p) => p.name).join(", ") || "none yet"}), its price is
-            corrected by that ratio. Everywhere else it uses the list price. Estimates exclude disk, network and monthly plans.
+            A provider&apos;s price is corrected by measured usage only where its billing API reported a precise amount for a run of at
+            least ten minutes with every core busy: today {billed.map((p) => `${p.name} (×${p.billedVsList!.ratio}, ${p.billedVsList!.date})`).join(", ") || "no provider"}.
+            Everywhere else the estimate is the list price, uncorrected.{" "}
+            {unapplied.length > 0 && (
+              <>
+                Shorter or idle usage records are published but not applied, because start-up and idle time distort them:{" "}
+                {unapplied.map((u) => `${u.name}'s reported usage for a ${u.seconds}-second ${u.load ? "loaded" : "idle"} run was ${Math.abs(u.pct)}% ${u.pct < 0 ? "below" : "above"} our estimate`).join("; ")}.
+                So an uncorrected estimate can be off by that much.{" "}
+              </>
+            )}
+            Estimates exclude disk, network and monthly plans.
             {" "}<ConditionalStartFeeNote ids={["boat", "sail"]} />
           </p>
           <p>
@@ -98,7 +115,9 @@ export default function MethodologyPage() {
           <p>
             The chart on the Providers page puts every hosted provider on one axis. For each, it takes the list price of a
             2 vCPU / 4 GB sandbox running for an hour with every core busy and divides it by two: a price per vCPU-hour, each
-            vCPU with its 2 GB of memory. Providers that cannot run that size are left out. The median is across all of them,
+            vCPU with its 2 GB of memory. Where a provider only sells fixed sizes, the price is for the smallest size that fits, which can
+            carry more memory{fixedUp.length > 0 ? ` (${fixedUp.map((p) => `${p.name.replace(/ \(.*\)$/, "")}: ${p.prices["2x4"].billedAs!.vcpu} vCPU / ${p.prices["2x4"].billedAs!.memoryGb} GB`).join(", ")})` : ""}; the
+            tables say so beside the price. Providers that cannot run that size are left out. The median is across all of them,
             tested or not, and these are published prices only: no correction from measured bills, no start fees, no
             minimum charges. The price index above answers what a piece of work costs; this shows how far apart providers are.
           </p>

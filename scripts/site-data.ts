@@ -1,7 +1,7 @@
 // Generates web/src/data/site.json from the library itself, so the website can't drift from the code.
 // Run from the repo root: node --import tsx scripts/site-data.ts
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { accountStartFees, benchmarksPublishable, billingRules, CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, fittingSpec, hourlyCost, planLabel, planOnlyStartFee, unfit, withOwnImages } from "../src/catalog.js";
+import { accountStartFees, benchmarksPublishable, billedSize, billingRules, CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, fittingSpec, hourlyCost, planLabel, planOnlyStartFee, unfit, withOwnImages } from "../src/catalog.js";
 import type { SpreadResult } from "../src/burst.js";
 import { imageTable, loadImageReports } from "../src/image-bench.js";
 import { loadSteadyReports, steadyTable } from "../src/steady.js";
@@ -208,7 +208,9 @@ const data = {
         // A size above the default image's, within the provider's limits: priced at that size, which needs your own image.
         if (reason?.startsWith("default image") && c.capabilities.includes("custom-image") && !unfit(c.id, withOwnImages(s)))
           return [`${s.vcpu}x${s.memoryGb}`, { usd: round4(hourlyCost(c.id, withOwnImages(s))), unfit: null, ownImage: true }];
-        return [`${s.vcpu}x${s.memoryGb}`, { usd: round4(hourlyCost(c.id, s)), unfit: reason }];
+        // `billedAs`: the provider only sells fixed sizes, and this price is for the smallest that fits, not the size asked for.
+        const sold = reason ? null : billedSize(c.id, s);
+        return [`${s.vcpu}x${s.memoryGb}`, { usd: round4(hourlyCost(c.id, s)), unfit: reason, ...(sold ? { billedAs: sold } : {}) }];
       }),
     ),
   })),

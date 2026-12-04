@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, Segmented, Toolbar, Txt, barMax, perHour, time } from "@/components/results";
 import { startFeeNote } from "@/components/ConditionalStartFeeNote";
-import { CAPABILITY_LABEL, DEFAULT_SHAPE, OWN_IMAGE_NOTE, ranked, shapeLabel, site, usd, type Shape } from "@/lib/site";
+import { CAPABILITY_LABEL, DEFAULT_SHAPE, OWN_IMAGE_NOTE, billedAsNote, ranked, shapeLabel, site, usd, type Shape } from "@/lib/site";
 
 const NEEDS = ["pause", "ports", "background", "gpu", "custom-image"] as const;
 
@@ -63,6 +63,7 @@ export function ProviderTable() {
             p.local ? "opt-in, runs on your machine" : "",
             p.access ? (p.access.status === "waitlist" ? "sign-up waitlisted" : "not taking new accounts") : "",
             price.ownImage ? OWN_IMAGE_NOTE : "",
+            price.unfit ? "" : billedAsNote(price.billedAs),
             price.ownImage && d ? `default image is ${defaultImage}` : "",
             p.local ? "" : startFeeNote(p.id),
             p.billing === "active-cpu" ? "CPU billed only while busy" : "",

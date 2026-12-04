@@ -254,9 +254,9 @@ export default function BenchmarksPage() {
 
           {
             id: "real-cost",
-            label: "Real bills",
+            label: "Usage records",
             content: (
-              <Section id="real-cost" title="Bills" how="bills" line="Compare the list estimate with metered sandbox usage and recorded hosted charges.">
+              <Section id="real-cost" title="Bills" how="bills" line="For single test sandboxes: the list estimate beside the usage the provider's billing API reported, and recorded hosted charges. Short runs, not invoices.">
                 <BillTable />
               </Section>
             ),

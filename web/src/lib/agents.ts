@@ -73,7 +73,7 @@ export function providersJson() {
       page: `${ORIGIN}/providers`,
       methodology: `${ORIGIN}/methodology#pricing`,
       currency: "USD",
-      units: "Sandbox prices are hourly list rates by reference shape. Active CPU rates assume full utilization. Unfit entries identify unsupported shapes. ownImage marks a size above the provider's default image, priced at that size, which needs your own image or template; defaultSize has the default image's size and hourly price. Desktop rates are hourly where available. Price index lines are estimated direct-provider scenario costs.",
+      units: "Sandbox prices are hourly list rates by reference shape. Active CPU rates assume full utilization. Unfit entries identify unsupported shapes. ownImage marks a size above the provider's default image, priced at that size, which needs your own image or template; billedAs is the bigger fixed size a price is really for, when the provider only sells fixed sizes and that is the smallest that fits; defaultSize has the default image's size and hourly price. Desktop rates are hourly where available. Price index lines are estimated direct-provider scenario costs.",
     },
     shapes: site.shapes.map((id) => ({ id, label: shapeLabel(id) })),
     providers: site.providers.map((p) => ({

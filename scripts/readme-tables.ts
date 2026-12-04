@@ -4,7 +4,7 @@
 //      node --import tsx scripts/readme-tables.ts --write   replace them in those files
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { withTodaysPrices, type PriceHistoryEntry } from "../src/price-index.js";
-import { CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, accessLabel, hourlyCost, listingOrder, planLabel, unfit } from "../src/catalog.js";
+import { CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, accessLabel, billedSize, hourlyCost, listingOrder, planLabel, unfit } from "../src/catalog.js";
 import { CHECK_STEPS } from "../src/check.js";
 import { conformanceTable, liveStatus } from "../src/conformance.js";
 import { billedVsList } from "../src/cost.js";
@@ -21,7 +21,9 @@ const live = new Map(conformanceTable().map((r) => [r.provider, liveStatus(r, CH
 const prices = ["| Provider | $/hr | Plan needed | Real-account check | Source |", "|---|---|---|---|---|"];
 for (const c of rows) {
   const why = unfit(c.id, SIZE);
-  const cost = `$${hourlyCost(c.id, SIZE).toFixed(3)}`;
+  // A provider that only sells fixed sizes is priced at the smallest that fits; say so when that is not 2 vCPU / 4 GB.
+  const sold = why ? null : billedSize(c.id, SIZE);
+  const cost = `$${hourlyCost(c.id, SIZE).toFixed(3)}${sold ? ` (its ${sold.vcpu} vCPU / ${sold.memoryGb} GB size)` : ""}`;
   const price = c.local ? "free" : why ? `skipped (${why})` : c.billing === "active-cpu" ? `up to ${cost}` : cost;
   const plan = c.local ? "none" : planLabel(c.id);
   const tested = live.get(c.id)!.label;

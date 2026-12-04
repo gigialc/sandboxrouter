@@ -122,7 +122,7 @@
     }
   },
   "version": "0.20.1",
-  "generatedAt": "2026-12-04T21:54:38.322Z",
+  "generatedAt": "2026-12-04T21:57:26.671Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -209,7 +209,11 @@
       "prices": {
         "1x2": {
           "usd": 0.0065,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.0065,
@@ -852,7 +856,11 @@
       "prices": {
         "1x2": {
           "usd": 0.018,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.018,
@@ -948,15 +956,27 @@
       "prices": {
         "1x2": {
           "usd": 0.126,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 1,
+            "memoryGb": 6
+          }
         },
         "2x4": {
           "usd": 0.216,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 8
+          }
         },
         "4x8": {
           "usd": 0.396,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 4,
+            "memoryGb": 12
+          }
         },
         "8x16": {
           "usd": 0.396,
@@ -1015,7 +1035,11 @@
       "prices": {
         "1x2": {
           "usd": 0.1486,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.1486,
@@ -1035,7 +1059,11 @@
         },
         "32x128": {
           "usd": 4.7552,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 64,
+            "memoryGb": 128
+          }
         }
       }
     },
@@ -1325,7 +1353,11 @@
       "prices": {
         "1x2": {
           "usd": 0.107,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 2
+          }
         },
         "2x4": {
           "usd": 0.126,
@@ -1337,7 +1369,11 @@
         },
         "8x16": {
           "usd": 1.008,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 16,
+            "memoryGb": 32
+          }
         },
         "16x32": {
           "usd": 1.008,
@@ -1460,7 +1496,7 @@
       "pricing": {
         "vcpuHour": 0.0504,
         "gbHour": 0.0162,
-        "note": "per second; free Hobby tier ($100 one-time credit, 1-hour sessions, 20 at once); Pro $150/mo for longer sessions",
+        "note": "per second; free Hobby tier ($100 one-time credit, 1-hour sessions, 10 at once); Pro $150/mo for longer sessions",
         "source": "https://e2b.dev/pricing",
         "checked": "2026-11-04"
       },
@@ -1770,7 +1806,11 @@
       "prices": {
         "1x2": {
           "usd": 0.1336,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.1336,
@@ -2008,7 +2048,11 @@
       "prices": {
         "1x2": {
           "usd": 0.017,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.017,
@@ -2081,27 +2125,51 @@
       "prices": {
         "1x2": {
           "usd": 0.0288,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 2
+          }
         },
         "2x4": {
           "usd": 0.0576,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 4,
+            "memoryGb": 4
+          }
         },
         "4x8": {
           "usd": 0.1152,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 8,
+            "memoryGb": 8
+          }
         },
         "8x16": {
           "usd": 0.2304,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 16,
+            "memoryGb": 16
+          }
         },
         "16x32": {
           "usd": 0.4608,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 24,
+            "memoryGb": 32
+          }
         },
         "32x128": {
           "usd": 1.8432,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 40,
+            "memoryGb": 128
+          }
         }
       }
     },
@@ -3058,7 +3126,11 @@
       "prices": {
         "1x2": {
           "usd": 0.1656,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.1656,
@@ -3212,7 +3284,11 @@
       "prices": {
         "1x2": {
           "usd": 0.2,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.2,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, hourlyCost, listingOrder, planLabel, unfit } from "../src/catalog.js";
+import { CATALOG, billedSize, hourlyCost, listingOrder, planLabel, unfit } from "../src/catalog.js";
 import { changedSinceCheck, liveStatus } from "../src/conformance.js";
 
 // Tables list providers for the default size, asked for explicitly.
@@ -69,5 +69,20 @@ describe("liveStatus", () => {
     const log = "## 0.20.0 (2026-12-04)\n### Changed\n- **Vercel: `@vercel/sandbox` 5.** x\n- **AgentCore: y.** z";
     expect(changedSinceCheck(log, { id: "vercel", name: "Vercel Sandbox" }, "2026-11-13")).toEqual(["0.20.0"]);
     expect(changedSinceCheck(log, { id: "agentcore", name: "Amazon Bedrock AgentCore Code Interpreter" }, "2026-11-13")).toEqual(["0.20.0"]);
+  });
+});
+
+describe("billedSize", () => {
+  it("names the bigger fixed size a price is for", () => {
+    // Cloudflare has no 2 vCPU / 4 GB instance: the request rents standard-3, and that is what the price is for.
+    expect(billedSize("cloudflare", { vcpu: 2, memoryGb: 4 })).toEqual({ vcpu: 2, memoryGb: 8 });
+    const c = CATALOG.find((x) => x.id === "cloudflare")!;
+    expect(hourlyCost("cloudflare", { vcpu: 2, memoryGb: 4 })).toBeCloseTo(2 * c.pricing.vcpuHour + 8 * c.pricing.gbHour);
+    expect(billedSize("boat", { vcpu: 1, memoryGb: 2 })).toEqual({ vcpu: 2, memoryGb: 4 });
+  });
+  it("is null when the price is for the size asked for", () => {
+    expect(billedSize("modal", { vcpu: 2, memoryGb: 4 })).toBeNull();
+    expect(billedSize("boat", { vcpu: 2, memoryGb: 4 })).toBeNull();
+    expect(billedSize("e2b", { vcpu: 2, memoryGb: 4 })).toBeNull();
   });
 });

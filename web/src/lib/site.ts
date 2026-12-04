@@ -30,8 +30,11 @@ export interface SiteProvider {
   /** What the provider really billed / the list-price prediction, from a saved cost run; the router ranks by list price x this. */
   billedVsList: null | { ratio: number; date: string };
   computers: string[];
-  /** `ownImage`: the default image is smaller, so this size (and this price) needs your own image or template. */
-  prices: Record<Shape, { usd: number; unfit: string | null; ownImage?: boolean }>;
+  /**
+   * `ownImage`: the default image is smaller, so this size (and this price) needs your own image or template.
+   * `billedAs`: the provider only sells fixed sizes, so this price is for the smallest one that fits, which is bigger than asked.
+   */
+  prices: Record<Shape, { usd: number; unfit: string | null; ownImage?: boolean; billedAs?: { vcpu: number; memoryGb: number } }>;
   /** The last saved real-account `check` run, or null when none has been saved. */
   check: null | {
     date: string;
@@ -379,6 +382,11 @@ export const OTHER_SIZE_FOOTNOTE = " Rows without a rank ran at the size shown, 
 export function rankSameSize<T extends { size?: { vcpu: number; memoryGb: number } }>(rows: T[]): { row: T; rank: number }[] {
   const same = rows.filter((r) => isStandardSize(r.size));
   return [...same.map((row, i) => ({ row, rank: i + 1 })), ...rows.filter((r) => !isStandardSize(r.size)).map((row) => ({ row, rank: 0 }))];
+}
+
+/** Says that a price shown under one size is for the bigger fixed size the provider rents for it. */
+export function billedAsNote(size?: { vcpu: number; memoryGb: number }) {
+  return size ? `priced as its ${size.vcpu} vCPU / ${size.memoryGb} GB size, the smallest that fits` : "";
 }
 
 export const OWN_IMAGE_NOTE = "needs your own image at this size";

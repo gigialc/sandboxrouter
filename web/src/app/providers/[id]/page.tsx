@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { CodeBlock } from "@/components/code";
 import { time } from "@/components/results";
 import { ONE_LOCATION } from "@/lib/measured";
-import { CAPABILITY_LABEL, NPM, OWN_IMAGE_NOTE, PACKAGE, PROVIDER_DISCLOSURE, provider, REPO, REPO_PUBLIC, shapeLabel, site, usd } from "@/lib/site";
+import { CAPABILITY_LABEL, NPM, OWN_IMAGE_NOTE, billedAsNote, PACKAGE, PROVIDER_DISCLOSURE, provider, REPO, REPO_PUBLIC, shapeLabel, site, usd } from "@/lib/site";
 
 const billDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
 
@@ -151,6 +151,7 @@ await sbx.kill();`;
                   <td className="py-2.5 text-ink-2 tnum">
                     {shapeLabel(s)}
                     {p.prices[s].ownImage && <span className="block text-[12px] text-muted">{OWN_IMAGE_NOTE}</span>}
+                    {!p.prices[s].unfit && p.prices[s].billedAs && <span className="block text-[12px] text-muted">{billedAsNote(p.prices[s].billedAs)}</span>}
                   </td>
                   <td className="py-2.5 text-right align-top font-mono tnum">
                     {p.prices[s].unfit ? (
