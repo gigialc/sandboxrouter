@@ -1,6 +1,7 @@
 name: publish
 # Publishes @sandboxrouter/sdk to npm when a push to main changes the version in package.json and that
 # version is not on npm yet. A release is therefore: merge the release pull request.
+# It then creates the GitHub release for that version from its section of CHANGELOG.md.
 #
 # No npm token is stored here. npm trusts this workflow file directly (trusted publishing, OIDC): the
 # package's settings on npmjs.com name this repository and this file name, publish.yml. Renaming the
@@ -11,7 +12,7 @@ on:
     paths: [package.json]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write # creates the GitHub release for the version (a tag and its notes); nothing else is written
   id-token: write # lets npm verify that the publish comes from this workflow
 concurrency:
   group: publish
@@ -49,3 +50,16 @@ jobs:
       # prepublishOnly builds, checks the package contents and runs the tests before anything is uploaded.
       - run: npm publish
         if: steps.version.outputs.publish == 'true'
+      # The GitHub release for this version: the tag vX.Y.Z on this commit, with the version's section of
+      # CHANGELOG.md as its notes. Skipped when the release exists, so a re-run changes nothing.
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release v$version already exists."
+            exit 0
+          fi
+          node scripts/changelog-section.mjs "$version" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "$version" --notes-file "$RUNNER_TEMP/notes.md"

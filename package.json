@@ -1,6 +1,6 @@
 {
   "name": "@sandboxrouter/sdk",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "One API for every sandbox provider: route AI agents' code by price, speed or capability, with automatic fallback. Free and open source.",
   "type": "module",
   "main": "dist/index.js",
@@ -84,7 +84,7 @@
     "@northflank/js-client": ">=0.12",
     "@runloop/api-client": ">=3",
     "@tensorlakeai/tensorlake": ">=0.5",
-    "@vercel/sandbox": ">=3",
+    "@vercel/sandbox": ">=5",
     "e2b": ">=2",
     "modal": ">=0.11",
     "morphcloud": ">=0.0.20",
