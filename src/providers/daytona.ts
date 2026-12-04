@@ -255,6 +255,25 @@ class DaytonaBox implements ProviderSandbox {
     return (await this.sbx.getSignedPreviewUrl(port, 3600)).url;
   }
 
+  /** A signed preview URL: the token is in the host name, it expires, and expireSignedPreviewUrl ends it early. */
+  async privateUrl(port: number, expiresInSeconds: number): Promise<{ url: string; expiresAt: Date; revoke(): Promise<void> }> {
+    const signed = await this.sbx.getSignedPreviewUrl(port, expiresInSeconds);
+    return {
+      url: signed.url,
+      expiresAt: new Date(Date.now() + expiresInSeconds * 1000),
+      revoke: async () => {
+        await this.sbx.expireSignedPreviewUrl(port, signed.token);
+      },
+    };
+  }
+
+  /** Daytona's TTL: the sandbox is destroyed that many whole minutes from now, whatever state it is in. */
+  async endAfter(seconds: number): Promise<{ endsAt: Date }> {
+    const minutes = Math.max(1, Math.ceil(seconds / 60));
+    await this.sbx.setTtl(minutes);
+    return { endsAt: new Date(Date.now() + minutes * 60_000) };
+  }
+
   async start(cmd: string, opts: StartOptions = {}): Promise<ProviderProcess> {
     const session = `sbr-${randomUUID()}`;
     const process = this.sbx.process;

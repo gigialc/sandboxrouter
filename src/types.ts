@@ -211,6 +211,25 @@ export interface ProviderSandbox {
    * as a faster way to carry the terminal's bytes, and works without it.
    */
   terminal?(opts: ProviderTerminalOptions): Promise<ProviderTerminal>;
+  /**
+   * Present where the provider itself issues a link to a port that only its holder can open, that
+   * stops working at the expiry, and that works when clicked (the secret is in the URL, not a header).
+   */
+  privateUrl?(
+    port: number,
+    expiresInSeconds: number,
+  ): Promise<{
+    url: string;
+    expiresAt: Date;
+    /** "interface": the provider connects to the sandbox's network interface, so an app listening on 127.0.0.1 only is not reached. */
+    reaches?: "interface";
+    revoke(): Promise<void>;
+  }>;
+  /**
+   * Present where the provider can be told, after create, to end the sandbox by itself: `seconds`
+   * from now, with no client alive. Returns when it will end (providers round to their own steps).
+   */
+  endAfter?(seconds: number): Promise<{ endsAt: Date }>;
 }
 
 export interface Provider {

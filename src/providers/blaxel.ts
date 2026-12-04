@@ -185,6 +185,55 @@ class BlaxelBox implements ProviderSandbox {
     }
   }
 
+  /**
+   * A private preview with a token of its own: opened once with `bl_preview_token` in the URL, the
+   * browser then keeps it in a cookie. Blaxel stops the token at its expiry; deleting it ends it early.
+   */
+  async privateUrl(port: number, expiresInSeconds: number): Promise<{ url: string; expiresAt: Date; reaches: "interface"; revoke(): Promise<void> }> {
+    if (info("blaxel").limits.reservedPorts?.includes(port)) throw new ProviderError("blaxel", `port ${port} is reserved`, 400);
+    try {
+      const preview = await this.sbx.previews.createIfNotExists({
+        metadata: { name: `sandboxrouter-${port}` },
+        spec: { port, public: false },
+      });
+      if (preview.spec.port !== port || preview.spec.public === true) {
+        throw new ProviderError("blaxel", `existing preview for port ${port} has different access or routing settings`, 409);
+      }
+      const url = new URL(preview.url);
+      if (url.protocol !== "https:") throw new ProviderError("blaxel", "preview did not return an HTTPS URL");
+      const expiresAt = new Date(Date.now() + expiresInSeconds * 1000);
+      const token = await preview.tokens.create(expiresAt);
+      url.searchParams.set("bl_preview_token", token.value);
+      return {
+        url: url.toString(),
+        expiresAt,
+        // Seen on a real account (2026-12-04): a preview of an app bound to 127.0.0.1 times out, one bound to 0.0.0.0 answers.
+        reaches: "interface",
+        revoke: async () => {
+          try {
+            await preview.tokens.delete(token.name);
+          } catch (err) {
+            throw wrap(err);
+          }
+        },
+      };
+    } catch (err) {
+      throw wrap(err);
+    }
+  }
+
+  /** A "date" expiration policy: Blaxel deletes the sandbox at that time. It replaces the lifetime set at create. */
+  async endAfter(seconds: number): Promise<{ endsAt: Date }> {
+    const endsAt = new Date(Date.now() + Math.max(1, Math.round(seconds)) * 1000);
+    try {
+      const { SandboxInstance } = await optionalImport<BlaxelModule>("@blaxel/core", "blaxel");
+      await SandboxInstance.updateLifecycle(this.nativeId, { expirationPolicies: [{ type: "date", action: "delete", value: endsAt.toISOString() }] });
+    } catch (err) {
+      throw wrap(err);
+    }
+    return { endsAt };
+  }
+
   async kill(): Promise<void> {
     try {
       await this.sbx.delete();

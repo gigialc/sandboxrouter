@@ -60,6 +60,22 @@ export {
 } from "./save.js";
 export { attachCommand, spawnCommand, type AttachOptions, type SpawnBox, type Spawned, type SpawnOptions } from "./spawn.js";
 export { attachTerminal, openTerminal, type Terminal, type TerminalAttachOptions, type TerminalBox, type TerminalOptions } from "./terminal.js";
+export { previewLink, revokeGates, expireGates, DEFAULT_PREVIEW_SECONDS, MAX_PREVIEW_SECONDS, type GateRuntime, type PreviewBox, type PreviewLink, type PreviewOptions } from "./preview.js";
+export {
+  lingerSandbox,
+  resumeSandbox,
+  suspendSandbox,
+  SELF_END,
+  type EnforcedBy,
+  type Lingering,
+  type LingerOptions,
+  type PausedSandbox,
+  type Resumed,
+  type ResumeOptions,
+  type SavedSandbox,
+  type Suspended,
+  type SuspendOptions,
+} from "./lifecycle.js";
 export { copyFiles, moveSandbox, DEFAULT_COPY_MAX_BYTES, type CopyOptions, type CopyResult, type FileBox, type MoveOptions, type Mover } from "./move.js";
 export {
   RoutedComputer,

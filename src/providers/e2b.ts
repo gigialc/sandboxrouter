@@ -118,6 +118,8 @@ export interface E2BLikeSandbox {
   };
   kill(): Promise<unknown>;
   pause(): Promise<unknown>;
+  /** Replaces the sandbox's lifetime: it ends this many milliseconds from now. */
+  setTimeout?(timeoutMs: number): Promise<unknown>;
 }
 
 /** A background command (the SDK's CommandHandle). */
@@ -220,6 +222,14 @@ export class E2BBox extends E2BCompatBox {
   /** Snapshot memory and disk. Sandbox.connect (router.get) resumes it. */
   async pause(): Promise<void> {
     await this.sbx.pause();
+  }
+
+  /** The SDK's setTimeout: the sandbox is ended that long from now (it can shorten or extend the lifetime). */
+  async endAfter(seconds: number): Promise<{ endsAt: Date }> {
+    if (typeof this.sbx.setTimeout !== "function") throw new ProviderError(this.provider, "this SDK has no setTimeout");
+    const ms = Math.max(1000, Math.round(seconds * 1000));
+    await this.sbx.setTimeout(ms);
+    return { endsAt: new Date(Date.now() + ms) };
   }
 }
 
