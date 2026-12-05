@@ -58,6 +58,7 @@ export {
   type SaveOptions,
   type SaveStore,
 } from "./save.js";
+export { provideModule } from "./util.js";
 export { attachCommand, spawnCommand, type AttachOptions, type SpawnBox, type Spawned, type SpawnOptions } from "./spawn.js";
 export { attachTerminal, openTerminal, type Terminal, type TerminalAttachOptions, type TerminalBox, type TerminalOptions } from "./terminal.js";
 export { previewLink, revokeGates, expireGates, DEFAULT_PREVIEW_SECONDS, MAX_PREVIEW_SECONDS, type GateRuntime, type PreviewBox, type PreviewLink, type PreviewOptions } from "./preview.js";

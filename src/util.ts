@@ -77,8 +77,22 @@ export function dirname(path: string): string {
   return i <= 0 ? "/" : path.slice(0, i);
 }
 
+const provided = new Map<string, unknown>();
+
+/**
+ * Hand the router a provider's package that you imported yourself, e.g.
+ * `provideModule("e2b", await import("e2b"))`. Adapters use it and never look the package up by name.
+ * For programs built into one file (`bun build --compile`, esbuild, a serverless bundle), where a
+ * package named only at run time is not in the file. Pass `undefined` to take it back.
+ */
+export function provideModule(pkg: string, module: unknown): void {
+  if (module === undefined) provided.delete(pkg);
+  else provided.set(pkg, module);
+}
+
 /** Load an optional peer dependency with a helpful error. */
 export async function optionalImport<T>(pkg: string, provider: string): Promise<T> {
+  if (provided.has(pkg)) return provided.get(pkg) as T;
   try {
     return (await import(pkg)) as T;
   } catch (err) {
@@ -86,7 +100,7 @@ export async function optionalImport<T>(pkg: string, provider: string): Promise<
     // Bundlers and test runners (Vite, esbuild) report a missing package without Node's error code.
     const missing = /Cannot find (module|package)|Could not resolve|Failed to (resolve|load url)/.test(String((err as Error)?.message));
     if (code === "ERR_MODULE_NOT_FOUND" || code === "MODULE_NOT_FOUND" || missing) {
-      throw new SetupError(`${provider} needs the "${pkg}" package: npm i ${pkg}`);
+      throw new SetupError(`${provider} needs the "${pkg}" package: npm i ${pkg} (in a bundled program, import it yourself and pass it to provideModule)`);
     }
     throw err;
   }

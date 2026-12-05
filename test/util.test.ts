@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { guardTimeout, killedByTimeout, shq, timeoutError, wrapCommand } from "../src/util.js";
+import { guardTimeout, killedByTimeout, optionalImport, provideModule, shq, timeoutError, wrapCommand } from "../src/util.js";
+import { SetupError } from "../src/types.js";
 
 /** Run shell text the way adapters do, in a real `sh` (by absolute path, so a restricted PATH only affects the script). */
 function sh(script: string, env: Record<string, string> = {}) {
@@ -120,5 +121,28 @@ describe("guardTimeout", () => {
 
   it("quotes the command once, so the command's own quoting is preserved", () => {
     expect(sh(guardTimeout(`printf %s ${shq("it's \"here\"")}`, 2)).stdout).toBe(`it's "here"`);
+  });
+});
+
+describe("provideModule", () => {
+  const pkg = "a-provider-package-that-is-not-installed";
+
+  it("gives adapters the package the host imported, without looking it up by name", async () => {
+    const mod = { Sandbox: class {} };
+    provideModule(pkg, mod);
+    try {
+      expect(await optionalImport(pkg, "someone")).toBe(mod);
+    } finally {
+      provideModule(pkg, undefined);
+    }
+  });
+
+  it("looks the package up again once it is taken back, and says how to provide it when it is missing", async () => {
+    provideModule(pkg, {});
+    provideModule(pkg, undefined);
+    const err = await optionalImport(pkg, "someone").catch((e) => e);
+    expect(err).toBeInstanceOf(SetupError);
+    expect(err.message).toContain(`someone needs the "${pkg}" package: npm i ${pkg}`);
+    expect(err.message).toContain("provideModule");
   });
 });
