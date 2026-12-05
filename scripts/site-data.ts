@@ -1,13 +1,13 @@
 // Generates web/src/data/site.json from the library itself, so the website can't drift from the code.
 // Run from the repo root: node --import tsx scripts/site-data.ts
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { accountStartFees, benchmarksPublishable, billingRules, CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, fittingSpec, hourlyCost, planLabel, planOnlyStartFee, unfit, withOwnImages } from "../src/catalog.js";
+import { accountStartFees, benchmarksPublishable, billingRules, CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, fittingSpec, hourlyCost, planLabel, planOnlyStartFee, tablePrice, withOwnImages } from "../src/catalog.js";
 import type { SpreadResult } from "../src/burst.js";
 import { imageTable, loadImageReports } from "../src/image-bench.js";
 import { loadSteadyReports, steadyTable } from "../src/steady.js";
 import { assistantJobs, assistantTable, loadAssistantReports } from "../src/assistant.js";
 import { browserJobs, browserTable, loadBrowserReports } from "../src/browser.js";
-import { agentTable, aggregate, burstTable, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
+import { MIN_RANKED, agentTable, aggregate, burstTable, cappedByLimit, loadAgentReports, loadBursts, loadReports, taskOutcomes, taskTable } from "../src/leaderboard.js";
 import { TASKS } from "../src/task.js";
 import { priceIndex, priceSpread } from "../src/price-index.js";
 import { computerCatalog } from "../src/computers.js";
@@ -57,6 +57,8 @@ function benchmarkRows<T extends { provider: ProviderId }>(read: (size: Size) =>
 const rows = new Map(conformanceTable().map((r) => [r.provider, r]));
 const conformance = new Map([...rows].map(([id, r]) => [id, r.run]));
 const names = new Map(CATALOG.map((c) => [c.id, c.name]));
+// With the changelog, a check older than a released change to its provider says so (see liveStatus).
+const CHANGELOG = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
 
 /** Saved vendor usage and hosted credit ledger checks, newest first. */
 const COST_DIR = "results/cost";
@@ -140,8 +142,10 @@ const useCases = USE_CASES.map((u) => {
   return { id: u.id, title: u.title, blurb: u.blurb, spec: u.spec, require: u.require ?? [], runSeconds: Math.round(hours * 3600), top };
 });
 
-// The at-scale proof on the homepage: the newest spread report (N at once over several providers, with spillover),
-// compared with the recorded standalone tests in the same location at the same burst size.
+// The at-scale test on the homepage: the newest spread report (one burst of N requests dealt over several
+// providers, with spillover), compared with standalone tests in the same location at the same burst size. A
+// standalone burst an account limit cut short is not a result for that provider (cappedByLimit), so it is not
+// compared: quoting "637 of 1,000" for one provider would show a quota as that provider's ceiling.
 const scale = (() => {
   const spreads = readdirSync("results")
     .filter((f) => f.endsWith(".json"))
@@ -152,7 +156,7 @@ const scale = (() => {
   if (!s) return null;
   const singles = loadBursts("results")
     .filter((b) => b.n === s.n && !b.task && b.label === s.label)
-    .flatMap((b) => b.rows.map((r) => ({ provider: r.provider, ok: r.ok })))
+    .flatMap((b) => b.rows.filter((r) => !cappedByLimit(r)).map((r) => ({ provider: r.provider, ok: r.ok })))
     .sort((a, b) => b.ok - a.ok);
   const best = singles[0];
   return {
@@ -197,16 +201,14 @@ const data = {
     // The default image's size and its list price at that size.
     defaultSize: c.defaultSize ? { vcpu: c.defaultSize.vcpu, memoryGb: c.defaultSize.memoryGb, usd: round4(hourlyCost(c.id)) } : null,
     check: conformance.get(c.id) ?? null,
-    live: liveStatus(rows.get(c.id)!),
+    live: liveStatus(rows.get(c.id)!, CHANGELOG),
     billedVsList: BILLED_VS_LIST[c.id] ?? null,
     computers: Object.keys(computerCatalog().find((d) => d.id === c.id)?.os ?? {}),
     prices: Object.fromEntries(
+      // tablePrice() is also what the README's price table is built from (scripts/readme-tables.ts).
       SHAPES.map((s) => {
-        const reason = unfit(c.id, s);
-        // A size above the default image's, within the provider's limits: priced at that size, which needs your own image.
-        if (reason?.startsWith("default image") && c.capabilities.includes("custom-image") && !unfit(c.id, withOwnImages(s)))
-          return [`${s.vcpu}x${s.memoryGb}`, { usd: round4(hourlyCost(c.id, withOwnImages(s))), unfit: null, ownImage: true }];
-        return [`${s.vcpu}x${s.memoryGb}`, { usd: round4(hourlyCost(c.id, s)), unfit: reason }];
+        const cell = tablePrice(c.id, s);
+        return [`${s.vcpu}x${s.memoryGb}`, { ...cell, usd: round4(cell.usd) }];
       }),
     ),
   })),
@@ -245,7 +247,7 @@ const data = {
           outcomes: selected.map(({ outcome }) => outcome),
         };
       })
-      .filter((k) => k.outcomes.length),
+      .filter((k) => k.rows.length >= MIN_RANKED),
   },
   useCases,
   // Under load: N sandboxes at once, alone, each running the quick Python job, or the agent loop (parallel agents).
@@ -259,11 +261,21 @@ const data = {
     ] as const;
     return [10, 100].flatMap((n) =>
       jobs
-        .map((j) => ({ id: `${j.job}-${n}`, n, job: j.job, title: j.title, blurb: `${n} sandboxes at once, ${j.blurb}.`, rows: burstTable(bursts, j.task, n)
-          .map((r) => (r.usd !== undefined && planOnlyStartFee(r.provider) ? { ...r, usd: Math.max(0, r.usd - planOnlyStartFee(r.provider) * r.ok) } : r))
-          // Reports that didn't record a size ran each provider at the size it takes as-is.
-          .map((r) => ({ ...r, size: r.size ?? fittingSpec(r.provider) })) }))
-        .filter((k) => k.rows.length),
+        .map((j) => {
+          const all = burstTable(bursts, j.task, n);
+          return {
+            id: `${j.job}-${n}`, n, job: j.job, title: j.title, blurb: `${n} sandboxes at once, ${j.blurb}.`,
+            // A batch an account limit cut short is not a result at this size: it is named, with no numbers.
+            rows: all.filter((r) => !cappedByLimit(r))
+              .map((r) => (r.usd !== undefined && planOnlyStartFee(r.provider) ? { ...r, usd: Math.max(0, r.usd - planOnlyStartFee(r.provider) * r.ok) } : r))
+              // Reports that didn't record a size ran each provider at the size it takes as-is.
+              .map((r) => ({ ...r, size: r.size ?? fittingSpec(r.provider) })),
+            notTested: all.filter(cappedByLimit).map((r) => ({ provider: r.provider, name: r.name })).sort((a, b) => a.name.localeCompare(b.name)),
+          };
+        })
+        // Fewer than MIN_RANKED providers is not a comparison: one provider re-run on a newer job version
+        // would be "#1 of 1". The table waits until enough providers have run that version.
+        .filter((k) => k.rows.length >= MIN_RANKED),
     );
   })(),
   // A real agent (Gemini) doing the same task in a sandbox on each provider.
@@ -344,6 +356,7 @@ const published: PublishedData = {
     (k): PublishedLoad => ({
       n: k.n,
       job: k.job,
+      ...(k.notTested.length ? { notTested: k.notTested } : {}),
       rows: Object.fromEntries(
         k.rows.map((r) => [
           r.provider,

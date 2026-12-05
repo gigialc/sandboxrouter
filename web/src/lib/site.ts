@@ -22,13 +22,19 @@ export interface SiteProvider {
   noBenchmarks: null | { clause: string; source: string; checked: string };
   /** The size the provider's default image gives whatever is asked for, and its list price there; bigger requests need a custom image. */
   defaultSize: null | { vcpu: number; memoryGb: number; usd: number };
-  /** Last real-account run: passed, failing, or untested (mock-tested only). */
-  live: { status: "passed" | "failing" | "untested"; label: string };
+  /**
+   * Last real-account run: passed, failing, or untested (mock-tested only). `checked` is the day of that run and
+   * `changedSince` the releases after it whose changelog lists a change to this provider, on which the check has not been re-run.
+   */
+  live: { status: "passed" | "failing" | "untested"; label: string; checked?: string; changedSince?: string[] };
   /** What the provider really billed / the list-price prediction, from a saved cost run; the router ranks by list price x this. */
   billedVsList: null | { ratio: number; date: string };
   computers: string[];
-  /** `ownImage`: the default image is smaller, so this size (and this price) needs your own image or template. */
-  prices: Record<Shape, { usd: number; unfit: string | null; ownImage?: boolean }>;
+  /**
+   * `ownImage`: the default image is smaller, so this size (and this price) needs your own image or template.
+   * `billedAs`: the provider only sells fixed sizes, so this price is for the smallest one that fits, which is bigger than asked.
+   */
+  prices: Record<Shape, { usd: number; unfit: string | null; ownImage?: boolean; billedAs?: { vcpu: number; memoryGb: number } }>;
   /** The last saved real-account `check` run, or null when none has been saved. */
   check: null | {
     date: string;
@@ -293,7 +299,11 @@ export const site = data as unknown as {
   version: string;
   generatedAt: string;
   shapes: Shape[];
-  /** A spread run compared with recorded standalone runs in the same location at the same burst size. */
+  /**
+   * The newest spread run: one burst of `n` requests dealt over `poolSize` providers, `ok` started in total (not
+   * per provider), each sandbox deleted after its first command. `bestSingle` is the best standalone burst of
+   * the same size that no account limit cut short, or null when there is none to compare.
+   */
   scale: {
     date: string;
     n: number;
@@ -310,7 +320,8 @@ export const site = data as unknown as {
   checkSteps: string[];
   desktops: SiteDesktop[];
   leaderboard: LeaderRow[];
-  load: { id: string; n: number; job: string; title: string; blurb: string; rows: LoadRow[] }[];
+  /** `notTested`: providers whose batch an account limit stopped short of `n`; no result is shown for them at this size. */
+  load: { id: string; n: number; job: string; title: string; blurb: string; rows: LoadRow[]; notTested: { provider: string; name: string }[] }[];
   agent: AgentRow[];
   image: ImageTableData[];
   steady: SteadyRow[];
@@ -363,6 +374,25 @@ export function sizeNote(size?: { vcpu: number; memoryGb: number }) {
   return size && (size.vcpu !== 2 || size.memoryGb !== 4) ? `${size.vcpu} vCPU / ${size.memoryGb} GB` : "";
 }
 
+/** The size the job tables compare at. A row measured at any other size is shown, labelled, and not ranked. */
+export const STANDARD_SIZE = { vcpu: 2, memoryGb: 4 } as const;
+export function isStandardSize(size?: { vcpu: number; memoryGb: number }) {
+  return !size || (size.vcpu === STANDARD_SIZE.vcpu && size.memoryGb === STANDARD_SIZE.memoryGb);
+}
+export const OTHER_SIZE_NOTE = "different size: not ranked";
+export const OTHER_SIZE_FOOTNOTE = " Rows without a rank ran at the size shown, not 2 vCPU / 4 GB, so they are listed after the others and not ranked against them.";
+
+/** Rows measured at the standard size keep their order and get ranks 1..n; rows at any other size follow with rank 0. */
+export function rankSameSize<T extends { size?: { vcpu: number; memoryGb: number } }>(rows: T[]): { row: T; rank: number }[] {
+  const same = rows.filter((r) => isStandardSize(r.size));
+  return [...same.map((row, i) => ({ row, rank: i + 1 })), ...rows.filter((r) => !isStandardSize(r.size)).map((row) => ({ row, rank: 0 }))];
+}
+
+/** Says that a price shown under one size is for the bigger fixed size the provider rents for it. */
+export function billedAsNote(size?: { vcpu: number; memoryGb: number }) {
+  return size ? `priced as its ${size.vcpu} vCPU / ${size.memoryGb} GB size, the smallest that fits` : "";
+}
+
 export const OWN_IMAGE_NOTE = "needs your own image at this size";
 
 /** Whether a provider only runs this size from the customer's own image or template (its default image is smaller). */
@@ -380,6 +410,17 @@ export function ownImageProviders(shape: Shape = DEFAULT_SHAPE) {
 export function listNames(names: string[]) {
   return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
+
+/**
+ * What a provider's page says about sandboxRouter's relationship with it, where the default line
+ * ("isn't affiliated with ...") would leave something out.
+ */
+// TODO(owner-approve): Maritime's page says nothing about affiliation until the owner approves a sentence.
+// Proposed: "sandboxRouter is independent of Maritime. The author knows the Maritime team personally;
+// Maritime is measured and ranked by the same rules as every other provider."
+export const PROVIDER_DISCLOSURE: Record<string, string> = {
+  maritime: "",
+};
 
 export function provider(id: string) {
   return site.providers.find((p) => p.id === id);

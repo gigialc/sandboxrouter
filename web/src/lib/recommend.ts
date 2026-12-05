@@ -47,7 +47,7 @@ export interface PublishedLoadRow {
   /** How many were asked for at once, and how many started. */
   n: number;
   ok: number;
-  /** Of those that didn't start, how many the benchmarking account's own limit refused. */
+  /** Always 0 in published data: a batch an account limit cut short is not published (not tested at that size). */
   limited: number;
   size?: BenchmarkSize;
   createFailures?: number;
@@ -64,6 +64,8 @@ export interface PublishedLoadRow {
 export interface PublishedLoad {
   /** Sandboxes asked for at once. */
   n: number;
+  /** Providers with no result at this size: an account limit stopped their batch short, so it tested nothing. */
+  notTested?: { provider: string; name: string }[];
   /** "start": one command each; "rl": a short Python step each; "agents": the minute-long agent loop each. */
   job: "start" | "rl" | "agents";
   rows: Record<string, PublishedLoadRow>;
@@ -113,6 +115,12 @@ export interface Recommendation {
   successRate: number;
   /** Runs behind the numbers. */
   runs: number;
+  /**
+   * True when this provider was measured at a different sandbox size than most of the others. A smaller or
+   * larger machine is a different product at a different price, so the row is listed after the ranked ones
+   * and takes no part in the medians; `size` says what it ran at.
+   */
+  otherSize?: true;
   /** Cost and time together, each against the median and divided by the success rate; 1.0 is the median, lower is better. */
   valueScore: number;
   /** The burst size the at-once numbers come from, when `count` is 10 or more and the provider started all of them. */
@@ -146,6 +154,19 @@ const LOAD_JOB: Record<RecJob, PublishedLoad["job"]> = {
   browser: "start",
 };
 
+const sizeLabel = (s: BenchmarkSize) => `${s.vcpu} vCPU / ${s.memoryGb} GB`;
+
+/** The sandbox size most rows were measured at: the only size a ranking compares. Ties go to the larger size. */
+export function comparisonSize(sizes: (BenchmarkSize | undefined)[]): BenchmarkSize | undefined {
+  const seen = new Map<string, { size: BenchmarkSize; n: number }>();
+  for (const s of sizes) {
+    if (!s) continue;
+    const k = `${s.vcpu}x${s.memoryGb}`;
+    seen.set(k, { size: s, n: (seen.get(k)?.n ?? 0) + 1 });
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n || b.size.vcpu - a.size.vcpu || b.size.memoryGb - a.size.memoryGb)[0]?.size;
+}
+
 const mid = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
@@ -156,8 +177,12 @@ const mid = (xs: number[]) => {
  * Rank providers for a job from the published benchmarks. Costs and times are per successful job: each is
  * divided by the provider's success rate, so one that fails often pays for it. For `count` of 10 or more, the
  * start time is the one measured with that many asked for at once (the largest measured size not above
- * `count`); providers not yet measured at that size are listed after the ones that were, since the limit that
- * stopped them was the benchmarking account's, not theirs.
+ * `count`); providers not tested at that size are listed after the ones that were. A batch that an account
+ * limit stopped short is not in the published data at all, so it is never read as the provider failing.
+ *
+ * Only providers measured at the same sandbox size are ranked against each other: that size is the one most of
+ * them ran at (`comparisonSize`). A provider measured at another size is listed after them with `otherSize` and a
+ * note, and its numbers stay out of the medians.
  */
 export function recommend(data: PublishedData, opts: RecommendOptions = {}): RecommendResult {
   const job = opts.job ?? "short";
@@ -185,7 +210,6 @@ export function recommend(data: PublishedData, opts: RecommendOptions = {}): Rec
       const notes: string[] = [];
       if (!reuse && j.minimumSeconds && j.minimumSeconds > 1) notes.push(`bills at least ${j.minimumSeconds} s per sandbox`);
       if (!reuse && j.perSandboxUsd) notes.push(`$${j.perSandboxUsd} per sandbox started`);
-      if (j.limited) notes.push(`${j.limited} reported limit refusals`);
       if (j.note) notes.push(j.note);
       raw.push({
         provider: id,
@@ -203,8 +227,13 @@ export function recommend(data: PublishedData, opts: RecommendOptions = {}): Rec
     }
   }
 
+  const cohort = comparisonSize(raw.map((r) => r.size));
   const mostRuns = Math.max(1, ...raw.map((r) => r.runs));
   for (const r of raw) {
+    if (cohort && r.size && (r.size.vcpu !== cohort.vcpu || r.size.memoryGb !== cohort.memoryGb)) {
+      r.otherSize = true;
+      r.notes.push(`measured at ${sizeLabel(r.size)}, not ${sizeLabel(cohort)}: listed after the others, not ranked against them`);
+    }
     const fee = data.conditionalStartFees?.[r.provider];
     if (!reuse && fee) r.notes.push(`excludes ${fee.minUsd === fee.maxUsd ? `$${fee.minUsd}` : `$${fee.minUsd}–$${fee.maxUsd}`} per start ${fee.when ?? "above allowance"}`);
     if (r.runs < mostRuns / 2) r.notes.push(`only ${r.runs} runs`);
@@ -218,27 +247,30 @@ export function recommend(data: PublishedData, opts: RecommendOptions = {}): Rec
       const startS = job === "start" ? r.secondsEach : r.secondsEach - (data.jobs[job as Exclude<RecJob, "start">]?.[r.provider]?.createMs ?? 0) / 1000;
       r.secondsEach = (job === "start" ? 0 : startS) + l.p50Ms / 1000;
     } else if (l) {
-      r.notes.push(`${l.ok} of ${l.n} completed${l.limited ? ` (${l.limited} reported limit refusals)` : ""}`);
+      r.notes.push(`${l.ok} of ${l.n} started when asked for at once`);
     } else {
-      r.notes.push(`not measured at ${load.n} at once yet`);
+      r.notes.push(`not tested at ${load.n} at once`);
     }
   }
 
   const ok = (r: Raw) => Math.max(r.successRate, 0.01);
-  const midCost = mid(raw.map((r) => r.usdKey / ok(r)));
-  const midTime = mid(raw.map((r) => r.secondsEach / ok(r)));
+  const sameSize = raw.filter((r) => !r.otherSize);
+  const midCost = mid(sameSize.map((r) => r.usdKey / ok(r)));
+  const midTime = mid(sameSize.map((r) => r.secondsEach / ok(r)));
   const scored = raw.map((r) => ({ ...r, valueScore: (r.usdKey / ok(r) / midCost) * (r.secondsEach / ok(r) / midTime) }));
   const key = (r: (typeof scored)[number]) =>
     priority === "cost" ? r.usdKey / ok(r) : priority === "speed" ? r.secondsEach / ok(r) : r.valueScore;
   const atScale = (r: Raw) => (load && r.measuredAtOnce === undefined ? 1 : 0);
-  scored.sort((a, b) => atScale(a) - atScale(b) || key(a) - key(b) || a.provider.localeCompare(b.provider));
+  const offSize = (r: Raw) => (r.otherSize ? 1 : 0);
+  scored.sort((a, b) => offSize(a) - offSize(b) || atScale(a) - atScale(b) || key(a) - key(b) || a.provider.localeCompare(b.provider));
 
   const results = scored.slice(0, opts.limit ?? scored.length).map(({ usdKey: _, ...r }, i) => ({ ...r, rank: i + 1, valueScore: Math.round(r.valueScore * 100) / 100 }));
   const what = job === "start" ? "starting a sandbox" : `the ${job} job${reuse ? " in a running sandbox" : " in a new sandbox"}`;
   const by = priority === "cost" ? "lowest cost" : priority === "speed" ? "shortest time" : "best value (cost times time, each against the median)";
   const basis = !results.length ? `No current verified results for ${what}.` :
     `Ranked by ${by} for ${what} with a success-rate adjustment` +
-    (load ? `, with readiness measured on batches of ${load.n}; providers that did not finish the batch are listed after` : "") +
-    (job === "start" && !paired ? ". Single-request timings use the create response; the first command is measured separately" : "") + ".";
+    (load ? `, with readiness measured on batches of ${load.n}; providers not tested at that size, or that did not finish the batch, are listed after` : "") +
+    (job === "start" && !paired ? ". Single-request timings use the create response; the first command is measured separately" : "") +
+    (cohort && results.some((r) => r.otherSize) ? `. Compared at ${sizeLabel(cohort)}; providers measured at another size are listed after, not ranked against the rest` : "") + ".";
   return { job, count, priority, reuse, basis, dataThrough: data.dataThrough, results };
 }

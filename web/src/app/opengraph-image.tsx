@@ -47,7 +47,7 @@ export default async function OpengraphImage() {
             <span style={{ color: ACCENT }}>every sandbox.</span>
           </div>
           <div style={{ display: "flex", marginTop: 26, fontSize: 28, color: "rgba(246,234,215,0.78)" }}>
-            {`${cloud.length} providers, priced side by side · ${passing} tested on real accounts`}
+            {`${cloud.length} providers, priced side by side · ${passing} passing our end-to-end check`}
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import published from "@/data/published.json";
 import { recommend, type PublishedData, type RecJob, type RecPriority } from "@/lib/recommend";
 import { HOSTED_FEE_PCT, HOSTED_URL, NPM, NPM_URL, OWN_IMAGE_NOTE, REPO, RESULTS_REF, needsOwnImage, shapeLabel, site } from "@/lib/site";
 import { markdownPath, ORIGIN, publicPages } from "@/lib/public-pages";
+import { coverage, coverageSentence } from "@/lib/measured";
 
 export const DATA = published as PublishedData;
 export const JOBS = ["start", "short", "long", "python", "download", "agent", "repo", "assistant", "browser"] as const satisfies readonly RecJob[];
@@ -46,13 +47,15 @@ export function benchmarksJson() {
     ...DATA,
     about: {
       what: "Sandbox provider create timings, request bursts, verified workload results, and billing evidence.",
+      coverage: `${coverageSentence()}. dataThrough is only the newest measurement anywhere in the feed; use each row's measuredAt and runs.`,
+      tables: coverage(),
       methodology: `${ORIGIN}/methodology`,
       page: `${ORIGIN}/benchmarks`,
       rawResults: `${REPO}/tree/${RESULTS_REF}/results`,
       jobs: JOB_TEXT,
       units: `Times in milliseconds (…Ms). Costs in US dollars: taskUsd is one job in a new sandbox (start and minimum charge included), reusedUsd one job in a sandbox already running, usdPer100 a burst's estimated cost per 100 sandboxes. ${START_FEE_TEXT} They are listed in conditionalStartFees.`,
-      successRate: "For tasks, completed workloads divided by all requests. Create observations exclude recorded limit refusals from that rate.",
-      load: "Bursts: n requests, ok verified completions (first command, and workload if applicable), limited reported limit refusals, p50Ms/p99Ms readiness among completions.",
+      successRate: "Completed requests divided by the requests the provider accepted. A request refused by a quota or rate limit never ran and is not counted.",
+      load: "Bursts: n requests, ok verified completions (first command, and workload if applicable), p50Ms/p99Ms readiness among completions. notTested lists providers with no result at that size: a quota or rate limit stopped the batch short, so it is not a measurement of the provider.",
       archive: "The raw results include older workload reports. Only current, verified workloads are ranked in this feed.",
       bills: "Vendor metered usage and provider estimates are typed separately. Hosted charges are SandboxRouter credit debits. USD values preserve up to six decimals. Where present, billResolutionUsd is the source's precision.",
       recommend: `Rank the current benchmark data with the MCP tool recommend_provider at ${ORIGIN}/mcp. The npm CLI uses the benchmark snapshot bundled with its installed version.`,
@@ -70,7 +73,7 @@ export function providersJson() {
       page: `${ORIGIN}/providers`,
       methodology: `${ORIGIN}/methodology#pricing`,
       currency: "USD",
-      units: "Sandbox prices are hourly list rates by reference shape. Active CPU rates assume full utilization. Unfit entries identify unsupported shapes. ownImage marks a size above the provider's default image, priced at that size, which needs your own image or template; defaultSize has the default image's size and hourly price. Desktop rates are hourly where available. Price index lines are estimated direct-provider scenario costs.",
+      units: "Sandbox prices are hourly list rates by reference shape. Active CPU rates assume full utilization. Unfit entries identify unsupported shapes. ownImage marks a size above the provider's default image, priced at that size, which needs your own image or template; billedAs is the bigger fixed size a price is really for, when the provider only sells fixed sizes and that is the smallest that fits; defaultSize has the default image's size and hourly price. Desktop rates are hourly where available. Price index lines are estimated direct-provider scenario costs.",
     },
     shapes: site.shapes.map((id) => ({ id, label: shapeLabel(id) })),
     providers: site.providers.map((p) => ({
@@ -108,11 +111,15 @@ export function benchmarksMarkdown(): string {
   const out: string[] = [
     "# sandboxRouter benchmarks",
     "",
-    `Sandbox providers measured on real accounts. Data through ${DATA.dataThrough.slice(0, 10)}. How it's measured: ${ORIGIN}/methodology. Machine-readable: ${ORIGIN}/benchmarks.json. Raw results: ${REPO}/tree/${RESULTS_REF}/results.`,
+    `${coverageSentence()}. Costs are published prices applied to measured times, not amounts from bills. How it's measured: ${ORIGIN}/methodology. Machine-readable: ${ORIGIN}/benchmarks.json. Raw results: ${REPO}/tree/${RESULTS_REF}/results.`,
     "",
     "Task rankings divide estimated time and cost by the share of requests that succeeded. Older workload and real-agent results are available in the raw archive. New rankings require the current verification versions.",
     "",
     START_FEE_MARKDOWN,
+    "",
+    "## What is behind each table",
+    "",
+    table(["Table", "Providers", "Runs behind each row", "Measured (UTC)"], coverage().map((c) => [c.title, c.providers, c.samples, c.from === c.to ? c.from : `${c.from} to ${c.to}`])),
     "",
     "## Estimated cost for common scenarios",
   ];
@@ -140,11 +147,11 @@ export function benchmarksMarkdown(): string {
       "",
       `### ${job}`,
       "",
-      JOB_TEXT[job] + " Each job in its own new sandbox; ranked by best value (cost times time, each against the median).",
+      JOB_TEXT[job] + " Each job in its own new sandbox; ranked by best value (cost times time, each against the median). Rows without a rank were measured at another sandbox size and are not compared with the rest.",
       "",
       table(
         ["#", "Provider", "Size", "Time (start + job)", "Cost per job", "Cost per 1,000", "Success", "Runs", "Value score", "Notes"],
-        r.results.map((x) => [x.rank, x.name, sizeCell(x.size), secs(x.secondsEach * 1000), money(x.usdEach), money((x.usdEach ?? 0) * 1000), `${Math.round(x.successRate * 100)}%`, x.runs, x.valueScore.toFixed(2),
+        r.results.map((x) => [x.otherSize ? "–" : x.rank, x.name, sizeCell(x.size), secs(x.secondsEach * 1000), money(x.usdEach), money((x.usdEach ?? 0) * 1000), `${Math.round(x.successRate * 100)}%`, x.runs, x.valueScore.toFixed(2),
           [...(needsOwnImage(x.provider, x.size ?? { vcpu: 2, memoryGb: 4 }) ? [OWN_IMAGE_NOTE] : []), ...x.notes].join("; ")]),
       ),
     );
@@ -173,7 +180,10 @@ export function benchmarksMarkdown(): string {
   out.push("", "## Under load", "", "Readiness measures time from the batch request to each successful first command. Only complete batches receive latency ranks and scaled cost estimates.");
   for (const l of DATA.load) {
     const rows = Object.entries(l.rows);
-    const full = rows.filter(([, r]) => r.ok === r.n).sort(([, a], [, b]) => (a.p50Ms ?? Infinity) - (b.p50Ms ?? Infinity));
+    const complete = rows.filter(([, r]) => r.ok === r.n).sort(([, a], [, b]) => (a.p50Ms ?? Infinity) - (b.p50Ms ?? Infinity));
+    const sized = (r: { size?: { vcpu: number; memoryGb: number } }) => !r.size || (r.size.vcpu === 2 && r.size.memoryGb === 4);
+    const full = [...complete.filter(([, r]) => sized(r)), ...complete.filter(([, r]) => !sized(r))];
+    let rank = 0;
     const rest = rows.filter(([, r]) => r.ok < r.n);
     out.push(
       "",
@@ -181,21 +191,26 @@ export function benchmarksMarkdown(): string {
       "",
       table(
         ["#", "Provider", "Size", "Ready p50", "Ready p99", "Last outcome", "Est. cost per 100"],
-        full.map(([, r], i) => [i + 1, r.name, sizeCell(r.size), secs(r.p50Ms), secs(r.p99Ms), secs(r.wallMs), money(r.usdPer100)]),
+        full.map(([, r]) => [sized(r) ? ++rank : "–", r.name, sizeCell(r.size), secs(r.p50Ms), secs(r.p99Ms), secs(r.wallMs), money(r.usdPer100)]),
       ),
     );
-    if (rest.length) out.push("", `Incomplete: ${rest.map(([, r]) => `${r.name} (${r.ok} of ${r.n} completed, ${r.limited} reported limit refusals, ${r.n - r.ok - r.limited} other failures)`).join(", ")}.`);
+    if (rest.length) out.push("", `Incomplete: ${rest.map(([, r]) => `${r.name} (${r.ok} of ${r.n} completed)`).join(", ")}.`);
+    if (l.notTested?.length) out.push("", `Not tested at ${l.n} at once (no result, not a failure): ${l.notTested.map((r) => r.name).join(", ")}.`);
   }
-  const start = Object.values(DATA.start).sort((a, b) => a.medianCreateMs - b.medianCreateMs);
+  // Same rule as every table: one size is ranked, rows at another size follow without a rank.
+  const std = (s: { size?: { vcpu: number; memoryGb: number } }) => !s.size || (s.size.vcpu === 2 && s.size.memoryGb === 4);
+  const byCreate = Object.values(DATA.start).sort((a, b) => a.medianCreateMs - b.medianCreateMs);
+  const start = [...byCreate.filter(std), ...byCreate.filter((s) => !std(s))];
+  let startRank = 0;
   out.push(
     "",
     "## Start time",
     "",
-    "Median create response, one request at a time, at the size shown. The first command is measured separately. Per hour is the list price at that size.",
+    "Median create response, one request at a time, at the size shown. The first command is measured separately. Per hour is the list price at that size. Rows without a rank ran at another size and are not ranked against the 2 vCPU / 4 GB rows.",
     "",
     table(
-      ["#", "Provider", "Size", "Median create", "Success (limits excluded)", "Runs", "Per hour (list)"],
-      start.map((s, i) => [i + 1, s.name, sizeCell(s.size), secs(s.medianCreateMs), `${Math.round(s.successRate * 100)}%`, s.runs, money(s.hourlyUsd)]),
+      ["#", "Provider", "Size", "Median create", "Success", "Runs", "Per hour (list)"],
+      start.map((s) => [std(s) ? ++startRank : "–", s.name, sizeCell(s.size), secs(s.medianCreateMs), `${Math.round(s.successRate * 100)}%`, s.runs, money(s.hourlyUsd)]),
     ),
     "",
   );
@@ -233,7 +248,7 @@ export function benchmarksMarkdown(): string {
 export function llmsTxt(): string {
   return `# sandboxRouter
 
-> One API for every sandbox provider for AI agents (${site.providers.filter((p) => !p.local).length} hosted providers, plus local Docker: E2B, Daytona, Modal, Vercel Sandbox, Cloudflare and more). Open-source SDK and CLI (${NPM}), an optional hosted key (${HOSTED_URL}, ${HOSTED_FEE_PCT}% fee, or bring your own provider keys for free), and public benchmarks measured on real accounts.
+> One API for every sandbox provider for AI agents (${site.providers.filter((p) => !p.local).length} hosted providers, plus local Docker: E2B, Daytona, Modal, Vercel Sandbox, Cloudflare and more). Open-source SDK and CLI (${NPM}), an optional hosted key (${HOSTED_URL}, ${HOSTED_FEE_PCT}% fee, or bring your own provider keys for free), and public benchmarks run from one test machine, with the dates and run counts published beside every table.
 
 ## When to use sandboxRouter
 
