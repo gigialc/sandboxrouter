@@ -209,13 +209,20 @@ describe("E2BProvider", () => {
     }
   });
 
+  it("asks E2B for public sandbox URLs only when publicPorts is set", async () => {
+    await (await p().create({})).kill();
+    await (await p().create({ ports: [3000] })).kill();
+    await (await p().create({ publicPorts: true })).kill();
+    expect(creates.map((args) => (args.at(-1) as { network?: unknown }).network)).toEqual([undefined, undefined, { allowPublicTraffic: true }]);
+  });
+
   it("reports when the E2B project requires authenticated preview traffic", async () => {
     const sandbox = await p().create({ ports: [3000] });
     try {
       sandboxes.get(sandbox.nativeId)!.allowPublicTraffic = false;
       const box = await p().connect(sandbox.nativeId);
       await expect(box.url!(3000)).rejects.toMatchObject({
-        provider: "e2b", status: 403, message: expect.stringContaining("requires authenticated preview traffic"),
+        provider: "e2b", status: 403, message: expect.stringMatching(/requires authenticated preview traffic.*publicPorts: true/),
       });
       await expect(box.exec("printf alive")).resolves.toMatchObject({ stdout: "alive" });
     } finally {

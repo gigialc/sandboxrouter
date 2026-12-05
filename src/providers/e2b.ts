@@ -40,6 +40,8 @@ export class E2BProvider implements Provider, ComputerProvider {
       timeoutMs: (spec.timeoutMinutes ?? 30) * 60_000,
       envs: spec.env,
       metadata: spec.metadata,
+      // Left out, the project's own default applies: public unless the project requires its traffic token.
+      ...(spec.publicPorts ? { network: { allowPublicTraffic: true } } : {}),
     };
     const sbx = spec.image?.e2b ? await Sandbox.create(spec.image.e2b, opts) : await Sandbox.create(opts);
     return new E2BNativeBox(sbx);
@@ -253,7 +255,7 @@ export class E2BNativeBox extends E2BBox {
   async url(port: number): Promise<string> {
     const info = await this.sandbox.getInfo?.();
     if (info?.network?.allowPublicTraffic === false) {
-      throw new ProviderError(this.provider, "this sandbox requires authenticated preview traffic; use a provider or project with browser-accessible previews", 403);
+      throw new ProviderError(this.provider, "this sandbox requires authenticated preview traffic: the E2B project allows no public sandbox URLs. Create the sandbox with publicPorts: true to open its ports, or use a project with browser-accessible previews", 403);
     }
     return `https://${this.sandbox.getHost(port)}`;
   }

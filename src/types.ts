@@ -65,6 +65,13 @@ export interface SandboxSpec {
   /** Hard lifetime in minutes (default 30). */
   timeoutMinutes?: number;
   /**
+   * Ask for the sandbox's port URLs to answer without the provider's own credentials, where that is
+   * a setting. E2B: a project can require its traffic access token on every sandbox URL, and this
+   * opens them for this one sandbox. Elsewhere it changes nothing. It never narrows routing: a
+   * provider's URLs are as public as that provider makes them (see `url`).
+   */
+  publicPorts?: boolean;
+  /**
    * How long you expect to use the sandbox, in seconds. Only a ranking hint: the sandbox still lives
    * until you kill it or `timeoutMinutes` runs out. Without it, ranking assumes the whole lifetime.
    * With it, providers are ranked by what that run would really be billed, minimum charge, billing
