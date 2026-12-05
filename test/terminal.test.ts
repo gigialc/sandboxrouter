@@ -148,25 +148,25 @@ class Screen {
   }
 }
 
-/** Every tool on this machine but the named ones, to stand for an image that lacks them. */
-const binWithout = (missing: string[], extra: string[] = []) => {
+/** What the terminal's scripts and these tests call, and every way to a pty. */
+const TOOLS = [
+  ...["sh", "cat", "date", "head", "mkdir", "mv", "rm", "sleep", "tail", "tr", "wc", "base64", "od", "mkfifo", "nohup", "pgrep", "setsid", "printf", "basename"],
+  ...["stty", "tty", "ps", "grep", "env", "id", "cut", "getent", "dd", "kill", "true", "echo"],
+  ...["python3", "python", "script", "socat", "perl", "node"],
+];
+/** A folder holding those tools but the named ones, to stand for an image that lacks them. */
+const binWithout = (missing: string[]) => {
   const bin = mkdtempSync(join(tmpdir(), "sr-bin-"));
   made.push(bin);
-  symlinkSync(SH, join(bin, "sh"));
-  for (const folder of ["/bin", "/usr/bin"]) {
-    for (const tool of readdirSync(folder)) {
-      if (missing.includes(tool) || existsSync(join(bin, tool))) continue;
-      symlinkSync(join(folder, tool), join(bin, tool));
-    }
-  }
-  for (const tool of extra) {
+  for (const tool of TOOLS.filter((t) => !missing.includes(t))) {
     const at = PATH.split(delimiter).map((p) => join(p, tool)).find((p) => existsSync(p));
-    if (at && !existsSync(join(bin, tool))) symlinkSync(at, join(bin, tool));
+    if (at) symlinkSync(at, join(bin, tool));
   }
   return bin;
 };
 const PTY_TOOLS = ["python3", "python", "script", "socat", "perl"];
-const only = (tool: string, extra: string[] = []) => binWithout(PTY_TOOLS.filter((t) => t !== tool), extra);
+/** Only this way to a pty, and of the tools that can start a program with default signals only those named. */
+const only = (tool: string, beside: string[] = []) => binWithout([...PTY_TOOLS, "node"].filter((t) => t !== tool && !beside.includes(t)));
 
 const open = async (opts: Parameters<Awaited<ReturnType<typeof sandbox>>["sbx"]["terminal"]>[0] = {}, setup?: (box: LocalBox) => void) => {
   const s = await sandbox(setup);
@@ -428,7 +428,7 @@ describe("terminal: a live terminal in the sandbox", () => {
   });
 
   it("works without named pipes: what is typed goes through a plain file", async () => {
-    const { term, screen } = await open({}, (box) => (box.path = binWithout(["mkfifo"], ["python3"])));
+    const { term, screen } = await open({}, (box) => (box.path = binWithout(["mkfifo"])));
     expect(term.pty).toBe("python3");
     await term.write("echo no-''pipes; stty size\n");
     await screen.sees("no-pipes\r\n24 80\r\n");
@@ -473,7 +473,7 @@ const usable = (w: (typeof ways)[number]) => {
 
 describe.each(ways)("terminal held by $name", (w) => {
   it.skipIf(!usable(w))("types, resizes, interrupts, exits with the code, and kill leaves nothing", async () => {
-    const path = w.extra?.includes("perl") ? binWithout(PTY_TOOLS.filter((t) => t !== w.tool && t !== "perl")) : only(w.tool, w.extra);
+    const path = only(w.tool, w.extra);
     const { sbx, box } = await sandbox((b) => (b.path = path));
     const screen = new Screen();
     const term = await sbx.terminal({ cmd: "/bin/sh", cols: 100, rows: 30, onData: screen.onData });
