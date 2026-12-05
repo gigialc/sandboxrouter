@@ -28,6 +28,20 @@ npm i novita-sandbox            # Novita
 npm i @smithy/signature-v4 @aws-crypto/sha256-js @aws-sdk/credential-provider-node  # AgentCore, Lambda MicroVMs
 ```
 
+### In a program built into one file
+
+The router loads a provider's package by name the first time that provider is used. A program built into one file (`bun build --compile`, esbuild, a serverless bundle) does not contain a package that is only named at run time, so the provider fails with `needs the "e2b" package`. Import the packages you use yourself and hand them over before the first create:
+
+```ts
+import * as e2b from "e2b";
+import { provideModule, Router } from "@sandboxrouter/sdk";
+
+provideModule("e2b", e2b); // E2B, and Alibaba Cloud and OpenScale, which use the same package
+const router = new Router();
+```
+
+The name is the package name from the list above. Providers that need no package work in a built program as they are. Checked with `bun build --compile` on 2026-12-05: without `provideModule` an E2B create fails on the missing package, with it the request reaches E2B.
+
 Cloudflare sandboxes only run inside a Cloudflare Worker, so you deploy a small bridge Worker to your own account first: see [`bridges/cloudflare`](../bridges/cloudflare).
 
 Three providers need a one-time setup in your cloud account, described at the top of each adapter: Azure needs a Shell session pool ([`src/providers/azure.ts`](../src/providers/azure.ts)), Lambda MicroVMs need an image built from the bundled server ([`src/providers/lambda.ts`](../src/providers/lambda.ts), `writeLambdaMicrovmBundle()`), and AgentCore is opt-in: set `AGENTCORE_CODE_INTERPRETER_ID=aws.codeinterpreter.v1` so plain AWS credentials don't route work there by surprise.
