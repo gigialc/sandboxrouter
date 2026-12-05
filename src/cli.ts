@@ -69,6 +69,10 @@ Usage:
   sandboxrouter desktop   [--os linux|windows|android|ios] [--user ID] [--control]
                           get or create a computer and print a link to watch (or take over) its screen
   sandboxrouter screenshot <provider:id> [--out screen.png]
+  sandboxrouter terminal  [<provider:id>] [--cmd "htop"] [--attach TERMINAL] [spec flags] [route flags] [--keep]
+                          a live terminal in a sandbox: keys, colours, Ctrl-C, full-screen programs, resize.
+                          With an id it opens in that sandbox; without, in a new one that is killed at the end
+                          (--keep leaves it). Ctrl-] lets go and leaves the terminal open; --attach comes back to it
   sandboxrouter serve     [--port 8787] [--host 127.0.0.1] [--cors https://site.example,http://localhost:3000]
 
 Spec flags:   --vcpu N  --memory GB  --gpu T4  --timeout MIN  --expect SEC (how long you'll use it; ranks by the real bill)
@@ -135,6 +139,8 @@ const { values, positionals } = parseArgs({
     minutes: { type: "string" },
     "no-load": { type: "boolean" },
     by: { type: "string" },
+    cmd: { type: "string" },
+    attach: { type: "string" },
   },
 });
 
@@ -624,6 +630,24 @@ async function main() {
     const out = values.out ?? "screen.png";
     (await import("node:fs")).writeFileSync(out, img);
     console.log(`wrote ${out} (${img.byteLength} bytes)`);
+    return;
+  }
+
+  if (cmd === "terminal") {
+    const { terminalSession } = await import("./cli-terminal.js");
+    const id = rest[0];
+    const sbx = id ? await router.get(id) : await router.create(spec, route);
+    // A sandbox this command started is not left billing, unless asked.
+    const mine = !id && !values.keep;
+    if (!id) console.error(`> ${sbx.id} on ${sbx.provider}${mine ? " (killed when you leave the terminal; --keep leaves it running)" : ""}`);
+    try {
+      const r = await terminalSession(sbx, { cmd: values.cmd, attach: values.attach });
+      process.exitCode = r.exitCode;
+      if (r.detached && !mine) console.error(`\n> the terminal is still open. To come back: sandboxrouter terminal ${sbx.id} --attach ${r.terminalId}`);
+    } finally {
+      if (mine) await sbx.kill();
+      else if (!id) console.error(`> kept alive: ${sbx.id}`);
+    }
     return;
   }
 

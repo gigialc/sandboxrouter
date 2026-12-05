@@ -16,7 +16,10 @@ import { Ledger, defaultLedgerFile } from "./ledger.js";
 import { DEFAULT_EXEC_TIMEOUT_S, LIMIT_ERROR, SETUP_ERRORS, errorStatus, timeoutError, withDeadline } from "./util.js";
 import { copyFiles, moveSandbox, type CopyOptions, type CopyResult, type FileBox, type MoveOptions } from "./move.js";
 import { attachCommand, spawnCommand, type AttachOptions, type Following, type Spawned, type SpawnOptions } from "./spawn.js";
+import { attachTerminal, openTerminal, type Terminal, type TerminalAttachOptions, type TerminalBox, type TerminalOptions } from "./terminal.js";
 import { keepSaved, recoverSandbox, restoreFiles, saveFiles, type Keeper, type KeepOptions, type RecoverOptions, type RestoreOptions, type RestoreResult, type Saved, type SaveOptions, type SaveStore } from "./save.js";
+import { lingerSandbox, resumeSandbox, suspendSandbox, type IssuedLink, type Lingering, type LingerOptions, type ResumeOptions, type Resumed, type Suspended, type SuspendOptions } from "./lifecycle.js";
+import { previewLink, revokeGates, type PreviewLink, type PreviewOptions } from "./preview.js";
 import { BILLED_VS_LIST } from "./billing.js";
 import { FAILING, VERIFIED } from "./verified.js";
 import { isPort, validate, validateStart } from "./validate.js";
@@ -556,7 +559,7 @@ export class Router {
         attempts.push({ provider: c.provider, ok: true, ms: Date.now() - t0 });
         this.observe(c.provider, Date.now() - t0);
         this.noteSuccess(c.provider);
-        const sbx = new RoutedSandbox(c.provider, box, attempts, price, this.ledger);
+        const sbx = new RoutedSandbox(c.provider, box, attempts, price, this.ledger, { spec, endsAt: new Date(Date.now() + (spec.timeoutMinutes ?? 30) * 60_000).toISOString() });
         this.record(sbx, price, spec.timeoutMinutes);
         return sbx;
       } catch (err) {
@@ -719,7 +722,19 @@ export class Router {
     // they're unknown (a guess at the default size would be wrong for anything bigger).
     const e = this.ledger?.list().find((x) => x.id === id);
     const price = e && e.listUsdHour !== undefined && e.size ? { estimatedHourlyUsd: e.usdHour, listHourlyUsd: e.listUsdHour, size: e.size } : undefined;
-    return new RoutedSandbox(provider, box, [], price, this.ledger);
+    return new RoutedSandbox(provider, box, [], price, this.ledger, { endsAt: e?.expiresAt });
+  }
+
+  /**
+   * Bring back a sandbox from the handle `sbx.suspend()` returned. A "paused" handle wakes the same
+   * sandbox. A "saved" one needs `store`: a new sandbox is started, on the provider it was on when
+   * that provider can take it and on another otherwise, and the saved folder is put back.
+   *
+   *   const handle = await sbx.suspend({ store });   // JSON: keep it anywhere
+   *   sbx = await router.resume(handle, { store });
+   */
+  resume(handle: Suspended, opts: ResumeOptions = {}): Promise<RoutedSandbox & { resumed: Resumed }> {
+    return resumeSandbox({ candidates: async (spec, route) => this.plan(spec, route), create: (spec, route) => this.create(spec, route), get: (id) => this.get(id) }, handle, opts);
   }
 }
 
@@ -741,6 +756,12 @@ export class RoutedSandbox {
   readonly listHourlyUsd?: number;
   /** The size it was created at (see `Candidate.size`). */
   readonly size?: Size;
+  /** The spec it was created with. Undefined for a handle from `get()`. */
+  readonly spec?: SandboxSpec;
+  /** When the lifetime given at create runs out (ISO), when this machine knows it. */
+  private readonly createEndsAt?: string;
+  /** Provider-issued preview links made through this object, so `linger` and `revokePreviews` can end them. */
+  private links: IssuedLink[] = [];
 
   constructor(
     readonly provider: ProviderId,
@@ -749,7 +770,10 @@ export class RoutedSandbox {
     readonly attempts: Attempt[],
     price?: SandboxPrice,
     private ledger?: Ledger,
+    origin: { spec?: SandboxSpec; endsAt?: string } = {},
   ) {
+    this.spec = origin.spec;
+    this.createEndsAt = origin.endsAt;
     this.id = `${provider}:${box.nativeId}`;
     this.estimatedHourlyUsd = price?.estimatedHourlyUsd;
     this.listHourlyUsd = price?.listHourlyUsd;
@@ -791,6 +815,85 @@ export class RoutedSandbox {
     return preview;
   }
 
+  /**
+   * A link to the app on `port` that only its holder can open and that stops working after
+   * `expiresInSeconds` (default one hour). `url(port)` is unchanged: the provider's plain URL.
+   * Where the provider issues private, expiring links itself that is used (`via: "native"`);
+   * elsewhere a small proxy is started in the sandbox in front of the app (`via: "gate"`), which
+   * needs node or python3 in the image. Bind the app to 127.0.0.1: see `previewLink`.
+   *
+   *   const link = await sbx.previewUrl(3000, { expiresInSeconds: 900 });
+   *   console.log(link.url, link.expiresAt, link.warnings);
+   *   await link.revoke();
+   */
+  async previewUrl(port: number, opts: PreviewOptions = {}): Promise<PreviewLink> {
+    const box = this.box;
+    const link = await previewLink(
+      {
+        provider: this.provider,
+        exec: (cmd, o) => this.exec(cmd, o),
+        writeFile: (path, content) => this.writeFile(path, content),
+        spawn: (cmd, o) => this.spawn(cmd, o),
+        ...(box.url ? { url: (p: number) => this.url(p) } : {}),
+        ...(box.privateUrl ? { privateUrl: (p: number, s: number) => box.privateUrl!(p, s) } : {}),
+        ports: this.spec?.ports,
+      },
+      port,
+      opts,
+    );
+    if (link.via === "native") {
+      const issued: IssuedLink = { expiresAt: new Date(link.expiresAt), revoke: () => link.revoke() };
+      this.links.push(issued);
+      const revoke = link.revoke;
+      link.revoke = async () => {
+        this.links = this.links.filter((l) => l !== issued);
+        await revoke();
+      };
+    }
+    return link;
+  }
+
+  /** Stop every preview link of this sandbox now: all gates in it, and the provider-issued links made through this object. */
+  async revokePreviews(): Promise<void> {
+    const links = this.links;
+    this.links = [];
+    await Promise.all([revokeGates(this), ...links.map((l) => l.revoke())]);
+  }
+
+  /**
+   * Keep the sandbox `seconds` more, then have it end by itself, with no client alive: for a preview
+   * link that should outlive the run by a few minutes. The result says when it will really end and
+   * who ends it (`enforcedBy`): the provider, a command inside the sandbox, the lifetime given at
+   * create, or nobody. Preview links stop at the same time unless `previews: "keep"`.
+   * The sandbox stays in the local ledger until it is killed or `gc` finds it gone.
+   */
+  linger(seconds: number, opts: LingerOptions = {}): Promise<Lingering> {
+    const box = this.box;
+    return lingerSandbox(
+      {
+        provider: this.provider,
+        exec: (cmd, o) => this.exec(cmd, o),
+        spawn: (cmd, o) => this.spawn(cmd, o),
+        ...(box.endAfter ? { endAfter: (s: number) => box.endAfter!(s) } : {}),
+        createEndsAt: this.createEndsAt,
+        links: this.links,
+      },
+      seconds,
+      opts,
+    );
+  }
+
+  /**
+   * Put the sandbox to sleep keeping its work, so a later run picks it up with `router.resume(handle)`.
+   * With a native pause (`canPause`) the provider keeps the sandbox: `kind: "paused"`. Without one the
+   * working folder is saved to `opts.store` and the sandbox is killed: `kind: "saved"`, which keeps
+   * that folder only (no processes, no memory, nothing installed outside it). `pause()` is unchanged.
+   */
+  async suspend(opts: SuspendOptions = {}): Promise<Suspended> {
+    const handle = await suspendSandbox(this, opts);
+    return handle;
+  }
+
   /** Start a command and return a handle that stops it without stopping the sandbox. */
   async start(cmd: string, opts: StartOptions = {}): Promise<SandboxProcess> {
     validateStart(cmd, opts);
@@ -830,6 +933,33 @@ export class RoutedSandbox {
   /** Follow a spawned command again by its id: its output is replayed from the start, then continues. */
   attach(id: string, opts: AttachOptions = {}): Promise<Spawned> {
     return attachCommand(this, id, opts, this.follow);
+  }
+
+  /**
+   * Open a live terminal in the sandbox, as if sitting at that computer: a real pseudo-terminal with
+   * the user's shell (or `cmd`) on it. Works on every provider. See `TerminalOptions`.
+   *
+   *   const term = await sbx.terminal({ cols: 120, rows: 30, onData: (bytes) => process.stdout.write(bytes) });
+   *   await term.write("ls -la\n");
+   *   await term.resize(100, 40);
+   */
+  terminal(opts: TerminalOptions = {}): Promise<Terminal> {
+    return openTerminal(this.terminalBox(), opts, this.follow);
+  }
+
+  /** Follow a terminal again by its id: its recent output is replayed, then it continues live. */
+  attachTerminal(id: string, opts: TerminalAttachOptions = {}): Promise<Terminal> {
+    return attachTerminal(this.terminalBox(), id, opts, this.follow);
+  }
+
+  private termBox?: TerminalBox;
+  private terminalBox(): TerminalBox {
+    return (this.termBox ??= {
+      provider: this.provider,
+      exec: (cmd, opts) => this.exec(cmd, opts),
+      writeFile: (path, content) => this.writeFile(path, content),
+      ...(this.box.terminal ? { terminal: (opts) => this.box.terminal!(opts) } : {}),
+    });
   }
 
   /** Spawned commands still being read, so `kill()` can stop reading them. */

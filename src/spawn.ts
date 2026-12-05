@@ -85,19 +85,19 @@ const ORPHAN_CONFIRM_MS = 3000;
 /** Tools the sandbox must have. Each of these is in every coreutils and busybox. */
 const TOOLS = ["cat", "date", "head", "mkdir", "mv", "rm", "sleep", "tail", "tr", "wc"];
 /** Ways to carry bytes as text, in order of preference. The first one the sandbox has is used. */
-const ENCODERS = ["base64", "openssl", "xxd", "od"] as const;
-const ID = /^[a-z0-9]{6,32}$/;
-const dirOf = (id: string) => `/tmp/sr-run-${id}`;
+export const ENCODERS = ["base64", "openssl", "xxd", "od"] as const;
+export const ID = /^[a-z0-9]{6,32}$/;
+export const dirOf = (id: string) => `/tmp/sr-run-${id}`;
 
 /** A pause that works where sleep takes whole seconds only. */
-const NAP = (s: string) => `{ sleep ${s} 2> /dev/null || sleep 1; }`;
+export const NAP = (s: string) => `{ sleep ${s} 2> /dev/null || sleep 1; }`;
 /**
  * True when the heartbeat in $D is fresh by the sandbox's clock. No pid is looked at: a later exec may
  * not see the command's processes. A heartbeat that is not a number (a date without %s) cannot be judged and counts as fresh.
  */
-const FRESH = `{ b=$(cat "$D/beat" 2> /dev/null); n=$(date +%s); case "$b" in '') false;; *[!0-9]*) true;; *) [ $((n - b)) -le ${STALE_S} ];; esac; }`;
+export const FRESH = `{ b=$(cat "$D/beat" 2> /dev/null); n=$(date +%s); case "$b" in '') false;; *[!0-9]*) true;; *) [ $((n - b)) -le ${STALE_S} ];; esac; }`;
 /** Sets $m to the encoder to use and defines e, which encodes stdin on one line. */
-const ENCODE =
+export const ENCODE =
   `m=; for t in ${ENCODERS.join(" ")}; do command -v $t > /dev/null 2>&1 && { m=$t; break; }; done; ` +
   `e() { case $m in base64) base64 | tr -d '\\n';; openssl) openssl base64 | tr -d '\\n';; xxd) xxd -p | tr -d '\\n';; od) od -An -v -tx1 | tr -d ' \\n';; esac; }`;
 
@@ -110,7 +110,7 @@ async function sh(box: SpawnBox, what: string, cmd: string, timeoutSeconds = 60)
   return r.stdout;
 }
 
-const line = (text: string, key: string) => new RegExp(`^${key}:(.*)$`, "m").exec(text)?.[1]?.trim();
+export const line = (text: string, key: string) => new RegExp(`^${key}:(.*)$`, "m").exec(text)?.[1]?.trim();
 
 function checkTiming(opts: AttachOptions) {
   for (const k of ["pollMs", "lostAfterMs"] as const) {
@@ -162,9 +162,12 @@ function launcherScript(d: string, input: "none" | "fifo" | "file"): string {
     "  alive && sig KILL",
     "  return 0",
     "}",
+    // The command has not been started yet, or is still there. Once it is gone nothing reads what feed copies.
+    `running() { [ -s "$D/pid" ] || return 0; read -r q < "$D/pid" && kill -0 "$q" 2> /dev/null; }`,
     "feed() {",
     "  o=0",
-    `  while kill -0 $$ 2> /dev/null && [ -d "$D" ] && [ ! -f "$D/code" ]; do`,
+    // It ends with the command: the shell waits for both sides of the pipe before it records the exit code.
+    `  while kill -0 $$ 2> /dev/null && [ -d "$D" ] && [ ! -f "$D/code" ] && running; do`,
     // Looked at before the size: when end() was called, everything written is already in the file.
     `    last=; [ -f "$D/eof" ] && last=1`,
     `    s=$(wc -c < "$D/in" 2> /dev/null | tr -d ' \\n'); s=\${s:-0}`,
@@ -217,6 +220,20 @@ function launcherScript(d: string, input: "none" | "fifo" | "file"): string {
  */
 export async function spawnCommand(box: SpawnBox, cmd: string, opts: SpawnOptions = {}, track?: (f: Following) => void): Promise<Spawned> {
   checkTiming(opts);
+  const { id } = await launchCommand(box, cmd, opts);
+  return follow(box, id, opts, opts.stdin === true, track);
+}
+
+/** What `launchCommand` takes beside the command. Not part of the public API: `terminal` starts its helper with it. */
+export interface LaunchExtra {
+  /** Shell added to the first call, which looks at the sandbox's tools. What it prints is given to `files`. */
+  probe?: string;
+  /** More files for the command's folder, by name. It may throw to refuse the sandbox: nothing is left behind. */
+  files?: (d: string, found: string) => Record<string, string>;
+}
+
+/** Start a command the way `spawn` does, without reading it: its files are in `dirOf(id)`. */
+export async function launchCommand(box: SpawnBox, cmd: string, opts: Pick<SpawnOptions, "cwd" | "env" | "stdin">, extra: LaunchExtra = {}): Promise<{ id: string }> {
   const lines = [
     ...Object.entries(opts.env ?? {}).map(([k, v]) => {
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) throw new RouterError(`bad env name "${k}"`, [], "bad_request");
@@ -237,7 +254,8 @@ export async function spawnCommand(box: SpawnBox, cmd: string, opts: SpawnOption
       (opts.stdin
         ? // A named pipe where the image and the disk have them, a plain file where not.
           `if command -v mkfifo > /dev/null 2>&1 && mkfifo "$D/in" 2> /dev/null && [ -p "$D/in" ]; then echo I:fifo; else rm -f "$D/in"; : > "$D/in" && echo I:file; fi`
-        : "echo I:none"),
+        : "echo I:none") +
+      (extra.probe ? `; ${extra.probe}` : ""),
   );
   const missing = (line(found, "X") ?? "").split(/\s+/).filter(Boolean);
   if (!line(found, "M")) missing.push(`one of ${ENCODERS.join(", ")}`);
@@ -247,8 +265,8 @@ export async function spawnCommand(box: SpawnBox, cmd: string, opts: SpawnOption
   const input = line(found, "I");
   try {
     if (input !== "none" && input !== "fifo" && input !== "file") throw new RouterError(`preparing the command failed on ${box.provider}: unexpected answer`, [], "all_failed");
-    await box.writeFile(`${d}/cmd.sh`, lines.join("\n") + "\n");
-    await box.writeFile(`${d}/run.sh`, launcherScript(d, input));
+    const files = { ...extra.files?.(d, found), "cmd.sh": lines.join("\n") + "\n", "run.sh": launcherScript(d, input) };
+    await Promise.all(Object.entries(files).map(([name, text]) => box.writeFile(`${d}/${name}`, text)));
     // Detached from this exec in every way a shell allows, so it keeps running after the call returns.
     await sh(
       box,
@@ -263,7 +281,29 @@ export async function spawnCommand(box: SpawnBox, cmd: string, opts: SpawnOption
     await box.exec(`rm -rf ${shq(d)}`, { timeoutSeconds: 60 }).catch(() => {});
     throw error;
   }
-  return follow(box, id, opts, opts.stdin === true, track);
+  return { id };
+}
+
+/**
+ * Stop a command and what it started. Asked for with a file: the command's side signals the command
+ * (SIGTERM, SIGKILL two seconds later) and everything it started, and this waits for the exit code.
+ * Only when that side does not answer is the command signalled from here, which needs this call to
+ * see its processes.
+ */
+export async function stopCommand(box: SpawnBox, id: string): Promise<void> {
+  // No "--" before a group: dash's kill does not take it, and with the signal named first a negative pid is a group in every sh.
+  const direct = (s: string) =>
+    `p=$(cat "$D/pid" 2> /dev/null); [ -n "$p" ] && { if [ -f "$D/group" ]; then kill -${s} "-$p"; else c=$(command -v pgrep > /dev/null 2>&1 && pgrep -P "$p"); kill -${s} "$p" $c; fi; } 2> /dev/null`;
+  // The folder going is an end too: a wait() that already has the result removes it.
+  const until = (n: number) => `i=0; while [ -d "$D" ] && [ ! -f "$D/code" ] && [ $i -lt ${n} ]; do ${NAP("0.1")}; i=$((i+1)); done`;
+  await box
+    .exec(
+      `D=${shq(dirOf(id))}; [ -d "$D" ] || exit 0; [ -f "$D/code" ] && exit 0; : > "$D/kill"; ` +
+        `i=0; while [ ! -f "$D/code" ] && [ ! -f "$D/kill.ack" ] && [ $i -lt 15 ]; do ${NAP("0.1")}; i=$((i+1)); done; ` +
+        `if [ -f "$D/kill.ack" ]; then ${until(40)}; else ${direct("TERM")}; ${until(20)}; [ -f "$D/code" ] || [ ! -d "$D" ] || { ${direct("KILL")}; }; fi; exit 0`,
+      { timeoutSeconds: 60 },
+    )
+    .catch(() => {});
 }
 
 /**
@@ -534,22 +574,7 @@ function follow(box: SpawnBox, id: string, opts: AttachOptions, stdin: boolean, 
     },
     async kill() {
       if (ended) return;
-      // Asked for with a file: the command's side signals the command (SIGTERM, SIGKILL two seconds later)
-      // and everything it started, and this waits for the exit code. Only when that side does not answer
-      // is the command signalled from here, which needs this call to see its processes.
-      // No "--" before a group: dash's kill does not take it, and with the signal named first a negative pid is a group in every sh.
-      const direct = (s: string) =>
-        `p=$(cat "$D/pid" 2> /dev/null); [ -n "$p" ] && { if [ -f "$D/group" ]; then kill -${s} "-$p"; else c=$(command -v pgrep > /dev/null 2>&1 && pgrep -P "$p"); kill -${s} "$p" $c; fi; } 2> /dev/null`;
-      const until = (n: number) => `i=0; while [ ! -f "$D/code" ] && [ $i -lt ${n} ]; do ${NAP("0.1")}; i=$((i+1)); done`;
-      await box
-        .exec(
-          D +
-            `[ -d "$D" ] || exit 0; [ -f "$D/code" ] && exit 0; : > "$D/kill"; ` +
-            `i=0; while [ ! -f "$D/code" ] && [ ! -f "$D/kill.ack" ] && [ $i -lt 15 ]; do ${NAP("0.1")}; i=$((i+1)); done; ` +
-            `if [ -f "$D/kill.ack" ]; then ${until(40)}; else ${direct("TERM")}; ${until(20)}; [ -f "$D/code" ] || { ${direct("KILL")}; }; fi; exit 0`,
-          { timeoutSeconds: 60 },
-        )
-        .catch(() => {});
+      await stopCommand(box, id);
     },
   };
 }

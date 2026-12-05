@@ -1,4 +1,4 @@
-import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderId, type ProviderProcess, type ProviderSandbox, type SandboxSpec, type StartOptions } from "../types.js";
+import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderId, type ProviderProcess, type ProviderSandbox, type ProviderTerminal, type ProviderTerminalOptions, type SandboxSpec, type StartOptions } from "../types.js";
 import { DEFAULT_EXEC_TIMEOUT_S, errorStatus, optionalImport, timeoutError, toBytes } from "../util.js";
 import type {
   ActionResult,
@@ -110,8 +110,16 @@ export interface E2BLikeSandbox {
     write(path: string, data: Uint8Array): Promise<unknown>;
     read(path: string, opts: { format: "bytes" }): Promise<Uint8Array>;
   };
+  /** The SDK's terminal module (`sandbox.pty`), where the SDK has one. */
+  pty?: {
+    create(opts: { cols: number; rows: number; onData: (data: Uint8Array) => void | Promise<void>; timeoutMs?: number }): Promise<{ pid: number; wait(): Promise<unknown> }>;
+    sendInput(pid: number, data: Uint8Array): Promise<void>;
+    kill(pid: number): Promise<boolean>;
+  };
   kill(): Promise<unknown>;
   pause(): Promise<unknown>;
+  /** Replaces the sandbox's lifetime: it ends this many milliseconds from now. */
+  setTimeout?(timeoutMs: number): Promise<unknown>;
 }
 
 /** A background command (the SDK's CommandHandle). */
@@ -130,11 +138,29 @@ export class E2BCompatBox implements ProviderSandbox {
   }
 
   readonly nativeId: string;
+  /** Present when the SDK has a terminal module. */
+  terminal?: (opts: ProviderTerminalOptions) => Promise<ProviderTerminal>;
   constructor(
     protected sbx: E2BLikeSandbox,
     protected provider: ProviderId = "e2b",
   ) {
     this.nativeId = sbx.sandboxId;
+    const pty = sbx.pty;
+    if (pty) {
+      this.terminal = async (o) => {
+        // No time limit: the SDK would close the terminal after a minute otherwise.
+        const handle = await pty.create({ cols: o.cols, rows: o.rows, onData: (data) => o.onData(data), timeoutMs: 0 });
+        void handle.wait().then(o.onClose, o.onClose);
+        // The API starts a shell, so the command is typed into it. The leading space keeps the line out of the shell's history.
+        await pty.sendInput(handle.pid, new TextEncoder().encode(` ${o.cmd}\n`));
+        return {
+          write: (data) => pty.sendInput(handle.pid, data),
+          close: async () => {
+            await pty.kill(handle.pid);
+          },
+        };
+      };
+    }
   }
 
   async exec(cmd: string, opts: ExecOptions = {}): Promise<ExecResult> {
@@ -196,6 +222,14 @@ export class E2BBox extends E2BCompatBox {
   /** Snapshot memory and disk. Sandbox.connect (router.get) resumes it. */
   async pause(): Promise<void> {
     await this.sbx.pause();
+  }
+
+  /** The SDK's setTimeout: the sandbox is ended that long from now (it can shorten or extend the lifetime). */
+  async endAfter(seconds: number): Promise<{ endsAt: Date }> {
+    if (typeof this.sbx.setTimeout !== "function") throw new ProviderError(this.provider, "this SDK has no setTimeout");
+    const ms = Math.max(1000, Math.round(seconds * 1000));
+    await this.sbx.setTimeout(ms);
+    return { endsAt: new Date(Date.now() + ms) };
   }
 }
 

@@ -168,6 +168,26 @@ export interface SandboxProcess extends ProviderProcess {
   readonly id: string;
 }
 
+/** What the router asks of a provider's own terminal API: run one command on a terminal and carry its bytes. */
+export interface ProviderTerminalOptions {
+  /** A shell command line. Where the API always starts a shell, it is typed into that shell. */
+  cmd: string;
+  cols: number;
+  rows: number;
+  /** Called with what the terminal prints, raw and in order. */
+  onData(bytes: Uint8Array): void;
+  /** Called once the terminal has ended or its connection is lost. */
+  onClose(): void;
+}
+
+/** A provider's terminal, open. */
+export interface ProviderTerminal {
+  /** Type these bytes into the terminal. */
+  write(data: Uint8Array): Promise<void>;
+  /** Close the connection and stop what runs on the terminal. */
+  close(): Promise<void>;
+}
+
 /** A live sandbox as one provider sees it. Adapters implement this. */
 export interface ProviderSandbox {
   readonly nativeId: string;
@@ -186,6 +206,30 @@ export interface ProviderSandbox {
   url?(port: number): string | Promise<string>;
   /** Present on adapters with the "background" capability. */
   start?(cmd: string, opts?: StartOptions): Promise<ProviderProcess>;
+  /**
+   * Present on adapters whose provider has a terminal (PTY) API of its own. `sbx.terminal()` uses it
+   * as a faster way to carry the terminal's bytes, and works without it.
+   */
+  terminal?(opts: ProviderTerminalOptions): Promise<ProviderTerminal>;
+  /**
+   * Present where the provider itself issues a link to a port that only its holder can open, that
+   * stops working at the expiry, and that works when clicked (the secret is in the URL, not a header).
+   */
+  privateUrl?(
+    port: number,
+    expiresInSeconds: number,
+  ): Promise<{
+    url: string;
+    expiresAt: Date;
+    /** "interface": the provider connects to the sandbox's network interface, so an app listening on 127.0.0.1 only is not reached. */
+    reaches?: "interface";
+    revoke(): Promise<void>;
+  }>;
+  /**
+   * Present where the provider can be told, after create, to end the sandbox by itself: `seconds`
+   * from now, with no client alive. Returns when it will end (providers round to their own steps).
+   */
+  endAfter?(seconds: number): Promise<{ endsAt: Date }>;
 }
 
 export interface Provider {

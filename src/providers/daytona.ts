@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderProcess, type ProviderSandbox, type SandboxSpec, type StartOptions } from "../types.js";
+import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderProcess, type ProviderSandbox, type ProviderTerminal, type ProviderTerminalOptions, type SandboxSpec, type StartOptions } from "../types.js";
 import { DEFAULT_EXEC_TIMEOUT_S, errorStatus, optionalImport, timeoutError, toBytes, wrapCommand } from "../util.js";
 import type {
   ActionResult,
@@ -229,9 +229,49 @@ class DaytonaBox implements ProviderSandbox {
     }
   }
 
+  /** Daytona's own terminal sessions (`process.createPty`), over a WebSocket. */
+  async terminal(o: ProviderTerminalOptions): Promise<ProviderTerminal> {
+    const handle = await this.sbx.process.createPty({ id: `sr-${randomUUID().slice(0, 12)}`, cols: o.cols, rows: o.rows, onData: (data) => o.onData(data) });
+    try {
+      await handle.waitForConnection();
+      void handle.wait().then(o.onClose, o.onClose);
+      // The session starts a shell, so the command is typed into it.
+      await handle.sendInput(` ${o.cmd}\n`);
+    } catch (err) {
+      await handle.kill().catch(() => {});
+      throw new ProviderError("daytona", err instanceof Error ? err.message : String(err), errorStatus(err));
+    }
+    return {
+      write: (data) => handle.sendInput(data),
+      close: async () => {
+        await handle.kill().catch(() => {});
+        await handle.disconnect().catch(() => {});
+      },
+    };
+  }
+
   async url(port: number): Promise<string> {
     // A port-scoped signed URL works in a browser without revealing a sandbox-wide preview token.
     return (await this.sbx.getSignedPreviewUrl(port, 3600)).url;
+  }
+
+  /** A signed preview URL: the token is in the host name, it expires, and expireSignedPreviewUrl ends it early. */
+  async privateUrl(port: number, expiresInSeconds: number): Promise<{ url: string; expiresAt: Date; revoke(): Promise<void> }> {
+    const signed = await this.sbx.getSignedPreviewUrl(port, expiresInSeconds);
+    return {
+      url: signed.url,
+      expiresAt: new Date(Date.now() + expiresInSeconds * 1000),
+      revoke: async () => {
+        await this.sbx.expireSignedPreviewUrl(port, signed.token);
+      },
+    };
+  }
+
+  /** Daytona's TTL: the sandbox is destroyed that many whole minutes from now, whatever state it is in. */
+  async endAfter(seconds: number): Promise<{ endsAt: Date }> {
+    const minutes = Math.max(1, Math.ceil(seconds / 60));
+    await this.sbx.setTtl(minutes);
+    return { endsAt: new Date(Date.now() + minutes * 60_000) };
   }
 
   async start(cmd: string, opts: StartOptions = {}): Promise<ProviderProcess> {
