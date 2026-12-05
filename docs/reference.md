@@ -506,7 +506,7 @@ Checked on real accounts on 2026-12-04, each provider's default image, with one 
 | Sail | exec | | python3 | pass | 425 ms (682 ms in an earlier run) |
 | Agent37 | exec | | python3 | pass | 514 ms (681 ms in an earlier run) |
 
-The other ways to hold the pty were checked the same day in one Debian 13 sandbox (on Modal) by hiding tools from `PATH`: `script` (util-linux 2.41) with Perl, `script` with GNU `env`, `socat`, and Perl's `IO::Pty` all passed tty, size, resize, Ctrl-C, exit code and kill. `script` with none of Perl, GNU `env` and Node passed all but Ctrl-C, as described above. Daytona and Maritime were run once more on 2026-12-05 with the code as released, and passed.
+The other ways to hold the pty were checked the same day in one Debian 13 sandbox (on Modal) by hiding tools from `PATH`: `script` (util-linux 2.41) with Perl, `script` with GNU `env`, `socat`, and Perl's `IO::Pty` all passed tty, size, resize, Ctrl-C, exit code and kill. `script` with none of Perl, GNU `env` and Node passed all but Ctrl-C, as described above. Daytona and Maritime were run once more on 2026-12-05 with the final code, and passed.
 
 From a shell, `sandboxrouter terminal` joins your own terminal to one in a sandbox: keys go in as typed, a window resize is passed on, and your terminal is put back as it was at the end.
 
