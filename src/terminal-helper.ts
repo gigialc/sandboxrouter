@@ -7,7 +7,7 @@ import { NAP } from "./spawn.js";
  */
 
 /** What the relay prints once its own terminal is raw: everything after it is frames. No command line can echo it. */
-export const RELAY_MARK = new Uint8Array([0x1e, 0x1d, 0x73, 0x72, 0x2d, 0x72, 0x65, 0x6c, 0x61, 0x79, 0x1d, 0x1e]);
+export const RELAY_MARK: Uint8Array = new Uint8Array([0x1e, 0x1d, 0x73, 0x72, 0x2d, 0x72, 0x65, 0x6c, 0x61, 0x79, 0x1d, 0x1e]);
 
 /** Ways to get a pseudo-terminal, in order of preference. */
 export const PTY_METHODS = ["python3", "python", "script", "socat", "perl"] as const;
