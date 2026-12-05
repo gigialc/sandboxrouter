@@ -4,6 +4,8 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+## 0.21.0 (2026-12-05)
+
 ### Added
 - **Private, expiring preview links: `sbx.previewUrl(port, { expiresInSeconds })`.** It returns `{ url, expiresAt, via, token?, warnings, revoke() }`: a link only its holder can open, that stops working. On Daytona and Blaxel the provider issues it (`via: "native"`). On other providers with port URLs a small proxy, the gate, is started inside the sandbox in front of the app (`via: "gate"`): it forwards to `127.0.0.1:<port>` only for requests carrying the link's token and refuses everything after the expiry. It runs on `node` or `python3`, whichever the image has, with nothing installed, and passes streamed responses and WebSockets through. The gate cannot close the provider's own URL for the app's port: bind the app to `127.0.0.1`, and where ports are named at create leave the app's port out. `warnings` says when the app is reachable around the gate. `sbx.url(port)` is unchanged. The reference has what was checked on each provider.
 - **`sbx.linger(seconds)`: keep a sandbox a little longer, then have it end by itself.** The result states `endsAt` and `enforcedBy`: `"provider"` (E2B, Novita, OpenScale, Daytona, Blaxel: the provider is given the new lifetime), `"sandbox"` (Modal, Cloudflare: a command inside ends it), `"create-timeout"` (nothing could be changed, the lifetime from create still applies) or `"none"`. Preview links stop at the same time.
@@ -13,6 +15,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 - **`sandboxrouter terminal [<provider:id>]`.** Joins your terminal to one in a sandbox (raw keys, resize, your terminal restored at the end). Without an id it starts a sandbox and kills it when you leave; Ctrl-] lets go of a terminal and `--attach` comes back to it.
 - **`provideModule(name, module)`: provider packages in a program built into one file.** The router loads each provider's package by name at run time, which a compiled or bundled program (`bun build --compile`, esbuild) cannot do: the package is not in the file. Import it yourself and pass it in, e.g. `provideModule("e2b", await import("e2b"))`, and the adapters use that. The missing-package error now says so.
 - **Adapters can offer `terminal(opts)`.** An optional method on `ProviderSandbox` for providers with a terminal API: it runs one command on the provider's terminal and carries its bytes.
+
+### Changed
+- **`recommend()` ranks only providers measured at the same size.** Providers are compared at the size most of them ran at (`comparisonSize`). One measured at another size is listed after them with `otherSize: true` and no rank, and the summary says so, where it used to be ranked against the rest.
 
 ### Fixed
 - **`kill()` on a spawned command no longer waits four seconds** when `wait()` had already read the result and removed the command's files.
