@@ -4,6 +4,11 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+## 0.21.1 (2026-12-05)
+
+### Added
+- **`publicPorts: true` in the spec: open one sandbox's port URLs on a locked E2B project.** An E2B project can require its traffic access token on every sandbox URL; `url(port)` then rejects, because a plain link would answer 403. `router.create({ publicPorts: true })` asks E2B for public URLs for that sandbox only. Without it the project's default still applies, and the error now names the option. Other providers ignore it, and it does not narrow routing.
+
 ## 0.21.0 (2026-12-05)
 
 ### Added
