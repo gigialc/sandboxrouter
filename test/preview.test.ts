@@ -376,7 +376,8 @@ describe("previewUrl", () => {
     const bare = await sandbox();
     // Only the basic tools: no node, no python3.
     bare.box.path = "/bin:/usr/bin:/nonexistent";
-    const has = await bare.sbx.exec("command -v node python3; exit 0");
+    // One at a time: dash's `command -v` looks at its first name only.
+    const has = await bare.sbx.exec("for t in node python3; do command -v $t; done; exit 0");
     if (has.stdout.trim() === "") {
       await expect(bare.sbx.previewUrl(3000)).rejects.toMatchObject({ code: "unsupported", message: expect.stringMatching(/needs node or python3.*neither/) });
     } else if (!has.stdout.includes("node")) {
