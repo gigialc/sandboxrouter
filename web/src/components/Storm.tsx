@@ -1166,7 +1166,7 @@ export function Storm({ towers, modes, providerCount, measuredOn, nav }: { tower
             <code className="border border-[#f4e6c8]/30 bg-[#0c0a09]/50 px-3 py-2.5 font-mono text-[12.5px] select-text">npm i @sandboxrouter/sdk</code>
           </div>
           <p className="mt-6 text-[12px] text-[#f4e6c8]/45">
-            {providerCount} providers, {towers.length} timed on real accounts ({measuredOn})
+            {providerCount} providers, {towers.length} with start times measured from one location ({measuredOn})
           </p>
         </div>
       </div>

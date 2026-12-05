@@ -46,7 +46,7 @@
     "ok": 1000,
     "poolSize": 12,
     "wallMs": 63772,
-    "standaloneProviders": 2,
+    "standaloneProviders": 0,
     "byProvider": [
       {
         "provider": "cloudflare",
@@ -115,14 +115,10 @@
         "spilledIn": 0
       }
     ],
-    "bestSingle": {
-      "provider": "cloudflare",
-      "name": "Cloudflare Sandbox",
-      "ok": 637
-    }
+    "bestSingle": null
   },
   "version": "0.20.1",
-  "generatedAt": "2026-12-04T16:31:31.014Z",
+  "generatedAt": "2026-12-04T21:59:28.336Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -198,7 +194,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": {
         "ratio": 0.998,
@@ -208,7 +205,11 @@
       "prices": {
         "1x2": {
           "usd": 0.0065,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.0065,
@@ -367,7 +368,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -465,7 +467,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -633,7 +636,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18",
+        "checked": "2026-11-18"
       },
       "billedVsList": null,
       "computers": [],
@@ -736,7 +740,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -836,14 +841,22 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-14)"
+        "label": "passed, last checked 2026-11-14; changed in 0.17.0, not re-checked",
+        "checked": "2026-11-14",
+        "changedSince": [
+          "0.17.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],
       "prices": {
         "1x2": {
           "usd": 0.018,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.018,
@@ -931,22 +944,35 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
       "prices": {
         "1x2": {
           "usd": 0.126,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 1,
+            "memoryGb": 6
+          }
         },
         "2x4": {
           "usd": 0.216,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 8
+          }
         },
         "4x8": {
           "usd": 0.396,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 4,
+            "memoryGb": 12
+          }
         },
         "8x16": {
           "usd": 0.396,
@@ -1005,7 +1031,11 @@
       "prices": {
         "1x2": {
           "usd": 0.1486,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.1486,
@@ -1025,7 +1055,11 @@
         },
         "32x128": {
           "usd": 4.7552,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 64,
+            "memoryGb": 128
+          }
         }
       }
     },
@@ -1094,7 +1128,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13; changed in 0.18.0, not re-checked",
+        "checked": "2026-11-13",
+        "changedSince": [
+          "0.18.0"
+        ]
       },
       "billedVsList": null,
       "computers": [
@@ -1311,7 +1349,11 @@
       "prices": {
         "1x2": {
           "usd": 0.107,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 2
+          }
         },
         "2x4": {
           "usd": 0.126,
@@ -1323,7 +1365,11 @@
         },
         "8x16": {
           "usd": 1.008,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 16,
+            "memoryGb": 32
+          }
         },
         "16x32": {
           "usd": 1.008,
@@ -1391,7 +1437,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -1445,7 +1492,7 @@
       "pricing": {
         "vcpuHour": 0.0504,
         "gbHour": 0.0162,
-        "note": "per second; free Hobby tier ($100 one-time credit, 1-hour sessions, 20 at once); Pro $150/mo for longer sessions",
+        "note": "per second; free Hobby tier ($100 one-time credit, 1-hour sessions, 10 at once); Pro $150/mo for longer sessions",
         "source": "https://e2b.dev/pricing",
         "checked": "2026-11-04"
       },
@@ -1487,7 +1534,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [
@@ -1650,7 +1698,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -1745,14 +1794,19 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
       "prices": {
         "1x2": {
           "usd": 0.1336,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.1336,
@@ -1844,7 +1898,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18",
+        "checked": "2026-11-18"
       },
       "billedVsList": null,
       "computers": [],
@@ -1989,7 +2044,11 @@
       "prices": {
         "1x2": {
           "usd": 0.017,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.017,
@@ -2062,27 +2121,51 @@
       "prices": {
         "1x2": {
           "usd": 0.0288,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 2
+          }
         },
         "2x4": {
           "usd": 0.0576,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 4,
+            "memoryGb": 4
+          }
         },
         "4x8": {
           "usd": 0.1152,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 8,
+            "memoryGb": 8
+          }
         },
         "8x16": {
           "usd": 0.2304,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 16,
+            "memoryGb": 16
+          }
         },
         "16x32": {
           "usd": 0.4608,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 24,
+            "memoryGb": 32
+          }
         },
         "32x128": {
           "usd": 1.8432,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 40,
+            "memoryGb": 128
+          }
         }
       }
     },
@@ -2219,7 +2302,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [
@@ -2319,7 +2403,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -2409,7 +2494,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18",
+        "checked": "2026-11-18"
       },
       "billedVsList": null,
       "computers": [],
@@ -2501,7 +2587,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-18)"
+        "label": "passed, last checked 2026-11-18; changed in 0.18.0, not re-checked",
+        "checked": "2026-11-18",
+        "changedSince": [
+          "0.18.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],
@@ -2597,7 +2687,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13; changed in 0.18.0, not re-checked",
+        "checked": "2026-11-13",
+        "changedSince": [
+          "0.18.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],
@@ -2694,7 +2788,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
@@ -2922,7 +3017,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-14)"
+        "label": "passed, last checked 2026-11-14",
+        "checked": "2026-11-14"
       },
       "billedVsList": null,
       "computers": [],
@@ -3018,14 +3114,19 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13",
+        "checked": "2026-11-13"
       },
       "billedVsList": null,
       "computers": [],
       "prices": {
         "1x2": {
           "usd": 0.1656,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.1656,
@@ -3109,7 +3210,8 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-14)"
+        "label": "passed, last checked 2026-11-14",
+        "checked": "2026-11-14"
       },
       "billedVsList": null,
       "computers": [],
@@ -3178,7 +3280,11 @@
       "prices": {
         "1x2": {
           "usd": 0.2,
-          "unfit": null
+          "unfit": null,
+          "billedAs": {
+            "vcpu": 2,
+            "memoryGb": 4
+          }
         },
         "2x4": {
           "usd": 0.2,
@@ -3272,7 +3378,11 @@
       },
       "live": {
         "status": "passed",
-        "label": "passed (2026-11-13)"
+        "label": "passed, last checked 2026-11-13; changed in 0.20.0, not re-checked",
+        "checked": "2026-11-13",
+        "changedSince": [
+          "0.20.0"
+        ]
       },
       "billedVsList": null,
       "computers": [],
@@ -8548,84 +8658,20 @@
             "vcpu": 2,
             "memoryGb": 4
           }
-        },
+        }
+      ],
+      "notTested": [
         {
           "provider": "lambda",
-          "n": 10,
-          "ok": 2,
-          "limited": 8,
-          "p50Ms": 3077,
-          "p95Ms": 4545,
-          "p99Ms": 4545,
-          "wallMs": 4545,
-          "usd": 0.00056,
-          "name": "AWS Lambda MicroVMs",
-          "measuredAt": "2026-11-17T18:33:05.397Z",
-          "label": "home-eu",
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          }
+          "name": "AWS Lambda MicroVMs"
         },
         {
           "provider": "boat",
-          "n": 10,
-          "ok": 0,
-          "limited": 10,
-          "wallMs": 1694,
-          "name": "Boat",
-          "measuredAt": "2026-11-17T18:33:05.397Z",
-          "label": "home-eu",
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          }
+          "name": "Boat"
         },
         {
           "provider": "superserve",
-          "n": 10,
-          "ok": 0,
-          "limited": 10,
-          "wallMs": 3573,
-          "name": "Superserve",
-          "measuredAt": "2026-11-17T18:33:05.397Z",
-          "label": "home-eu",
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "rl-10",
-      "n": 10,
-      "job": "rl",
-      "title": "Quick Python runs",
-      "blurb": "10 sandboxes at once, each running the 1 to 2 second Python job, like a batch of code-interpreter calls.",
-      "rows": [
-        {
-          "provider": "maritime",
-          "n": 10,
-          "ok": 10,
-          "limited": 0,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 0,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 2722,
-          "p95Ms": 3075,
-          "p99Ms": 3075,
-          "wallMs": 5792,
-          "jobP50Ms": 2072,
-          "usd": 0.00033,
-          "name": "Maritime",
-          "measuredAt": "2026-11-17T23:49:19.260Z",
-          "label": "home-eu"
+          "name": "Superserve"
         }
       ]
     },
@@ -8785,182 +8831,40 @@
           "name": "Modal",
           "measuredAt": "2026-12-04T16:09:40.651Z",
           "label": "home-eu"
-        },
-        {
-          "provider": "vercel",
-          "n": 100,
-          "ok": 81,
-          "limited": 19,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 19,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 2263,
-          "p95Ms": 3662,
-          "p99Ms": 6232,
-          "wallMs": 6274,
-          "usd": 0.46008,
-          "name": "Vercel Sandbox",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
-        },
-        {
-          "provider": "maritime",
-          "n": 100,
-          "ok": 65,
-          "limited": 35,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 35,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 9687,
-          "p95Ms": 14118,
-          "p99Ms": 14166,
-          "wallMs": 14977,
-          "usd": 0.004192,
-          "name": "Maritime",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
-        },
-        {
-          "provider": "e2b",
-          "n": 100,
-          "ok": 43,
-          "limited": 57,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 0.5
-          },
-          "createFailures": 57,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 8799,
-          "p95Ms": 9893,
-          "p99Ms": 10042,
-          "wallMs": 10042,
-          "usd": 0.011374,
-          "name": "E2B",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
-        },
-        {
-          "provider": "freestyle",
-          "n": 100,
-          "ok": 40,
-          "limited": 60,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 60,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 2272,
-          "p95Ms": 2419,
-          "p99Ms": 2677,
-          "wallMs": 2677,
-          "usd": 0.004454,
-          "name": "Freestyle",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
-        },
+        }
+      ],
+      "notTested": [
         {
           "provider": "agent37",
-          "n": 100,
-          "ok": 40,
-          "limited": 60,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 60,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 5038,
-          "p95Ms": 6471,
-          "p99Ms": 6614,
-          "wallMs": 6614,
-          "usd": 0.004338,
-          "name": "Agent37",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
-        },
-        {
-          "provider": "boat",
-          "n": 100,
-          "ok": 12,
-          "limited": 88,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 88,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 3036,
-          "p95Ms": 3520,
-          "p99Ms": 3520,
-          "wallMs": 5773,
-          "usd": 0.00022,
-          "name": "Boat",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
-        },
-        {
-          "provider": "daytona",
-          "n": 100,
-          "ok": 10,
-          "limited": 90,
-          "size": {
-            "vcpu": 1,
-            "memoryGb": 1
-          },
-          "createFailures": 90,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 1794,
-          "p95Ms": 1900,
-          "p99Ms": 1900,
-          "wallMs": 1900,
-          "usd": 0.00037,
-          "name": "Daytona",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
+          "name": "Agent37"
         },
         {
           "provider": "lambda",
-          "n": 100,
-          "ok": 2,
-          "limited": 98,
-          "size": {
-            "vcpu": 2,
-            "memoryGb": 4
-          },
-          "createFailures": 98,
-          "commandFailures": 0,
-          "taskFailures": 0,
-          "cleanupFailures": 0,
-          "p50Ms": 4428,
-          "p95Ms": 4565,
-          "p99Ms": 4565,
-          "wallMs": 4565,
-          "usd": 0.000701,
-          "name": "AWS Lambda MicroVMs",
-          "measuredAt": "2026-12-04T16:09:40.651Z",
-          "label": "home-eu"
+          "name": "AWS Lambda MicroVMs"
+        },
+        {
+          "provider": "boat",
+          "name": "Boat"
+        },
+        {
+          "provider": "daytona",
+          "name": "Daytona"
+        },
+        {
+          "provider": "e2b",
+          "name": "E2B"
+        },
+        {
+          "provider": "freestyle",
+          "name": "Freestyle"
+        },
+        {
+          "provider": "maritime",
+          "name": "Maritime"
+        },
+        {
+          "provider": "vercel",
+          "name": "Vercel Sandbox"
         }
       ]
     }

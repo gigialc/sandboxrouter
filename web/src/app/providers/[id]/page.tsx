@@ -6,7 +6,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "@/components/code";
 import { time } from "@/components/results";
-import { CAPABILITY_LABEL, NPM, OWN_IMAGE_NOTE, PACKAGE, provider, REPO, REPO_PUBLIC, shapeLabel, site, usd } from "@/lib/site";
+import { ONE_LOCATION } from "@/lib/measured";
+import { CAPABILITY_LABEL, NPM, OWN_IMAGE_NOTE, billedAsNote, PACKAGE, PROVIDER_DISCLOSURE, provider, REPO, REPO_PUBLIC, shapeLabel, site, usd } from "@/lib/site";
 
 const billDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
 
@@ -41,7 +42,8 @@ await sbx.kill();`;
   const streamed = p.check?.steps["exec: streaming"];
   const execLabel = streamed === "pass" ? "Exec + streaming" : streamed === "info" ? "Exec (output arrives at the end)" : "Exec";
 
-  const lb = site.leaderboard.find((r) => r.provider === p.id);
+  // No start measurement when a quota or rate limit refused every request: treated as not measured yet.
+  const lb = site.leaderboard.find((r) => r.provider === p.id && r.runs > 0);
   // Newest first, so every provider's facts come from its newest run that has them.
   const costs = site.costRuns.filter((r) => r.provider === p.id).sort((a, b) => b.date.localeCompare(a.date));
   // The newest run that measured the sandbox's resources, for every provider.
@@ -58,7 +60,7 @@ await sbx.kill();`;
   const credit = (by: string | null) => (by ? ` by @${by}` : "");
   const facts: [string, string, string][] = [];
   if (p.check) {
-    facts.push(["Real-account check", `${p.check.passed} / ${total} steps`, `${p.check.date.slice(0, 10)}${credit(p.check.by)}`]);
+    facts.push(["Real-account check", `${p.check.passed} / ${total} steps`, `last checked ${p.check.date.slice(0, 10)}${credit(p.check.by)}`]);
   }
   if (!hidden && lb) {
     if (lb.medianCreateMs !== undefined) {
@@ -68,7 +70,7 @@ await sbx.kill();`;
         `${lb.size.vcpu} vCPU / ${lb.size.memoryGb} GB · ${lb.runs} requests · ${lb.measuredAt.slice(0, 10)}`,
       ]);
     }
-    if (lb.runs > 0) facts.push(["Ready", `${Math.round(lb.successRate * 100)}%`, "Excluding recorded limit refusals"]);
+    if (lb.runs > 0) facts.push(["Ready", `${Math.round(lb.successRate * 100)}%`, `of ${lb.runs} requests`]);
   }
   if (!hidden && size && sizeRun) {
     const onDefault = p.defaultSize && size.vcpu === p.defaultSize.vcpu && size.memoryGb === p.defaultSize.memoryGb;
@@ -149,6 +151,7 @@ await sbx.kill();`;
                   <td className="py-2.5 text-ink-2 tnum">
                     {shapeLabel(s)}
                     {p.prices[s].ownImage && <span className="block text-[12px] text-muted">{OWN_IMAGE_NOTE}</span>}
+                    {!p.prices[s].unfit && p.prices[s].billedAs && <span className="block text-[12px] text-muted">{billedAsNote(p.prices[s].billedAs)}</span>}
                   </td>
                   <td className="py-2.5 text-right align-top font-mono tnum">
                     {p.prices[s].unfit ? (
@@ -214,7 +217,12 @@ await sbx.kill();`;
 
       {!p.local && (
         <section className="mt-12">
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Measured on real accounts</h2>
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">What we measured</h2>
+          {facts.length > 0 && (
+            <p className="mt-3 max-w-2xl text-[13px] text-muted">
+              Run from {ONE_LOCATION}. Each figure shows its own date and how many requests are behind it.
+            </p>
+          )}
           {facts.length > 0 && (
             <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-px border border-line bg-line">
               {facts.map(([k, v, sub]) => (
@@ -227,9 +235,6 @@ await sbx.kill();`;
             </dl>
           )}
           {gaps.length > 0 && <p className="mt-4 max-w-2xl text-[13px] text-muted">Awaiting results for {gaps.join(", ")}.</p>}
-          {!hidden && lb?.runs === 0 && (
-            <p className="mt-3 max-w-2xl text-[13px] text-muted">All startup requests were refused by the test account limit.</p>
-          )}
           {!hidden && noBillingApi && !usage && (
             <p className="mt-3 max-w-2xl text-[13px] text-muted">The cost run had no billing API to query. A provider dashboard or invoice can supply usage charges.</p>
           )}
@@ -264,8 +269,11 @@ await sbx.kill();`;
         <section className="mt-12">
           <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Real-account check, step by step</h2>
             <p className="mt-4 text-[13px] text-ink-2">
-              {p.check.passed} of {total} steps passed on a real account, {p.check.date.slice(0, 10)} (v{p.check.version})
+              {p.check.passed} of {total} steps passed on a real account when last checked, {p.check.date.slice(0, 10)} (v{p.check.version})
               {credit(p.check.by)}.
+              {p.live.changedSince?.length
+                ? ` sandboxRouter's ${p.name} integration changed in ${p.live.changedSince.map((v) => `v${v}`).join(", ")}, after this check, and the check has not been run again since: these results describe the older version.`
+                : ""}
             </p>
             <ul className="mt-3 grid gap-x-10 text-[13px] sm:grid-cols-2">
               {site.checkSteps.map((step) => {
@@ -292,7 +300,8 @@ await sbx.kill();`;
       </div>
 
       <p className="mt-10 max-w-2xl text-[13px] leading-6 text-muted">
-        sandboxRouter isn&apos;t affiliated with {p.name}. Prices come from its public pricing page and results from our own runs.
+        {/* TODO(owner-approve): PROVIDER_DISCLOSURE (lib/site.ts) holds proposed wording for Maritime, pending the owner's approval. */}
+        {PROVIDER_DISCLOSURE[p.id] ?? <>sandboxRouter isn&apos;t affiliated with {p.name}.</>} Prices come from its public pricing page and results from our own runs.
         Something wrong or out of date?{" "}
         <a
           href={`${REPO}/issues/new?title=${encodeURIComponent(`Correction: ${p.name}`)}&labels=correction&body=${encodeURIComponent(`What's wrong on https://www.sandboxrouter.ai/providers/${p.id}, and a link to the source:\n\n`)}`}

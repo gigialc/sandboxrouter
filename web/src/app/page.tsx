@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import published from "@/data/published.json";
 import { recommend, type PublishedData, type RecPriority } from "@/lib/recommend";
+import { span } from "@/lib/measured";
 import { HOSTED_PUBLIC, HOSTED_URL, REPO, REPO_PUBLIC, site } from "@/lib/site";
 import { HomeContent } from "@/components/HomeContent";
 import { Storm, type StormMode, type StormNav, type StormTower } from "@/components/Storm";
@@ -36,7 +37,7 @@ export default function Home() {
       {createElement(
         "storm-scene",
         { style: { display: "block" } },
-        <Storm towers={towers} modes={modes} providerCount={cloud} measuredOn={DATA.dataThrough.slice(0, 10)} nav={nav} />,
+        <Storm towers={towers} modes={modes} providerCount={cloud} measuredOn={span(Object.values(DATA.start).map((s) => s.measuredAt))} nav={nav} />,
       )}
       <HomeContent />
     </>

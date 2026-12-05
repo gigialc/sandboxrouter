@@ -15,9 +15,10 @@ import { TaskTable } from "@/components/TaskTable";
 import { UseCaseTable } from "@/components/UseCaseTable";
 import { ConditionalStartFeeNote, hasStartFee } from "@/components/ConditionalStartFeeNote";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, barMax, perHour, time } from "@/components/results";
-import { REPO, site } from "@/lib/site";
+import { ONE_LOCATION, range, span } from "@/lib/measured";
+import { OTHER_SIZE_FOOTNOTE, OTHER_SIZE_NOTE, REPO, isStandardSize, rankSameSize, site } from "@/lib/site";
 
-const description = "Compare sandbox startup and job times, estimated costs, and bills from real provider accounts.";
+const description = "Sandbox startup and job times and estimated costs, measured from one test machine, with the dates and run counts beside each table.";
 export const metadata: Metadata = {
   alternates: pageAlternates("/benchmarks"),
   title: "Benchmarks",
@@ -42,20 +43,21 @@ function Section({ id, title, how, children, line }: { id: string; title: string
   );
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-
 export default function BenchmarksPage() {
-  const rows = site.leaderboard;
+  // A provider every one of whose requests a quota or rate limit refused has no start measurement: not listed.
+  const rows = site.leaderboard.filter((r) => r.runs > 0);
   const timedStarts = rows.filter((r) => r.medianCreateMs !== undefined);
-  const latestStart = timedStarts.map((r) => r.measuredAt).sort().at(-1);
-  const maxCreate = barMax(rows.map((r) => r.medianCreateMs ?? 0));
+  const maxCreate = barMax(rows.filter((r) => isStandardSize(r.size)).map((r) => r.medianCreateMs ?? 0));
   // Delete timing started later than create timing: the column appears once a report has it.
   const timedDeletes = rows.some((r) => r.medianKillMs !== undefined);
 
   return (
     <div className="px-5 sm:px-10 pt-14">
       <PageHeader kicker="Benchmarks" title="What each sandbox costs, and how it performs">
-        Results from real provider accounts. Prices are estimates unless marked as provider billing data.
+        Each provider was called through its own API from {ONE_LOCATION}, a few runs per job. Every table says when it was
+        measured and how many runs are behind each row; they were not all measured on the same day. Costs are published prices
+        applied to the measured times, not amounts from bills.{" "}
+        <Link href="/methodology#samples" className="underline underline-offset-4 decoration-line-2 hover:decoration-ink">How much data is behind each table</Link>.
         <span className="mt-3 block text-[13px] text-muted">
           Older workload reports are in the{" "}
           <a href={`${REPO}/tree/e1a17220f875b6911a85bb8d8c9913ddeff1bf29/results`} className="underline underline-offset-4">
@@ -134,7 +136,7 @@ export default function BenchmarksPage() {
         id="speed"
         title="Start time"
         how="speed"
-        line={`${timedStarts.length} providers with a create timing${latestStart ? `, latest included timing ${day(latestStart)}` : ""}. Create response and command round trip are measured separately.`}
+        line={`${timedStarts.length} providers with a create timing, measured ${span(timedStarts.map((r) => r.measuredAt))}: ${range(timedStarts.map((r) => r.runs))} requests each, one at a time, with the count under each name. Create response and command round trip are measured separately.`}
       >
 
       <ResultTable
@@ -142,24 +144,26 @@ export default function BenchmarksPage() {
           { label: "Median create" },
           { label: "Command", className: "hidden sm:table-cell" },
           ...(timedDeletes ? [{ label: "Delete", className: "hidden sm:table-cell" }] : []),
-          { label: "Ready, excluding limit refusals", className: "hidden md:table-cell" },
+          { label: "Ready", className: "hidden md:table-cell" },
           { label: "Per hour" },
         ]}
       >
-        {rows.map((r, i) => (
+        {rankSameSize(rows).map(({ row: r, rank }) => (
           <ResultRow
             key={r.provider}
-            rank={r.medianCreateMs === undefined ? 0 : i + 1}
+            rank={r.medianCreateMs === undefined ? 0 : rank}
+            dim={!rank}
             id={r.provider}
             name={r.name}
             notes={[
               r.size.vcpu !== 2 || r.size.memoryGb !== 4 ? `${r.size.vcpu} vCPU / ${r.size.memoryGb} GB` : "",
-              r.runs === 0 ? "All requests refused by the test account limit" : `${r.runs} requests excluding limit refusals`,
+              rank ? "" : OTHER_SIZE_NOTE,
+              `${r.runs} requests`,
               r.killWaitsUntilGone ? "Delete time includes waiting until the sandbox is gone" : "",
             ].filter(Boolean)}
           >
             {r.medianCreateMs === undefined ? <Num>—</Num> : (
-              <BarNum value={r.medianCreateMs} max={maxCreate} title={`${r.name}: median create response ${time(r.medianCreateMs)} across ${r.runs} requests excluding limit refusals, measured ${shortDay(r.measuredAt)}`}>
+              <BarNum value={r.medianCreateMs} max={maxCreate} title={`${r.name}: median create response ${time(r.medianCreateMs)} across ${r.runs} requests, measured ${shortDay(r.measuredAt)}`}>
                 {time(r.medianCreateMs)}
               </BarNum>
             )}
@@ -176,6 +180,7 @@ export default function BenchmarksPage() {
           </ResultRow>
         ))}
       </ResultTable>
+      {rows.some((r) => !isStandardSize(r.size)) && <Footnote>{OTHER_SIZE_FOOTNOTE.trim()}</Footnote>}
       {timedDeletes && (
         <Footnote>
           Delete is the time the delete call takes to return. Where a row says so, the router waits until the sandbox is gone, because that
@@ -249,9 +254,9 @@ export default function BenchmarksPage() {
 
           {
             id: "real-cost",
-            label: "Real bills",
+            label: "Usage records",
             content: (
-              <Section id="real-cost" title="Bills" how="bills" line="Compare the list estimate with metered sandbox usage and recorded hosted charges.">
+              <Section id="real-cost" title="Bills" how="bills" line="For single test sandboxes: the list estimate beside the usage the provider's billing API reported, and recorded hosted charges. Short runs, not invoices.">
                 <BillTable />
               </Section>
             ),

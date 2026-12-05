@@ -1,6 +1,7 @@
 import { benchmarksJson, callTool, DATA, llmsTxt, MCP_TOOLS, providersJson, ToolError } from "@/lib/agents";
 import { readPageMarkdown } from "@/lib/page-markdown";
 import { MARKDOWN, markdownPath, ORIGIN, publicPages } from "@/lib/public-pages";
+import { coverageSentence } from "@/lib/measured";
 import { site } from "@/lib/site";
 
 // A public, read-only MCP server (Streamable HTTP, stateless, JSON responses) over the published benchmarks:
@@ -43,7 +44,7 @@ async function handle(m: Msg, requestUrl: string) {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
         serverInfo: { name: "sandboxrouter-benchmarks", title: "sandboxRouter benchmarks", version: String(site.version) },
-        instructions: `Sandbox provider benchmarks measured on real accounts (data through ${DATA.dataThrough.slice(0, 10)}). Use recommend_provider to pick a provider for a job; costs and times are per successful run. Methodology: ${ORIGIN}/methodology`,
+        instructions: `Sandbox provider benchmarks. ${coverageSentence()}; every row carries its own measuredAt date and run count. Use recommend_provider to pick a provider for a job; costs and times are per successful run. Methodology: ${ORIGIN}/methodology`,
       });
     }
     case "ping":

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, Segmented, Toolbar, Txt, barMax, perHour, time } from "@/components/results";
 import { startFeeNote } from "@/components/ConditionalStartFeeNote";
-import { CAPABILITY_LABEL, DEFAULT_SHAPE, OWN_IMAGE_NOTE, ranked, shapeLabel, site, usd, type Shape } from "@/lib/site";
+import { CAPABILITY_LABEL, DEFAULT_SHAPE, OWN_IMAGE_NOTE, billedAsNote, ranked, shapeLabel, site, usd, type Shape } from "@/lib/site";
 
 const NEEDS = ["pause", "ports", "background", "gpu", "custom-image"] as const;
 
@@ -63,6 +63,7 @@ export function ProviderTable() {
             p.local ? "opt-in, runs on your machine" : "",
             p.access ? (p.access.status === "waitlist" ? "sign-up waitlisted" : "not taking new accounts") : "",
             price.ownImage ? OWN_IMAGE_NOTE : "",
+            price.unfit ? "" : billedAsNote(price.billedAs),
             price.ownImage && d ? `default image is ${defaultImage}` : "",
             p.local ? "" : startFeeNote(p.id),
             p.billing === "active-cpu" ? "CPU billed only while busy" : "",
@@ -91,18 +92,25 @@ export function ProviderTable() {
               )}
               <Num
                 className="hidden sm:table-cell"
-                title={start?.medianCreateMs ? `Median time for the create call to return, measured at ${start.size.vcpu} vCPU · ${start.size.memoryGb} GB` : undefined}
+                title={start?.medianCreateMs ? `Median time for the create call to return over ${start.runs} requests, measured at ${start.size.vcpu} vCPU · ${start.size.memoryGb} GB on ${start.measuredAt.slice(0, 10)}` : undefined}
               >
                 {start?.medianCreateMs ? time(start.medianCreateMs) : "—"}
                 {start?.medianCreateMs && startSize ? <span className="block font-sans text-[11px] text-muted">at {startSize}</span> : null}
+                {start?.medianCreateMs ? <span className="block font-sans text-[11px] text-muted">{start.runs} requests</span> : null}
               </Num>
               <Txt className="hidden md:table-cell" title={p.plan?.note}>
                 {p.planLabel}
               </Txt>
               <Txt className="hidden md:table-cell">
-                <span className={p.live.status === "passed" ? "text-ink" : "text-muted"}>
+                <span className={p.live.status === "passed" ? "text-ink" : "text-muted"} title={p.live.label}>
                   {p.live.status === "passed" ? "passed" : p.live.status === "failing" ? "failed last run" : "not yet"}
                 </span>
+                {p.live.checked && (
+                  <span className="block text-[11px] text-muted">
+                    last checked {p.live.checked}
+                    {p.live.changedSince?.length ? `; changed in ${p.live.changedSince.join(", ")}, not re-checked` : ""}
+                  </span>
+                )}
               </Txt>
               <Txt className="hidden lg:table-cell">{p.capabilities.map((c) => CAPABILITY_LABEL[c] ?? c).join(" · ") || "—"}</Txt>
             </ResultRow>
@@ -113,8 +121,10 @@ export function ProviderTable() {
       <Footnote>
         Cheapest first, open sign-ups before waitlisted ones; the router tries ones that passed on a real account first. ≤ means CPU is
         billed only while busy, so an idle sandbox costs less. Create call is the median time for the create request to return, one
-        request at a time; a size under it means it was measured at that size, not the one selected. &ldquo;Not yet&rdquo; means tested
-        against mocks only. The real-account filter lists hosted providers only, so local Docker is left out.{" "}
+        request at a time, over the number of requests shown under it (providers were not all timed the same number of times); a size
+        under it means it was measured at that size, not the one selected. &ldquo;Not yet&rdquo; means tested
+        against mocks only. A pass is dated: it says the adapter passed on the day shown, and a row says so when a later release changed
+        that provider&apos;s integration and the check has not been run again. The real-account filter lists hosted providers only, so local Docker is left out.{" "}
         <Link href="/docs#price-table" className="underline decoration-line-2 underline-offset-2 hover:text-ink">
           How to read this table
         </Link>

@@ -4,23 +4,34 @@
 //      node --import tsx scripts/readme-tables.ts --write   replace them in those files
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { withTodaysPrices, type PriceHistoryEntry } from "../src/price-index.js";
-import { CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, accessLabel, hourlyCost, listingOrder, planLabel, unfit } from "../src/catalog.js";
+import { CATALOG, DEFAULT_MEMORY_GB, DEFAULT_VCPU, accessLabel, planLabel, shortName, tablePrice } from "../src/catalog.js";
 import { CHECK_STEPS } from "../src/check.js";
 import { conformanceTable, liveStatus } from "../src/conformance.js";
 import { billedVsList } from "../src/cost.js";
 
 // The Prices table is for the router's default size, asked for explicitly.
 const SIZE = { vcpu: DEFAULT_VCPU, memoryGb: DEFAULT_MEMORY_GB };
-const rows = listingOrder(SIZE);
+// The same cells and the same order as the website's provider table (web/src/lib/site.ts `ranked`): providers
+// anyone can sign up for, cheapest first; then waitlisted or closed sign-ups; then ones that cannot run the size;
+// Docker last. Both come from tablePrice(), so the README cannot say "skipped" where the site shows a price.
+const cell = new Map(CATALOG.map((c) => [c.id, tablePrice(c.id, SIZE)]));
+const group = (c: (typeof CATALOG)[number]) => (c.local ? 3 : cell.get(c.id)!.unfit ? 2 : c.access ? 1 : 0);
+const rows = [...CATALOG].sort((a, b) => group(a) - group(b) || cell.get(a.id)!.usd - cell.get(b.id)!.usd || a.id.localeCompare(b.id));
 const order = new Map(rows.map((c, i) => [c.id, i]));
-const live = new Map(conformanceTable().map((r) => [r.provider, liveStatus(r)]));
+// With the changelog, a check older than a released change to its provider says so.
+const CHANGELOG = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8") : "";
+const live = new Map(conformanceTable().map((r) => [r.provider, liveStatus(r, CHANGELOG)]));
 
 // Billing fine print (per-provider notes) lives on each provider's page on the site, not here.
 const prices = ["| Provider | $/hr | Plan needed | Real-account check | Source |", "|---|---|---|---|---|"];
 for (const c of rows) {
-  const why = unfit(c.id, SIZE);
-  const cost = `$${hourlyCost(c.id, SIZE).toFixed(3)}`;
-  const price = c.local ? "free" : why ? `skipped (${why})` : c.billing === "active-cpu" ? `up to ${cost}` : cost;
+  const { usd, unfit: why, ownImage, billedAs: sold } = cell.get(c.id)!;
+  // What the reader must know about the number: it needs your own image, or it is for a bigger fixed size.
+  const d = c.defaultSize;
+  const note = ownImage && d ? ` (from your own image; the default image is ${d.vcpu} vCPU / ${d.memoryGb} GB)`
+    : sold ? ` (its ${sold.vcpu} vCPU / ${sold.memoryGb} GB size)` : "";
+  const cost = `$${usd.toFixed(3)}${note}`;
+  const price = c.local ? "free" : why ? `not at this size (${why})` : c.billing === "active-cpu" ? `up to ${cost}` : cost;
   const plan = c.local ? "none" : planLabel(c.id);
   const tested = live.get(c.id)!.label;
   const gated = accessLabel(c.id);
@@ -52,8 +63,13 @@ for (const row of conformanceTable().sort((a, b) => order.get(a.provider)! - ord
   checks.push(`| ${row.name} | ${parts.join("; ").replace(/\|/g, "/")} | ${r.date.slice(0, 10)}, v${r.version} |`);
 }
 
+// The list of providers in the README's first paragraph, from the catalog, so a new provider cannot be left out.
+const hosted = CATALOG.filter((c) => !c.local).map((c) => shortName(c.id)).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+const intro = `${hosted.length} hosted providers (${hosted.join(", ")})`;
+const INTRO = /<!-- providers:start -->[^]*?<!-- providers:end -->/;
+
 if (!process.argv.includes("--write")) {
-  console.log([prices.join("\n"), env.join("\n"), checks.join("\n")].join("\n\n---\n\n"));
+  console.log([intro, prices.join("\n"), env.join("\n"), checks.join("\n")].join("\n\n---\n\n"));
 } else {
   const FILES = ["README.md", "docs/reference.md"];
   const docs = new Map(FILES.map((f) => [f, readFileSync(f, "utf8")]));
@@ -78,6 +94,9 @@ if (!process.argv.includes("--write")) {
   });
   replace("| Provider | Env |", env, tableRow);
   replace("| Provider | Real-account check", checks, tableRow);
+  const readme = docs.get("README.md")!;
+  if (!INTRO.test(readme)) throw new Error("README.md has no <!-- providers:start --> ... <!-- providers:end --> block for the provider list");
+  docs.set("README.md", readme.replace(INTRO, `<!-- providers:start -->${intro}<!-- providers:end -->`));
   for (const [file, text] of docs) writeFileSync(file, text);
 
   // Real-account check results for the router: passed (the "verified" strategy and RouterOptions.requireVerified)
@@ -130,5 +149,5 @@ if (!process.argv.includes("--write")) {
       "",
     ].join("\n"),
   );
-  console.log("README.md: Prices; docs/reference.md: Env and Compatibility tables; src/verified.ts and src/billing.ts updated");
+  console.log("README.md: provider list and Prices; docs/reference.md: Env and Compatibility tables; src/verified.ts and src/billing.ts updated");
 }

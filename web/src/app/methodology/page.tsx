@@ -4,12 +4,13 @@ import { PageHeader } from "@/components/chrome";
 import Link from "next/link";
 import { ConditionalStartFeeNote } from "@/components/ConditionalStartFeeNote";
 import { CodeBlock } from "@/components/code";
+import { ONE_LOCATION, coverage } from "@/lib/measured";
 import { HOSTED_FEE_PCT, NPM, REPO, REPO_PUBLIC, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: pageAlternates("/methodology"),
   title: "Methodology",
-  description: "How sandboxRouter prices providers, tests them on real accounts and runs its benchmarks.",
+  description: "How sandboxRouter prices providers, checks them and runs its benchmarks: what was measured, how many times, from where and when.",
 };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
@@ -30,6 +31,7 @@ const SECTIONS = [
   ["browser", "A browsing agent"],
   ["bills", "Measured bills"],
   ["limits", "What this doesn't cover"],
+  ["samples", "How much data, and when"],
   ["runs", "Where it ran, and adding a run"],
 ] as const;
 
@@ -39,7 +41,13 @@ export default function MethodologyPage() {
   const passed = cloud.filter((p) => p.live.status === "passed").length;
   const active = cloud.filter((p) => p.billing === "active-cpu").map((p) => p.name.replace(/ \(.*\)$/, ""));
   const billed = cloud.filter((p) => p.billedVsList);
+  // Usage records that differ from the estimate by more than 5% on a provider whose price is not corrected.
+  const unapplied = site.costRuns
+    .filter((r) => !r.error && r.billKind === "provider-usage" && r.billedUsd && r.predictedUsd && r.seconds && !cloud.find((p) => p.id === r.provider)?.billedVsList)
+    .map((r) => ({ name: r.name, seconds: r.seconds!, load: r.load, pct: Math.round((r.billedUsd! / r.predictedUsd! - 1) * 100) }))
+    .filter((u) => Math.abs(u.pct) > 5);
   const noBench = cloud.filter((p) => p.noBenchmarks).map((p) => p.name);
+  const fixedUp = cloud.filter((p) => !p.prices["2x4"].unfit && p.prices["2x4"].billedAs);
   const fixedSize = cloud.filter((p) => p.defaultSize).map((p) => p.name.replace(/ \(.*\)$/, ""));
   const subs = [...site.submissions].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -64,7 +72,9 @@ export default function MethodologyPage() {
           <h2 id="pricing">Prices</h2>
           <p>
             Every price starts from the provider&apos;s public pricing page; each <Link href="/providers">provider page</Link> links the source
-            and the date it was checked, and a watcher flags pricing pages that change. A price is for the size you ask for, or the
+            and the date it was last read in full. A scheduled job compares the dollar amounts on every pricing page with the last accepted
+            copy each Monday and opens a draft change when one differs; it does not re-read plans or limits, so a date on a provider page is
+            the last time that page was read in full. A price is for the size you ask for, or the
             size the provider really gives: some round up to their next size, and a few fix the size of their default image ({fixedSize.join(", ")}).
           </p>
           <p>
@@ -74,8 +84,17 @@ export default function MethodologyPage() {
             <code>timeoutMinutes</code>.
           </p>
           <p>
-            Where we measured what a provider really bills ({billed.map((p) => p.name).join(", ") || "none yet"}), its price is
-            corrected by that ratio. Everywhere else it uses the list price. Estimates exclude disk, network and monthly plans.
+            A provider&apos;s price is corrected by measured usage only where its billing API reported a precise amount for a run of at
+            least ten minutes with every core busy: today {billed.map((p) => `${p.name} (×${p.billedVsList!.ratio}, ${p.billedVsList!.date})`).join(", ") || "no provider"}.
+            Everywhere else the estimate is the list price, uncorrected.{" "}
+            {unapplied.length > 0 && (
+              <>
+                Shorter or idle usage records are published but not applied:{" "}
+                {unapplied.map((u) => `${u.name}'s reported usage for a ${u.seconds}-second ${u.load ? "loaded" : "idle"} run was ${Math.abs(u.pct)}% ${u.pct < 0 ? "below" : "above"} our estimate`).join("; ")}.
+                So an uncorrected estimate can be off by that much.{" "}
+              </>
+            )}
+            Estimates exclude disk, network and monthly plans.
             {" "}<ConditionalStartFeeNote ids={["boat", "sail"]} />
           </p>
           <p>
@@ -96,7 +115,9 @@ export default function MethodologyPage() {
           <p>
             The chart on the Providers page puts every hosted provider on one axis. For each, it takes the list price of a
             2 vCPU / 4 GB sandbox running for an hour with every core busy and divides it by two: a price per vCPU-hour, each
-            vCPU with its 2 GB of memory. Providers that cannot run that size are left out. The median is across all of them,
+            vCPU with its 2 GB of memory. Where a provider only sells fixed sizes, the price is for the smallest size that fits, which can
+            carry more memory{fixedUp.length > 0 ? ` (${fixedUp.map((p) => `${p.name.replace(/ \(.*\)$/, "")}: ${p.prices["2x4"].billedAs!.vcpu} vCPU / ${p.prices["2x4"].billedAs!.memoryGb} GB`).join(", ")})` : ""}; the
+            tables say so beside the price. Providers that cannot run that size are left out. The median is across all of them,
             tested or not, and these are published prices only: no correction from measured bills, no start fees, no
             minimum charges. The price index above answers what a piece of work costs; this shows how far apart providers are.
           </p>
@@ -134,14 +155,15 @@ export default function MethodologyPage() {
           <h2 id="check">The real-account check</h2>
           <p>
             A provider counts as tested once it passes {site.checkSteps.length} steps on a real account: {site.checkSteps.join("; ")}.
-            {" "}{passed} of {cloud.length} pass today. Providers whose last check failed are still used, but tried last. Nobody pays
+            {" "}{passed} of {cloud.length} passed the last time they were checked; each result is shown with the day it was last checked, and
+            says so when a later release changed that provider&apos;s integration without the check being run again. Providers whose last check failed are still used, but tried last. Nobody pays
             for a position: the order comes from price and these results only.
           </p>
 
           <h2 id="speed">Start time</h2>
           <p>
             Each run targets one provider. The standard request is 2 vCPU / 4 GB, or the provider&apos;s fixed default size. If a provider only
-            has results at a smaller requested size, the site shows that measurement and labels its size.{" "}
+            has results at another size, the site shows that measurement, labels its size and leaves it unranked.{" "}
             <strong>Create</strong> measures the API response. <strong>Command</strong> measures the subsequent{" "}
             <code>echo ok</code> round trip. New reports also measure <strong>readiness</strong> from the create request to that command&apos;s
             successful output. The dashboard lists create and command medians separately to keep older reports comparable.
@@ -190,15 +212,18 @@ export default function MethodologyPage() {
           </ul>
           <p>
             Workload reports use a versioned script, check the output and count all requests. A sandbox can start successfully
-            while its job fails. Rankings prefer the requested 2 vCPU / 4 GB cohort and can show a smaller measured cohort when a provider
-            has no verified runs for the standard request. The table labels each non-standard configured size. Each provider&apos;s timings come
-            from one size for that task.
+            while its job fails. Rankings compare providers at one size only, the requested 2 vCPU / 4 GB. When a provider has
+            verified runs only at another size (its default image, or its largest), the table still shows that measurement, labelled with
+            its size, after the ranked rows and without a rank: a smaller machine is cheaper and slower for that reason alone. The same
+            rule applies to every table on the benchmarks page and to <code>recommend()</code>. Each provider&apos;s timings come from one size
+            for that task.
           </p>
           <p>
             Older workload reports remain in the results archive. Current rankings require a rerun with the new workload
             checks. For those runs, time and cost are divided by the observed completion rate as a retry estimate.
             &ldquo;Best value&rdquo; multiplies those two estimates after each is divided by the corresponding median across providers.
-            The comparison records limit refusals, start failures and workload failures separately.
+            A request refused by a quota or rate limit never ran, so it is counted neither as a run nor as a failure; start
+            failures and workload failures are counted separately.
           </p>
           <p>
             Each job is priced two ways: in a <strong>new sandbox</strong> (its start and minimum charge count
@@ -233,10 +258,12 @@ export default function MethodologyPage() {
             includes failures. Python and simulated-agent workloads require the newer task versions before they get a rank.
           </p>
           <p>
-            A latency rank requires every request in the batch to complete. The table also shows partial and zero-completion
-            results. Reported limit refusals describe those attempts and can depend on the plan, account or provider.
-            Older reports cannot tell us which stage caused other failures. Complete-batch costs are estimates scaled to 100
-            requests.
+            A latency rank requires every request in the batch to complete. The table also shows partial results. A batch
+            that a quota or rate limit stopped before it reached its size did not test the provider at that size: it is
+            listed as not tested, with no numbers, and is left out of the ranking and of recommendations. Older reports
+            cannot tell us which stage caused a failure. Complete-batch costs are estimates scaled to 100 requests. A table
+            is shown only when at least three providers have a result for it, so a job only one provider has been re-run on
+            is not presented as a ranking.
           </p>
 
           <h2 id="image">Straight from an image</h2>
@@ -338,7 +365,11 @@ export default function MethodologyPage() {
           <h2 id="limits">What this doesn&apos;t cover</h2>
           <ul>
             <li>Archived results come from one location in Europe. Start times and download speed depend on where you are.</li>
-            <li>Burst tests clean up each sandbox as it finishes. Establishing peak live concurrency requires holding sandboxes open at a common barrier.</li>
+            <li>
+              Burst tests clean up each sandbox as it finishes, so a burst of 1,000 requests is 1,000 sandboxes started in total, not 1,000
+              running at once. Establishing peak live concurrency requires holding sandboxes open at a common barrier, which has not been done.
+              The 1,000-request burst on the home page was spread across providers by the router and was run once.
+            </li>
             <li>Compute speed isn&apos;t normalized across providers: the jobs measure it, but the router doesn&apos;t route on it yet.</li>
             <li>Networking beyond one download, package installs, GPUs, and snapshot and restore aren&apos;t measured.</li>
             <li>Most prices come from pricing pages, not invoices.</li>
@@ -349,6 +380,40 @@ export default function MethodologyPage() {
               </li>
             )}
           </ul>
+
+          <h2 id="samples">How much data, and when</h2>
+          <p>
+            Every number on the benchmarks page so far comes from {ONE_LOCATION}, calling each provider&apos;s own API. The samples are small: most job rows are the median of three runs, and nothing here
+            is a continuous measurement. The tables were measured on different days, so each one carries its own dates rather
+            than the site carrying one. A provider&apos;s result is a snapshot of that day from that place.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Providers</th>
+                <th>Runs behind each row</th>
+                <th>Measured (UTC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {coverage().map((c) => (
+                <tr key={c.title}>
+                  <td>{c.title}</td>
+                  <td>{c.providers}</td>
+                  <td>{c.samples}</td>
+                  <td>{c.from === c.to ? c.from : `${c.from} to ${c.to}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            Where providers in one table have different numbers of runs, the count is shown under each provider&apos;s name: in
+            the start-time table, the provider finder and the providers table a provider timed on three requests sits beside
+            ones timed on a hundred. A row built on three runs can move a lot on a rerun; read small differences between such
+            rows as ties. <code>recommend()</code> returns <code>runs</code> for every provider and notes any measured on fewer
+            than half as many runs as the best-sampled one.
+          </p>
 
           <h2 id="runs">Where it ran, and adding a run</h2>
           <ul>

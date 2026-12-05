@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/public-pages";
 import { PageHeader } from "@/components/chrome";
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { isStandardSize, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: pageAlternates("/learn"),
@@ -41,14 +41,17 @@ export default function LearnPage() {
   const passed = cloud.filter((p) => p.live.status === "passed").length;
   const short = site.tasks.kinds.find((k) => k.id === "short");
   const long = site.tasks.kinds.find((k) => k.id === "long");
-  const byTime = short ? [...short.rows].sort((a, b) => a.taskMs - b.taskMs) : [];
+  // Like for like: only providers that ran the job at the same 2 vCPU / 4 GB. A provider measured on a smaller
+  // machine is slower for that reason, which says nothing about what a vCPU is worth there.
+  const sameSize = <T extends { size: { vcpu: number; memoryGb: number } }>(rows: T[]) => rows.filter((r) => isStandardSize(r.size));
+  const byTime = short ? sameSize(short.rows).sort((a, b) => a.taskMs - b.taskMs) : [];
   const fast = byTime[0];
   const slow = byTime.at(-1);
   // The provider whose long job slowed down most against 40 times its short job: steady load versus a burst.
   const slowdown = short && long
-    ? long.rows
+    ? sameSize(long.rows)
         .map((l) => {
-          const s = short.rows.find((r) => r.provider === l.provider);
+          const s = sameSize(short.rows).find((r) => r.provider === l.provider);
           return s ? { name: l.name, ratio: l.taskMs / (s.taskMs * 40) } : null;
         })
         .filter((x): x is { name: string; ratio: number } => x !== null)
@@ -182,7 +185,8 @@ export default function LearnPage() {
             {fast && slow ? (
               <>
                 {" "}
-                On the same short job, {short_(fast.name)} took {secs(fast.taskMs)} and {short_(slow.name)} took {secs(slow.taskMs)}.
+                On the same short job at the same size (2 vCPU / 4 GB), {short_(fast.name)} took {secs(fast.taskMs)} and{" "}
+                {short_(slow.name)} took {secs(slow.taskMs)} (medians of {fast.runs - fast.limited} and {slow.runs - slow.limited} runs).
               </>
             ) : null}{" "}
             Some machines are fast for a moment and then slow down under steady load
@@ -255,7 +259,7 @@ export default function LearnPage() {
           <p>
             Where it&apos;s going: lower prices, paying for what you use, sandboxes that sleep between an agent&apos;s turns,
             snapshots and forks for running many agents in parallel, and agent platforms letting you bring your own sandbox.
-            sandboxRouter tracks {cloud.length} providers, {passed} of them tested on real accounts; see{" "}
+            sandboxRouter tracks {cloud.length} providers, {passed} of them passing our {site.checkSteps.length}-step check; see{" "}
             <Link href="/providers">all of them side by side</Link>.
           </p>
 

@@ -209,7 +209,7 @@ const ENTRIES: Omit<ProviderInfo, "billing" | "plan">[] = [
     pricing: {
       vcpuHour: 0.0504,
       gbHour: 0.0162,
-      note: "per second; free Hobby tier ($100 one-time credit, 1-hour sessions, 20 at once); Pro $150/mo for longer sessions",
+      note: "per second; free Hobby tier ($100 one-time credit, 1-hour sessions, 10 at once); Pro $150/mo for longer sessions",
       source: "https://e2b.dev/pricing",
       checked: "2026-11-04",
     },
@@ -1010,6 +1010,64 @@ function fullHourlyCost(id: ProviderId, spec: SandboxSpec = {}): number {
   // Morph bills whole MCUs: the larger of vCPUs and 4 GB blocks of memory.
   if (id === "morph") return Math.max(vcpu, Math.ceil(mem / 4)) * pricing.vcpuHour;
   return vcpu * pricing.vcpuHour + mem * pricing.gbHour;
+}
+
+/**
+ * The size a provider rents, and `hourlyCost` prices, when it only sells fixed sizes and the smallest one that
+ * fits is not the size asked for: Cloudflare's 2 vCPU / 8 GB instance for a 2 vCPU / 4 GB request. Null when
+ * the price is for the size asked for, when the default image fixes the size (see `fixedSize`), and for
+ * providers whose rounding is not a published size. A price shown under the requested size must say so
+ * when this is not null.
+ */
+export function billedSize(id: ProviderId, spec: SandboxSpec = {}): { vcpu: number; memoryGb: number } | null {
+  if (fixedSize(id, spec)) return null;
+  const vcpu = spec.vcpu ?? DEFAULT_VCPU;
+  const mem = spec.memoryGb ?? DEFAULT_MEMORY_GB;
+  const lambda = [0.5, 1, 2, 4, 8].find((s) => s >= Math.max(mem, vcpu * 2)) ?? 8;
+  const sold: { vcpu: number; memoryGb: number } | undefined =
+    id === "vercel" ? vercelSandboxSize(spec)
+    : id === "digitalocean" ? digitalOceanSize(vcpu, mem)
+    : id === "boat" ? BOAT_SIZES.find((b) => b.vcpu >= vcpu && b.memoryGb >= mem)
+    : id === "cloudflare" ? cloudflareInstance(vcpu, mem)
+    : id === "lambda" ? { vcpu: lambda / 2, memoryGb: lambda }
+    : id === "superserve" ? { vcpu: 2, memoryGb: 4 }
+    : id === "instabox" ? instaboxSize(vcpu, mem)
+    : id === "agent37" ? agent37Shape(vcpu, mem)
+    : id === "codesandbox" ? codesandboxTier(vcpu, mem)
+    : id === "koyeb" ? koyebInstance(vcpu, mem)
+    : id === "freestyle" ? freestyleSize(vcpu, mem)
+    : id === "upstash" ? upstashSize(vcpu, mem)
+    : id === "langsmith" ? langsmithSize(vcpu, mem)
+    : undefined;
+  return sold && (sold.vcpu !== vcpu || sold.memoryGb !== mem) ? { vcpu: sold.vcpu, memoryGb: sold.memoryGb } : null;
+}
+
+/**
+ * One cell of a price table: what this provider's list price is at this size, and what a reader must be told
+ * about it. The README table and the website's tables are both built from this, so they cannot disagree.
+ *
+ * - `unfit`: the provider cannot run this size at all (and `usd` is then not a price to show).
+ * - `ownImage`: its default image is smaller, but it runs this size from your own image or template; `usd` is
+ *   the price at this size, which needs that image. The router skips it at this size until you name one.
+ * - `billedAs`: it only sells fixed sizes and `usd` is for the smallest that fits (see `billedSize`).
+ */
+export function tablePrice(
+  id: ProviderId,
+  size: { vcpu: number; memoryGb: number },
+): { usd: number; unfit: string | null; ownImage?: true; billedAs?: { vcpu: number; memoryGb: number } } {
+  const reason = unfit(id, size);
+  if (reason?.startsWith("default image") && info(id).capabilities.includes("custom-image") && !unfit(id, withOwnImages(size))) {
+    return { usd: hourlyCost(id, withOwnImages(size)), unfit: null, ownImage: true };
+  }
+  const sold = reason ? null : billedSize(id, size);
+  return { usd: hourlyCost(id, size), unfit: reason, ...(sold ? { billedAs: sold } : {}) };
+}
+
+/** A provider's name as running text uses it: no parenthetical, and no trailing "Sandbox" when one word is left. */
+export function shortName(id: ProviderId): string {
+  const name = info(id).name.replace(/ \(.*\)$/, "");
+  const bare = name.replace(/ (AI Agent )?Sandbox(es)?$/, "");
+  return bare.includes(" ") ? name : bare;
 }
 
 /**
