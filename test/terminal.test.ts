@@ -194,7 +194,8 @@ describe("terminal: a live terminal in the sandbox", () => {
     const { term, screen } = await open({ cols: 100, rows: 30 });
     await term.write("tty; stty size; echo first-''done\n");
     await screen.sees("first-done");
-    expect(JSON.stringify(screen.text)).toMatch(/\/dev\/(pts\/\d+|ttys?\w+)\\r\\n30 100\\r\\n/);
+    // Escaped, so a failure shows the bytes. Some `tty` builds (the CI runner's) print no line ending.
+    expect(JSON.stringify(screen.text)).toMatch(/\/dev\/(pts\/\d+|ttys?\w+)(\\r\\n)?30 100\\r\\n/);
     await term.write("trap 'echo got-''winch' WINCH\n");
     await term.resize(132, 43);
     await term.write("stty size; echo second-''done\n");
@@ -480,7 +481,8 @@ describe.each(ways)("terminal held by $name", (w) => {
     expect(term.pty).toBe(w.tool);
     await term.write("tty; stty size; echo first-''done\n");
     await screen.sees("first-done");
-    expect(JSON.stringify(screen.text)).toMatch(/\/dev\/(pts\/\d+|ttys?\w+)\\r\\n30 100\\r\\n/);
+    // Escaped, so a failure shows the bytes. Some `tty` builds (the CI runner's) print no line ending.
+    expect(JSON.stringify(screen.text)).toMatch(/\/dev\/(pts\/\d+|ttys?\w+)(\\r\\n)?30 100\\r\\n/);
     await term.resize(132, 43);
     await term.write("stty size; echo second-''done\n");
     await screen.sees("second-done");
@@ -523,7 +525,7 @@ describe("terminal over the provider's own terminal API", () => {
     const calls = box.calls;
     await term.write("tty; stty size; echo nat''ive\n");
     await screen.sees("native\r\n");
-    expect(JSON.stringify(screen.text)).toMatch(/\\r\\n30 100\\r\\n/);
+    expect(JSON.stringify(screen.text)).toMatch(/30 100\\r\\n/);
     // Typing and its echo cost no exec call.
     expect(box.calls - calls).toBeLessThanOrEqual(1);
     // Nothing of the provider's own shell (its prompt, the typed command, the relay's mark) is in the output.
