@@ -325,8 +325,24 @@ export const site = data as unknown as {
   agent: AgentRow[];
   image: ImageTableData[];
   steady: SteadyRow[];
-  /** Every hosted provider's list price for a 2 vCPU / 4 GB sandbox, cheapest first. */
-  priceSpread: { size: { vcpu: number; memoryGb: number }; medianVcpuHourUsd: number; rows: { provider: string; name: string; hourlyUsd: number; vcpuHourUsd: number; tested: boolean }[] };
+  /** Every hosted provider's list and measured effective $/vCPU-hour at 2 vCPU / 4 GB, plus cloud baselines. */
+  priceSpread: {
+    size: { vcpu: number; memoryGb: number };
+    refCpuMs: number;
+    medianVcpuHourUsd: number;
+    medianEffectiveVcpuHourUsd: number | null;
+    baselines: { id: string; name: string; shortName: string; shape: string; hourlyUsd: number; vcpuHourUsd: number; source: string; checked: string }[];
+    rows: {
+      provider: string;
+      name: string;
+      hourlyUsd: number;
+      vcpuHourUsd: number;
+      tested: boolean;
+      cpuMs?: number;
+      speedFactor?: number;
+      effectiveVcpuHourUsd?: number;
+    }[];
+  };
   /** Those prices as recorded over time: a new entry whenever one changes. */
   priceHistory: { date: string; prices: Record<string, number>; note?: string }[];
   assistant: AssistantRow[];

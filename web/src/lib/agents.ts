@@ -95,6 +95,7 @@ export function providersJson() {
       live: p.live,
     })),
     desktops: site.desktops,
+    priceSpread: site.priceSpread,
     priceIndex: site.priceIndex,
   };
 }
