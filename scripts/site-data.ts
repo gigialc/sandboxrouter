@@ -289,8 +289,8 @@ const data = {
   // An agent that browses: a working browser in a stock image, real pages, work in a page, a screenshot.
   browser: browserTable(loadBrowserReports("results")),
   // Today's price index, and how it has moved (scripts/price-index.json, recorded daily when it changes).
-  // Every hosted provider's list price for the same sandbox today, and how those prices have been recorded over time.
-  priceSpread: priceSpread(),
+  // Every hosted provider's list and performance-adjusted effective $/vCPU-hour, plus raw cloud baselines.
+  priceSpread: priceSpread(undefined, reports),
   priceHistory: existsSync("scripts/price-history.json") ? JSON.parse(readFileSync("scripts/price-history.json", "utf8")) : [],
   priceIndex: {
     lines: priceIndex(),

@@ -55,6 +55,18 @@
           },
           "providers": { "type": "array", "items": { "$ref": "#/components/schemas/Provider" } },
           "desktops": { "type": "array", "description": "Computer providers, available operating systems and prices, and human takeover support.", "items": { "type": "object" } },
+          "priceSpread": {
+            "type": "object",
+            "description": "List and performance-adjusted effective $/vCPU-hour across hosted providers at 2 vCPU / 4 GB, plus raw cloud baselines.",
+            "properties": {
+              "size": { "type": "object" },
+              "refCpuMs": { "type": "number" },
+              "medianVcpuHourUsd": { "type": "number" },
+              "medianEffectiveVcpuHourUsd": { "type": ["number", "null"] },
+              "baselines": { "type": "array", "items": { "type": "object" } },
+              "rows": { "type": "array", "items": { "type": "object" } }
+            }
+          },
           "priceIndex": {
             "type": "object",
             "required": ["lines", "history"],

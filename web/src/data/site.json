@@ -118,7 +118,7 @@
     "bestSingle": null
   },
   "version": "0.21.1",
-  "generatedAt": "2026-12-05T18:33:52.605Z",
+  "generatedAt": "2026-12-06T20:37:13.349Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -10250,14 +10250,51 @@
       "vcpu": 2,
       "memoryGb": 4
     },
+    "refCpuMs": 2000,
     "medianVcpuHourUsd": 0.0745,
+    "medianEffectiveVcpuHourUsd": 0.066533,
+    "baselines": [
+      {
+        "id": "hetzner-cpx22",
+        "name": "Hetzner Cloud CPX22",
+        "shortName": "Hetzner",
+        "shape": "2 vCPU / 4 GB, Ashburn US (IPv6 base)",
+        "hourlyUsd": 0.0312,
+        "vcpuHourUsd": 0.0156,
+        "source": "https://www.hetzner.com/cloud/",
+        "checked": "2026-12-06"
+      },
+      {
+        "id": "aws-ec2-c7i",
+        "name": "AWS EC2 c7i.large",
+        "shortName": "EC2 c7i",
+        "shape": "2 vCPU / 4 GiB, us-east-1 Linux on-demand",
+        "hourlyUsd": 0.0892,
+        "vcpuHourUsd": 0.0446,
+        "source": "https://aws.amazon.com/ec2/pricing/on-demand/",
+        "checked": "2026-12-06"
+      },
+      {
+        "id": "aws-fargate",
+        "name": "AWS Fargate",
+        "shortName": "Fargate",
+        "shape": "2 vCPU / 4 GB, us-east-1 Linux/x86",
+        "hourlyUsd": 0.0987,
+        "vcpuHourUsd": 0.0494,
+        "source": "https://aws.amazon.com/fargate/pricing/",
+        "checked": "2026-12-06"
+      }
+    ],
     "rows": [
       {
         "provider": "agent37",
         "name": "Agent37",
         "hourlyUsd": 0.0065,
         "vcpuHourUsd": 0.00325,
-        "tested": true
+        "tested": true,
+        "cpuMs": 2988,
+        "speedFactor": 0.669,
+        "effectiveVcpuHourUsd": 0.004846
       },
       {
         "provider": "instabox",
@@ -10271,7 +10308,10 @@
         "name": "OpenScale Sandboxes",
         "hourlyUsd": 0.017,
         "vcpuHourUsd": 0.0085,
-        "tested": true
+        "tested": true,
+        "cpuMs": 2256,
+        "speedFactor": 0.887,
+        "effectiveVcpuHourUsd": 0.009588
       },
       {
         "provider": "boat",
@@ -10285,7 +10325,10 @@
         "name": "Maritime",
         "hourlyUsd": 0.022,
         "vcpuHourUsd": 0.011,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1887,
+        "speedFactor": 1.06,
+        "effectiveVcpuHourUsd": 0.010378
       },
       {
         "provider": "runcloud",
@@ -10306,7 +10349,10 @@
         "name": "Sailboxes (Sail Research)",
         "hourlyUsd": 0.062,
         "vcpuHourUsd": 0.031,
-        "tested": true
+        "tested": true,
+        "cpuMs": 2343,
+        "speedFactor": 0.854,
+        "effectiveVcpuHourUsd": 0.036317
       },
       {
         "provider": "northflank",
@@ -10334,7 +10380,10 @@
         "name": "Novita AI Agent Sandbox",
         "hourlyUsd": 0.1166,
         "vcpuHourUsd": 0.0583,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1275,
+        "speedFactor": 1.569,
+        "effectiveVcpuHourUsd": 0.037166
       },
       {
         "provider": "digitalocean",
@@ -10348,14 +10397,20 @@
         "name": "Freestyle",
         "hourlyUsd": 0.1336,
         "vcpuHourUsd": 0.0668,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1992,
+        "speedFactor": 1.004,
+        "effectiveVcpuHourUsd": 0.066533
       },
       {
         "provider": "beam",
         "name": "Beam",
         "hourlyUsd": 0.14,
         "vcpuHourUsd": 0.07,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1731,
+        "speedFactor": 1.155,
+        "effectiveVcpuHourUsd": 0.060585
       },
       {
         "provider": "codesandbox",
@@ -10390,14 +10445,20 @@
         "name": "Daytona",
         "hourlyUsd": 0.1656,
         "vcpuHourUsd": 0.0828,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1463,
+        "speedFactor": 1.367,
+        "effectiveVcpuHourUsd": 0.060568
       },
       {
         "provider": "e2b",
         "name": "E2B",
         "hourlyUsd": 0.1656,
         "vcpuHourUsd": 0.0828,
-        "tested": true
+        "tested": true,
+        "cpuMs": 2177,
+        "speedFactor": 0.919,
+        "effectiveVcpuHourUsd": 0.090128
       },
       {
         "provider": "hopx",
@@ -10425,7 +10486,10 @@
         "name": "Tensorlake",
         "hourlyUsd": 0.2,
         "vcpuHourUsd": 0.1,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1643,
+        "speedFactor": 1.217,
+        "effectiveVcpuHourUsd": 0.08215
       },
       {
         "provider": "upstash",
@@ -10439,28 +10503,40 @@
         "name": "Cloudflare Sandbox",
         "hourlyUsd": 0.216,
         "vcpuHourUsd": 0.108,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1726,
+        "speedFactor": 1.159,
+        "effectiveVcpuHourUsd": 0.093204
       },
       {
         "provider": "agentcore",
         "name": "Amazon Bedrock AgentCore Code Interpreter",
         "hourlyUsd": 0.2168,
         "vcpuHourUsd": 0.1084,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1886,
+        "speedFactor": 1.06,
+        "effectiveVcpuHourUsd": 0.102221
       },
       {
         "provider": "modal",
         "name": "Modal",
         "hourlyUsd": 0.238,
         "vcpuHourUsd": 0.119,
-        "tested": true
+        "tested": true,
+        "cpuMs": 1786,
+        "speedFactor": 1.12,
+        "effectiveVcpuHourUsd": 0.106267
       },
       {
         "provider": "lambda",
         "name": "AWS Lambda MicroVMs",
         "hourlyUsd": 0.2522,
         "vcpuHourUsd": 0.1261,
-        "tested": true
+        "tested": true,
+        "cpuMs": 2685,
+        "speedFactor": 0.745,
+        "effectiveVcpuHourUsd": 0.169289
       },
       {
         "provider": "deno",
@@ -10481,7 +10557,10 @@
         "name": "Vercel Sandbox",
         "hourlyUsd": 0.3408,
         "vcpuHourUsd": 0.1704,
-        "tested": true
+        "tested": true,
+        "cpuMs": 3277,
+        "speedFactor": 0.61,
+        "effectiveVcpuHourUsd": 0.2792
       }
     ]
   },

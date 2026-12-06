@@ -113,20 +113,31 @@ export default function MethodologyPage() {
 
           <h2 id="spread">The price of compute</h2>
           <p>
-            The chart on the Providers page puts every hosted provider on one axis. For each, it takes the list price of a
-            2 vCPU / 4 GB sandbox running for an hour with every core busy and divides it by two: a price per vCPU-hour, each
-            vCPU with its 2 GB of memory. Where a provider only sells fixed sizes, the price is for the smallest size that fits, which can
-            carry more memory{fixedUp.length > 0 ? ` (${fixedUp.map((p) => `${p.name.replace(/ \(.*\)$/, "")}: ${p.prices["2x4"].billedAs!.vcpu} vCPU / ${p.prices["2x4"].billedAs!.memoryGb} GB`).join(", ")})` : ""}; the
-            tables say so beside the price. Providers that cannot run that size are left out. The median is across all of them,
-            tested or not, and these are published prices only: no correction from measured bills, no start fees, no
-            minimum charges. The price index above answers what a piece of work costs; this shows how far apart providers are.
+            The chart on the Providers page puts every hosted provider on one axis in two views: <strong>effective $/vCPU-hour</strong>{" "}
+            and <strong>list $/vCPU-hour</strong>. For list price, it takes a 2 vCPU / 4 GB sandbox running for an hour with every core busy
+            and divides it by two: a price per vCPU-hour, each vCPU with its 2 GB of memory. Where a provider only sells fixed sizes, the
+            price is for the smallest size that fits, which can carry more memory
+            {fixedUp.length > 0 ? ` (${fixedUp.map((p) => `${p.name.replace(/ \(.*\)$/, "")}: ${p.prices["2x4"].billedAs!.vcpu} vCPU / ${p.prices["2x4"].billedAs!.memoryGb} GB`).join(", ")})` : ""}; the
+            tables say so beside the price. Providers that cannot run that size are left out. The list view also marks three raw-cloud
+            on-demand baselines at the same 2 vCPU / 4 GB shape ({site.priceSpread.baselines.map((b) => `${b.name} at $${b.vcpuHourUsd.toFixed(4)}/vCPU-h`).join(", ")}, checked {site.priceSpread.baselines[0]?.checked})
+            so you can see the sandbox premium over bare cloud compute.
           </p>
           <p>
-            Each provider&apos;s price is written to a history file whenever it differs from the last entry, in the same change
-            that edits the catalog, and each entry carries a note saying what it was. Entries before November 28, 2026 were
-            rebuilt from the catalog&apos;s history in the public repository: the days providers were added are real, and no
-            provider changed its price in that time. List prices move rarely, so the history is kept as a record and is not
-            drawn as a chart.
+            List prices hide large differences in CPU speed: two providers with the same hourly rate can deliver very different amounts
+            of work per dollar. The <strong>effective $/vCPU-hour</strong> view normalizes each measured provider&apos;s list price (times its
+            measured bill ratio where settled) by its median pure-CPU runtime on the <code>python-v2</code> task (200,000 records through JSON,
+            a regex and a sort), relative to a fixed {(site.priceSpread.refCpuMs / 1000).toFixed(1)}-second reference vCPU:{" "}
+            <code>effective = list × (python_ms / {site.priceSpread.refCpuMs})</code>. It uses <code>python-v2</code> rather than SHA-256 or
+            repository installs so hardware crypto instructions (SHA-NI), disk flushes and external registry downloads do not distort CPU
+            speed. Only full-core runs (at least 1 vCPU) on providers whose terms allow publishing benchmarks are included.
+          </p>
+          <p>
+            To track how the market moves over time without single-day benchmark jitter, a scheduled daily workflow measures{" "}
+            <code>python-v2</code> across verified, publishable providers from GitHub&apos;s US runners, validates each report with the same
+            rules as <code>results/</code>, and appends the day to <code>market.json</code> on the <code>data</code> branch. The time series
+            chains day-to-day moves using the geometric mean of matched providers (so a missing provider never shifts the line), smooths it
+            with a trailing 7-day median, and annotates list-price changes separately from <code>scripts/price-history.json</code>. The chart
+            appears once at least two days of effective measurements are recorded.
           </p>
 
           <h2 id="active-cpu">Providers that bill active CPU</h2>
@@ -370,7 +381,7 @@ export default function MethodologyPage() {
               running at once. Establishing peak live concurrency requires holding sandboxes open at a common barrier, which has not been done.
               The 1,000-request burst on the home page was spread across providers by the router and was run once.
             </li>
-            <li>Compute speed isn&apos;t normalized across providers: the jobs measure it, but the router doesn&apos;t route on it yet.</li>
+            <li>The Providers page normalizes CPU speed into effective $/vCPU-hour using <code>python-v2</code>, but the router itself does not route on compute speed yet.</li>
             <li>Networking beyond one download, package installs, GPUs, and snapshot and restore aren&apos;t measured.</li>
             <li>Most prices come from pricing pages, not invoices.</li>
             {noBench.length > 0 && (
