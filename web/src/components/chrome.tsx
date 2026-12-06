@@ -60,33 +60,91 @@ export function Nav() {
   );
 }
 
+type FooterLink = { href: string; label: string };
+
+/** Footer links by what a visitor is looking for. A group with no links is left out. */
+const FOOTER: { title: string; links: FooterLink[] }[] = [
+  {
+    title: "Product",
+    links: [
+      { href: "/providers", label: "Providers" },
+      { href: "/benchmarks", label: "Benchmarks" },
+      { href: "/playground", label: "Playground" },
+      { href: "/learn", label: "Learn" },
+    ],
+  },
+  {
+    title: "Developers",
+    links: [
+      { href: "/docs", label: "Docs" },
+      { href: "/llms.txt", label: "For agents" },
+      ...(REPO_PUBLIC ? [{ href: REPO, label: "GitHub" }] : []),
+      { href: NPM_URL, label: "npm" },
+    ],
+  },
+  {
+    title: "Trust",
+    links: [
+      { href: "/methodology", label: "Methodology" },
+      { href: "/security", label: "Security" },
+      { href: AGENTINFRA_URL, label: "agentinfra benchmarks" },
+    ],
+  },
+  {
+    title: "Hosted",
+    links: HOSTED_PUBLIC
+      ? [
+          { href: `${HOSTED_URL}/dashboard`, label: "Dashboard" },
+          { href: `${HOSTED_URL}/terms`, label: "Terms" },
+          { href: `${HOSTED_URL}/privacy`, label: "Privacy" },
+        ]
+      : [],
+  },
+];
+
+function FooterItem({ href, label }: FooterLink) {
+  // Pages of this site go through the router; files and other sites are plain links.
+  const page = href.startsWith("/") && !href.includes(".");
+  return page ? (
+    <Link href={href} className="text-ink-2 hover:text-ink">
+      {label}
+    </Link>
+  ) : (
+    <a href={href} className="text-ink-2 hover:text-ink">
+      {label}
+    </a>
+  );
+}
+
 export function Footer() {
+  const groups = FOOTER.filter((g) => g.links.length > 0);
   return (
     <footer className="mt-32 border-t border-line">
-      <div className="flex flex-col gap-4 px-5 sm:px-10 py-10 text-[13px] text-muted sm:flex-row sm:items-center">
-        <Logo className="text-ink-2" />
-        <span>
-          Open source, MIT. v{site.version}.{HOSTED_PUBLIC && " Hosted keys by AlgiAI, Corp."} Not affiliated with any provider listed.
-        </span>
-        <div className="flex flex-wrap gap-x-6 gap-y-3 sm:ml-auto">
-          <Link href="/benchmarks" className="hover:text-ink">Benchmarks</Link>
-          <Link href="/learn" className="hover:text-ink">Learn</Link>
-          <Link href="/methodology" className="hover:text-ink">Methodology</Link>
-          <Link href="/security" className="hover:text-ink">Security</Link>
-          <Link href="/docs" className="hover:text-ink">Docs</Link>
-          <Link href="/playground" className="hover:text-ink">Playground</Link>
-          <a href="/llms.txt" className="hover:text-ink">For agents</a>
-          {REPO_PUBLIC && <a href={REPO} className="hover:text-ink">GitHub</a>}
-          <a href={NPM_URL} className="hover:text-ink">npm</a>
-          <a href={AGENTINFRA_URL} className="hover:text-ink">More agent benchmarks: agentinfrabench.com</a>
-          {HOSTED_PUBLIC && (
-            <>
-              <a href={`${HOSTED_URL}/dashboard`} className="hover:text-ink">Dashboard</a>
-              <a href={`${HOSTED_URL}/terms`} className="hover:text-ink">Terms</a>
-              <a href={`${HOSTED_URL}/privacy`} className="hover:text-ink">Privacy</a>
-            </>
-          )}
+      <div className="grid gap-x-8 gap-y-12 px-5 py-14 sm:px-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,3fr)] lg:py-16">
+        <div className="max-w-xs">
+          <Link href="/" aria-label="sandboxRouter home">
+            <Logo className="text-ink" />
+          </Link>
+          <p className="mt-4 text-[13px] leading-6 text-muted">One API for AI agent sandboxes, with open benchmarks of what each provider costs and how it performs.</p>
         </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
+          {groups.map((g) => (
+            <div key={g.title}>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-muted">{g.title}</p>
+              <ul className="mt-4 space-y-2.5 text-[13px]">
+                {g.links.map((l) => (
+                  <li key={l.href}>
+                    <FooterItem {...l} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div className="flex flex-col gap-2 border-t border-line px-5 py-5 text-[12px] text-muted sm:flex-row sm:items-center sm:px-10">
+        <span>Open source, MIT.{HOSTED_PUBLIC && " Hosted keys by AlgiAI, Corp."} Not affiliated with any provider listed.</span>
+        <span className="font-mono sm:ml-auto">v{site.version}</span>
       </div>
     </footer>
   );
