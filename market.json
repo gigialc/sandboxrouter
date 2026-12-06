@@ -1,26 +1,61 @@
 {
-  "basket": [
-    "short",
-    "python",
-    "repo"
+  "schema": 2,
+  "metric": "effective-vcpu-hour",
+  "task": "python-v2",
+  "refCpuMs": 2000,
+  "windowDays": 7,
+  "baselines": [
+    {
+      "id": "hetzner-cpx22",
+      "name": "Hetzner Cloud CPX22",
+      "shortName": "Hetzner",
+      "shape": "2 vCPU / 4 GB, Ashburn US (IPv6 base)",
+      "hourlyUsd": 0.0312,
+      "vcpuHourUsd": 0.0156,
+      "source": "https://www.hetzner.com/cloud/",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "aws-ec2-c7i",
+      "name": "AWS EC2 c7i.large",
+      "shortName": "EC2 c7i",
+      "shape": "2 vCPU / 4 GiB, us-east-1 Linux on-demand",
+      "hourlyUsd": 0.0892,
+      "vcpuHourUsd": 0.0446,
+      "source": "https://aws.amazon.com/ec2/pricing/on-demand/",
+      "checked": "2026-12-06"
+    },
+    {
+      "id": "aws-fargate",
+      "name": "AWS Fargate",
+      "shortName": "Fargate",
+      "shape": "2 vCPU / 4 GB, us-east-1 Linux/x86",
+      "hourlyUsd": 0.0987,
+      "vcpuHourUsd": 0.0494,
+      "source": "https://aws.amazon.com/fargate/pricing/",
+      "checked": "2026-12-06"
+    }
   ],
   "series": [
     {
-      "date": "2026-11-18",
-      "usd": 0.000069095,
+      "date": "2026-12-06",
+      "usd": 0.059906,
+      "rawUsd": 0.059906,
+      "listUsd": 0.0828,
       "providers": 7,
       "matched": 0
-    },
-    {
-      "date": "2026-11-25",
-      "usd": 0.000079452,
-      "providers": 6,
-      "matched": 6
     }
   ],
-  "best": null,
+  "best": {
+    "provider": "openscale",
+    "usd": 0.009541,
+    "listUsd": 0.0085,
+    "cpuMs": 2245,
+    "name": "OpenScale Sandboxes"
+  },
   "names": {
     "agentcore": "Amazon Bedrock AgentCore Code Interpreter",
+    "lambda": "AWS Lambda MicroVMs",
     "daytona": "Daytona",
     "e2b": "E2B",
     "maritime": "Maritime",
@@ -29,53 +64,43 @@
   },
   "days": [
     {
-      "date": "2026-11-18",
-      "runs": 3,
-      "costs": {
+      "date": "2026-12-06",
+      "runs": 10,
+      "providers": {
         "agentcore": {
-          "short": 0.000142439
+          "listVcpuHourUsd": 0.1084,
+          "cpuMs": 1886,
+          "effectiveVcpuHourUsd": 0.102221
         },
         "daytona": {
-          "short": 0.000037
+          "listVcpuHourUsd": 0.0828,
+          "cpuMs": 1447,
+          "effectiveVcpuHourUsd": 0.059906
         },
         "e2b": {
-          "short": 0.00015125
+          "listVcpuHourUsd": 0.0828,
+          "cpuMs": 2069,
+          "effectiveVcpuHourUsd": 0.085657
         },
         "lambda": {
-          "short": 0.000560445
+          "listVcpuHourUsd": 0.1261,
+          "cpuMs": 2220,
+          "effectiveVcpuHourUsd": 0.139971
         },
         "maritime": {
-          "short": 0.000024444
+          "listVcpuHourUsd": 0.011,
+          "cpuMs": 1895,
+          "effectiveVcpuHourUsd": 0.010423
         },
         "openscale": {
-          "short": 0.000019444
+          "listVcpuHourUsd": 0.0085,
+          "cpuMs": 2245,
+          "effectiveVcpuHourUsd": 0.009541
         },
         "sail": {
-          "short": 0.000090806
-        }
-      }
-    },
-    {
-      "date": "2026-11-25",
-      "runs": 3,
-      "costs": {
-        "agentcore": {
-          "short": 0.000128517
-        },
-        "daytona": {
-          "short": 0.0000555
-        },
-        "e2b": {
-          "short": 0.0001815
-        },
-        "maritime": {
-          "short": 0.000030556
-        },
-        "openscale": {
-          "short": 0.000019444
-        },
-        "sail": {
-          "short": 0.000103403
+          "listVcpuHourUsd": 0.031,
+          "cpuMs": 2450,
+          "effectiveVcpuHourUsd": 0.037975
         }
       }
     }
