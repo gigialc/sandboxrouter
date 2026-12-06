@@ -356,6 +356,8 @@ export const HOSTED_FEE_PCT = 5.5;
 /** Whether the site shows the hosted key (Get a key, pricing, dashboard, docs). Off until providers' accounts have auto-recharge. */
 export const HOSTED_PUBLIC = true;
 export const NPM_URL = "https://www.npmjs.com/package/@sandboxrouter/sdk";
+/** agentinfra: the wider set of open benchmarks for agent infrastructure. This site's sandbox benchmarks are one part of it. */
+export const AGENTINFRA_URL = "https://agentinfrabench.com";
 export const NPM = "@sandboxrouter/sdk";
 export const DEFAULT_SHAPE: Shape = "2x4";
 

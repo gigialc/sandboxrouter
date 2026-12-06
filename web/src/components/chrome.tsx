@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
 import { MobileNav } from "@/components/MobileNav";
-import { HOSTED_PUBLIC, HOSTED_URL, NPM_URL, REPO, REPO_PUBLIC, site } from "@/lib/site";
+import { AGENTINFRA_URL, HOSTED_PUBLIC, HOSTED_URL, NPM_URL, REPO, REPO_PUBLIC, site } from "@/lib/site";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -78,6 +78,7 @@ export function Footer() {
           <a href="/llms.txt" className="hover:text-ink">For agents</a>
           {REPO_PUBLIC && <a href={REPO} className="hover:text-ink">GitHub</a>}
           <a href={NPM_URL} className="hover:text-ink">npm</a>
+          <a href={AGENTINFRA_URL} className="hover:text-ink">More agent benchmarks: agentinfrabench.com</a>
           {HOSTED_PUBLIC && (
             <>
               <a href={`${HOSTED_URL}/dashboard`} className="hover:text-ink">Dashboard</a>

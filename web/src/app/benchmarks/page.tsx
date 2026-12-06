@@ -16,7 +16,7 @@ import { UseCaseTable } from "@/components/UseCaseTable";
 import { ConditionalStartFeeNote, hasStartFee } from "@/components/ConditionalStartFeeNote";
 import { BarNum, Footnote, Num, ResultRow, ResultTable, barMax, perHour, time } from "@/components/results";
 import { ONE_LOCATION, range, span } from "@/lib/measured";
-import { OTHER_SIZE_FOOTNOTE, OTHER_SIZE_NOTE, REPO, isStandardSize, rankSameSize, site } from "@/lib/site";
+import { AGENTINFRA_URL, OTHER_SIZE_FOOTNOTE, OTHER_SIZE_NOTE, REPO, isStandardSize, rankSameSize, site } from "@/lib/site";
 
 const description = "Sandbox startup and job times and estimated costs, measured from one test machine, with the dates and run counts beside each table.";
 export const metadata: Metadata = {
@@ -63,6 +63,11 @@ export default function BenchmarksPage() {
           <a href={`${REPO}/tree/e1a17220f875b6911a85bb8d8c9913ddeff1bf29/results`} className="underline underline-offset-4">
             benchmark archive
           </a>. The current workload rankings use runs with output verification.
+        </span>
+        <span className="mt-3 block text-[13px] text-muted">
+          These sandbox benchmarks are part of{" "}
+          <a href={AGENTINFRA_URL} className="underline underline-offset-4 decoration-line-2 hover:text-ink">agentinfra</a>,
+          open benchmarks for the infrastructure AI agents run on.
         </span>
         <span className="mt-3 block text-[13px] text-muted">
           For agents:{" "}
