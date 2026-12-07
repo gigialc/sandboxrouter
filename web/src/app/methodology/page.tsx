@@ -230,8 +230,10 @@ export default function MethodologyPage() {
             for that task.
           </p>
           <p>
-            Older workload reports remain in the results archive. Current rankings require a rerun with the new workload
-            checks. For those runs, time and cost are divided by the observed completion rate as a retry estimate.
+            Older workload reports remain in the{" "}
+            <a href={`${REPO}/tree/e1a17220f875b6911a85bb8d8c9913ddeff1bf29/results`}>results archive</a>. Current rankings
+            require a rerun with the new workload checks. For those runs, time and cost are divided by the observed completion
+            rate as a retry estimate.
             &ldquo;Best value&rdquo; multiplies those two estimates after each is divided by the corresponding median across providers.
             A request refused by a quota or rate limit never ran, so it is counted neither as a run nor as a failure; start
             failures and workload failures are counted separately.
