@@ -39,18 +39,26 @@
   "series": [
     {
       "date": "2026-12-06",
-      "usd": 0.059906,
-      "rawUsd": 0.059906,
+      "usd": 0.054435,
+      "rawUsd": 0.054435,
       "listUsd": 0.0828,
       "providers": 7,
       "matched": 0
+    },
+    {
+      "date": "2026-12-08",
+      "usd": 0.055473,
+      "rawUsd": 0.056511,
+      "listUsd": 0.0828,
+      "providers": 7,
+      "matched": 7
     }
   ],
   "best": {
     "provider": "openscale",
-    "usd": 0.009541,
+    "usd": 0.009592,
     "listUsd": 0.0085,
-    "cpuMs": 2245,
+    "cpuMs": 2257,
     "name": "OpenScale Sandboxes"
   },
   "names": {
@@ -101,6 +109,47 @@
           "listVcpuHourUsd": 0.031,
           "cpuMs": 2450,
           "effectiveVcpuHourUsd": 0.037975
+        }
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "runs": 10,
+      "providers": {
+        "agentcore": {
+          "listVcpuHourUsd": 0.1084,
+          "cpuMs": 1899,
+          "effectiveVcpuHourUsd": 0.102926
+        },
+        "daytona": {
+          "listVcpuHourUsd": 0.0828,
+          "cpuMs": 1365,
+          "effectiveVcpuHourUsd": 0.056511
+        },
+        "e2b": {
+          "listVcpuHourUsd": 0.0828,
+          "cpuMs": 1864,
+          "effectiveVcpuHourUsd": 0.07717
+        },
+        "lambda": {
+          "listVcpuHourUsd": 0.1261,
+          "cpuMs": 2302,
+          "effectiveVcpuHourUsd": 0.145141
+        },
+        "maritime": {
+          "listVcpuHourUsd": 0.011,
+          "cpuMs": 3981,
+          "effectiveVcpuHourUsd": 0.021896
+        },
+        "openscale": {
+          "listVcpuHourUsd": 0.0085,
+          "cpuMs": 2257,
+          "effectiveVcpuHourUsd": 0.009592
+        },
+        "sail": {
+          "listVcpuHourUsd": 0.031,
+          "cpuMs": 1699,
+          "effectiveVcpuHourUsd": 0.026335
         }
       }
     }
