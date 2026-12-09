@@ -1,0 +1,388 @@
+{
+  "tool": "sandboxrouter",
+  "version": "0.21.1",
+  "date": "2026-12-09T00:02:15.406Z",
+  "label": "GitHub Actions, US, daily",
+  "by": "github-actions",
+  "runs": 10,
+  "spec": {
+    "vcpu": 2,
+    "memoryGb": 4
+  },
+  "task": "python-v2",
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "rows": [
+    {
+      "provider": "daytona",
+      "runs": 10,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 1
+      },
+      "medianCreateMs": 130,
+      "medianExecMs": 615,
+      "medianReadyMs": 752,
+      "medianKillMs": 114,
+      "hourlyUsd": 0.06659999999999999,
+      "taskOk": 10,
+      "medianTaskReadyMs": 752,
+      "medianTaskMs": 1410,
+      "taskPhasesMs": {
+        "python": 1410
+      },
+      "medianTaskCpuMs": 19745,
+      "medianTaskMaxCoreMs": 1245
+    },
+    {
+      "provider": "e2b",
+      "runs": 10,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 0.5
+      },
+      "medianCreateMs": 225,
+      "medianExecMs": 50,
+      "medianReadyMs": 274,
+      "medianKillMs": 50,
+      "hourlyUsd": 0.1089,
+      "taskOk": 10,
+      "medianTaskReadyMs": 274,
+      "medianTaskMs": 2011,
+      "taskPhasesMs": {
+        "python": 2011
+      },
+      "medianTaskCpuMs": 1945,
+      "medianTaskMaxCoreMs": 1795
+    },
+    {
+      "provider": "sail",
+      "runs": 10,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 227,
+      "medianExecMs": 38,
+      "medianReadyMs": 272,
+      "medianKillMs": 237,
+      "hourlyUsd": 0.062,
+      "taskOk": 10,
+      "medianTaskReadyMs": 272,
+      "medianTaskMs": 1285,
+      "taskPhasesMs": {
+        "python": 1285
+      },
+      "medianTaskCpuMs": 1885,
+      "medianTaskMaxCoreMs": 1150
+    },
+    {
+      "provider": "openscale",
+      "runs": 10,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "medianCreateMs": 355,
+      "medianExecMs": 857,
+      "medianReadyMs": 1211,
+      "medianKillMs": 534,
+      "hourlyUsd": 0.013999999999999999,
+      "taskOk": 10,
+      "medianTaskReadyMs": 1211,
+      "medianTaskMs": 3086,
+      "taskPhasesMs": {
+        "python": 3086
+      },
+      "medianTaskCpuMs": 2680,
+      "medianTaskMaxCoreMs": 2025
+    },
+    {
+      "provider": "agentcore",
+      "runs": 10,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 912,
+      "medianExecMs": 226,
+      "medianReadyMs": 1123,
+      "medianKillMs": 131,
+      "hourlyUsd": 0.2168,
+      "taskOk": 10,
+      "medianTaskReadyMs": 1123,
+      "medianTaskMs": 1903,
+      "taskPhasesMs": {
+        "python": 1903
+      },
+      "medianTaskCpuMs": 1950,
+      "medianTaskMaxCoreMs": 1905
+    },
+    {
+      "provider": "maritime",
+      "runs": 10,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 1447,
+      "medianExecMs": 553,
+      "medianReadyMs": 2001,
+      "medianKillMs": 914,
+      "hourlyUsd": 0.022,
+      "taskOk": 10,
+      "medianTaskReadyMs": 2001,
+      "medianTaskMs": 1860,
+      "taskPhasesMs": {
+        "python": 1860
+      },
+      "medianTaskCpuMs": 1865,
+      "medianTaskMaxCoreMs": 1785
+    },
+    {
+      "provider": "lambda",
+      "runs": 10,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 2645,
+      "medianExecMs": 166,
+      "medianReadyMs": 2809,
+      "medianKillMs": 97,
+      "hourlyUsd": 0.25220016,
+      "taskOk": 10,
+      "medianTaskReadyMs": 2809,
+      "medianTaskMs": 1974,
+      "taskPhasesMs": {
+        "python": 1974
+      },
+      "medianTaskCpuMs": 1750,
+      "medianTaskMaxCoreMs": 1740
+    },
+    {
+      "provider": "agent37",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.006520547945205479,
+      "taskOk": 0
+    },
+    {
+      "provider": "beam",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.14,
+      "taskOk": 0
+    },
+    {
+      "provider": "boat",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.018,
+      "taskOk": 0
+    },
+    {
+      "provider": "cloudflare",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.21599999999999997,
+      "taskOk": 0
+    },
+    {
+      "provider": "sprites",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.16449999999999998,
+      "taskOk": 0
+    },
+    {
+      "provider": "freestyle",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.13362,
+      "taskOk": 0
+    },
+    {
+      "provider": "google",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 2
+      },
+      "hourlyUsd": 0.10300000000000001,
+      "taskOk": 0
+    },
+    {
+      "provider": "modal",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.23796,
+      "taskOk": 0
+    },
+    {
+      "provider": "morph",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.1,
+      "taskOk": 0
+    },
+    {
+      "provider": "northflank",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.06666,
+      "taskOk": 0
+    },
+    {
+      "provider": "novita",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "hourlyUsd": 0.08208,
+      "taskOk": 0
+    },
+    {
+      "provider": "superserve",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.1656,
+      "taskOk": 0
+    },
+    {
+      "provider": "tensorlake",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.2,
+      "taskOk": 0
+    },
+    {
+      "provider": "vercel",
+      "runs": 10,
+      "failures": 10,
+      "createFailures": 10,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "hourlyUsd": 0.3408,
+      "taskOk": 0
+    }
+  ]
+}
