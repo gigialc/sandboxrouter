@@ -39,35 +39,43 @@
   "series": [
     {
       "date": "2026-12-06",
-      "usd": 0.062773,
-      "rawUsd": 0.062773,
+      "usd": 0.064466,
+      "rawUsd": 0.064466,
       "listUsd": 0.0828,
       "providers": 7,
       "matched": 0
     },
     {
       "date": "2026-12-08",
-      "usd": 0.063971,
-      "rawUsd": 0.065168,
+      "usd": 0.065695,
+      "rawUsd": 0.066925,
       "listUsd": 0.0828,
       "providers": 7,
       "matched": 7
     },
     {
       "date": "2026-12-09",
-      "usd": 0.062773,
-      "rawUsd": 0.058374,
+      "usd": 0.064466,
+      "rawUsd": 0.059948,
+      "listUsd": 0.0828,
+      "providers": 7,
+      "matched": 7
+    },
+    {
+      "date": "2026-12-10",
+      "usd": 0.063717,
+      "rawUsd": 0.062969,
       "listUsd": 0.0828,
       "providers": 7,
       "matched": 7
     }
   ],
   "best": {
-    "provider": "maritime",
-    "usd": 0.01023,
-    "listUsd": 0.011,
-    "cpuMs": 1860,
-    "name": "Maritime"
+    "provider": "openscale",
+    "usd": 0.009537,
+    "listUsd": 0.0085,
+    "cpuMs": 2244,
+    "name": "OpenScale Sandboxes"
   },
   "names": {
     "agentcore": "Amazon Bedrock AgentCore Code Interpreter",
@@ -199,6 +207,47 @@
           "listVcpuHourUsd": 0.031,
           "cpuMs": 1285,
           "effectiveVcpuHourUsd": 0.019917
+        }
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "runs": 10,
+      "providers": {
+        "agentcore": {
+          "listVcpuHourUsd": 0.1084,
+          "cpuMs": 1902,
+          "effectiveVcpuHourUsd": 0.103088
+        },
+        "daytona": {
+          "listVcpuHourUsd": 0.0828,
+          "cpuMs": 1521,
+          "effectiveVcpuHourUsd": 0.062969
+        },
+        "e2b": {
+          "listVcpuHourUsd": 0.0828,
+          "cpuMs": 2029,
+          "effectiveVcpuHourUsd": 0.084001
+        },
+        "lambda": {
+          "listVcpuHourUsd": 0.1261,
+          "cpuMs": 2357,
+          "effectiveVcpuHourUsd": 0.148609
+        },
+        "maritime": {
+          "listVcpuHourUsd": 0.011,
+          "cpuMs": 1879,
+          "effectiveVcpuHourUsd": 0.010335
+        },
+        "openscale": {
+          "listVcpuHourUsd": 0.0085,
+          "cpuMs": 2244,
+          "effectiveVcpuHourUsd": 0.009537
+        },
+        "sail": {
+          "listVcpuHourUsd": 0.031,
+          "cpuMs": 1900,
+          "effectiveVcpuHourUsd": 0.02945
         }
       }
     }
