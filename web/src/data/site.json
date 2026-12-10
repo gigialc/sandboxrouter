@@ -118,7 +118,7 @@
     "bestSingle": null
   },
   "version": "0.21.1",
-  "generatedAt": "2026-12-06T20:37:13.349Z",
+  "generatedAt": "2026-12-10T00:29:22.729Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -3571,339 +3571,335 @@
     {
       "provider": "superserve",
       "name": "Superserve",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 138,
       "medianExecMs": 105,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.1656,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "beam",
       "name": "Beam",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 256,
       "medianExecMs": 458,
-      "medianReadyMs": 708,
-      "successRate": 1,
-      "runs": 3,
+      "successRate": 0.5,
+      "runs": 6,
       "hourlyUsd": 0.14,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-18T18:00:22.162Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
+    },
+    {
+      "provider": "e2b",
+      "name": "E2B",
+      "submissions": 2,
+      "medianCreateMs": 259,
+      "medianExecMs": 111,
+      "medianKillMs": 150,
+      "successRate": 1,
+      "runs": 8,
+      "hourlyUsd": 0.1089,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 0.5
+      },
+      "measuredAt": "2026-12-10T00:29:21.864Z"
+    },
+    {
+      "provider": "daytona",
+      "name": "Daytona",
+      "submissions": 2,
+      "medianCreateMs": 263,
+      "medianExecMs": 510,
+      "medianKillMs": 254,
+      "successRate": 1,
+      "runs": 8,
+      "hourlyUsd": 0.06659999999999999,
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 1
+      },
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "novita",
       "name": "Novita AI Agent Sandbox",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 298,
       "medianExecMs": 586,
       "medianKillMs": 188,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.08208,
       "size": {
         "vcpu": 2,
         "memoryGb": 1
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
+    },
+    {
+      "provider": "openscale",
+      "name": "OpenScale Sandboxes",
+      "submissions": 2,
+      "medianCreateMs": 299,
+      "medianExecMs": 843,
+      "medianKillMs": 428,
+      "successRate": 1,
+      "runs": 8,
+      "hourlyUsd": 0.013999999999999999,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 1
+      },
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "sprites",
       "name": "Fly.io Sprites",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 304,
       "medianExecMs": 203,
-      "successRate": 1,
-      "runs": 5,
+      "successRate": 0.625,
+      "runs": 8,
       "hourlyUsd": 0.16449999999999998,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-11T21:29:12.572Z"
-    },
-    {
-      "provider": "openscale",
-      "name": "OpenScale Sandboxes",
-      "submissions": 1,
-      "medianCreateMs": 323,
-      "medianExecMs": 948,
-      "medianReadyMs": 1290,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.017,
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "measuredAt": "2026-11-18T22:34:03.877Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "vercel",
       "name": "Vercel Sandbox",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 364,
       "medianExecMs": 216,
       "medianKillMs": 239,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.3408,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "cloudflare",
       "name": "Cloudflare Sandbox",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 417,
       "medianExecMs": 205,
       "medianKillMs": 184,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.21599999999999997,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "modal",
       "name": "Modal",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 470,
       "medianExecMs": 766,
       "medianKillMs": 146,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.23796,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
-    },
-    {
-      "provider": "e2b",
-      "name": "E2B",
-      "submissions": 1,
-      "medianCreateMs": 559,
-      "medianExecMs": 385,
-      "medianReadyMs": 953,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.1656,
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "measuredAt": "2026-11-18T22:34:03.877Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "agent37",
       "name": "Agent37",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 799,
       "medianExecMs": 588,
       "medianKillMs": 401,
-      "successRate": 1,
-      "runs": 100,
+      "successRate": 0.970873786407767,
+      "runs": 103,
       "hourlyUsd": 0.006520547945205479,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "agentcore",
       "name": "Amazon Bedrock AgentCore Code Interpreter",
-      "submissions": 1,
-      "medianCreateMs": 836,
-      "medianExecMs": 262,
-      "medianKillMs": 193,
+      "submissions": 2,
+      "medianCreateMs": 868,
+      "medianExecMs": 252,
+      "medianKillMs": 215,
       "successRate": 1,
-      "runs": 100,
+      "runs": 103,
       "hourlyUsd": 0.2168,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "morph",
       "name": "Morph Cloud",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 966,
       "medianExecMs": 520,
-      "medianReadyMs": 1502,
       "medianKillMs": 1296,
-      "successRate": 1,
-      "runs": 5,
+      "successRate": 0.625,
+      "runs": 8,
       "hourlyUsd": 0.1,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-28T15:05:23.053Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "maritime",
       "name": "Maritime",
-      "submissions": 2,
-      "medianCreateMs": 1069,
-      "medianExecMs": 214,
-      "medianKillMs": 1329,
+      "submissions": 3,
+      "medianCreateMs": 1041,
+      "medianExecMs": 239,
+      "medianKillMs": 1074,
       "successRate": 1,
-      "runs": 105,
+      "runs": 108,
       "hourlyUsd": 0.022,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
-    },
-    {
-      "provider": "daytona",
-      "name": "Daytona",
-      "submissions": 1,
-      "medianCreateMs": 1200,
-      "medianExecMs": 406,
-      "medianReadyMs": 1619,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.1656,
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "measuredAt": "2026-11-18T22:34:03.877Z"
-    },
-    {
-      "provider": "boat",
-      "name": "Boat",
-      "submissions": 1,
-      "medianCreateMs": 1512,
-      "medianExecMs": 103,
-      "medianKillMs": 109,
-      "successRate": 1,
-      "runs": 5,
-      "hourlyUsd": 0.018,
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
-    },
-    {
-      "provider": "tensorlake",
-      "name": "Tensorlake",
-      "submissions": 1,
-      "medianCreateMs": 1614,
-      "medianExecMs": 598,
-      "medianKillMs": 105,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.2,
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
-    },
-    {
-      "provider": "freestyle",
-      "name": "Freestyle",
-      "submissions": 1,
-      "medianCreateMs": 1946,
-      "medianExecMs": 269,
-      "medianKillMs": 326,
-      "successRate": 1,
-      "runs": 100,
-      "hourlyUsd": 0.13362,
-      "size": {
-        "vcpu": 2,
-        "memoryGb": 4
-      },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
-    },
-    {
-      "provider": "google",
-      "name": "Google Cloud Agent Platform",
-      "submissions": 1,
-      "medianCreateMs": 2300,
-      "medianExecMs": 303,
-      "medianReadyMs": 2602,
-      "successRate": 1,
-      "runs": 3,
-      "hourlyUsd": 0.10300000000000001,
-      "size": {
-        "vcpu": 1,
-        "memoryGb": 2
-      },
-      "measuredAt": "2026-11-18T18:15:10.682Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "sail",
       "name": "Sailboxes (Sail Research)",
-      "submissions": 1,
-      "medianCreateMs": 2543,
-      "medianExecMs": 257,
-      "medianKillMs": 672,
+      "submissions": 2,
+      "medianCreateMs": 1437,
+      "medianExecMs": 150,
+      "medianKillMs": 641,
       "successRate": 1,
-      "runs": 100,
+      "runs": 103,
       "hourlyUsd": 0.062,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
+    },
+    {
+      "provider": "boat",
+      "name": "Boat",
+      "submissions": 2,
+      "medianCreateMs": 1512,
+      "medianExecMs": 103,
+      "medianKillMs": 109,
+      "successRate": 0.625,
+      "runs": 8,
+      "hourlyUsd": 0.018,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "measuredAt": "2026-12-10T00:29:21.864Z"
+    },
+    {
+      "provider": "tensorlake",
+      "name": "Tensorlake",
+      "submissions": 2,
+      "medianCreateMs": 1614,
+      "medianExecMs": 598,
+      "medianKillMs": 105,
+      "successRate": 0.970873786407767,
+      "runs": 103,
+      "hourlyUsd": 0.2,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "measuredAt": "2026-12-10T00:29:21.864Z"
+    },
+    {
+      "provider": "freestyle",
+      "name": "Freestyle",
+      "submissions": 2,
+      "medianCreateMs": 1946,
+      "medianExecMs": 269,
+      "medianKillMs": 326,
+      "successRate": 0.970873786407767,
+      "runs": 103,
+      "hourlyUsd": 0.13362,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "measuredAt": "2026-12-10T00:29:21.864Z"
+    },
+    {
+      "provider": "google",
+      "name": "Google Cloud Agent Platform",
+      "submissions": 2,
+      "medianCreateMs": 2300,
+      "medianExecMs": 303,
+      "successRate": 0.5,
+      "runs": 6,
+      "hourlyUsd": 0.10300000000000001,
+      "size": {
+        "vcpu": 1,
+        "memoryGb": 2
+      },
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "lambda",
       "name": "AWS Lambda MicroVMs",
-      "submissions": 1,
-      "medianCreateMs": 3235,
-      "medianExecMs": 400,
-      "medianKillMs": 177,
+      "submissions": 2,
+      "medianCreateMs": 3021,
+      "medianExecMs": 287,
+      "medianKillMs": 206,
       "successRate": 1,
-      "runs": 90,
+      "runs": 93,
       "hourlyUsd": 0.25220016,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-17T16:19:15.367Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     },
     {
       "provider": "northflank",
       "name": "Northflank",
-      "submissions": 1,
+      "submissions": 2,
       "medianCreateMs": 5519,
       "medianExecMs": 300,
-      "medianReadyMs": 5811,
       "medianKillMs": 62580,
       "killWaitsUntilGone": true,
-      "successRate": 1,
-      "runs": 5,
+      "successRate": 0.625,
+      "runs": 8,
       "hourlyUsd": 0.06666,
       "size": {
         "vcpu": 2,
         "memoryGb": 4
       },
-      "measuredAt": "2026-11-28T15:05:23.053Z"
+      "measuredAt": "2026-12-10T00:29:21.864Z"
     }
   ],
   "tasks": {
@@ -3947,42 +3943,42 @@
             "hourlyUsd": 0.018,
             "taskUsd": 0.000014999999999999999,
             "reusedUsd": 0.000004934999999999999,
-            "runs": 3,
+            "runs": 6,
             "ok": 2,
             "limited": 1,
-            "successRate": 1,
+            "successRate": 0.4,
             "cpuMs": 1115,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "openscale",
             "name": "OpenScale Sandboxes",
             "size": {
               "vcpu": 2,
-              "memoryGb": 4
+              "memoryGb": 1
             },
-            "createMs": 1278,
-            "taskMs": 3588,
+            "createMs": 949,
+            "taskMs": 3501,
             "phasesMs": {
-              "cpu": 1669,
-              "cores": 785,
-              "disk": 1130
+              "cpu": 1665,
+              "cores": 778,
+              "disk": 1059
             },
-            "hourlyUsd": 0.017,
-            "taskUsd": 0.000023611111111111114,
-            "reusedUsd": 0.000016943333333333334,
+            "hourlyUsd": 0.013999999999999999,
+            "taskUsd": 0.000019444444444444442,
+            "reusedUsd": 0.000013615,
             "runs": 3,
             "ok": 3,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 4500,
+            "cpuMs": 4510,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T20:22:58.672Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "maritime",
@@ -3991,25 +3987,51 @@
               "vcpu": 2,
               "memoryGb": 4
             },
-            "createMs": 1371,
-            "taskMs": 2093,
+            "createMs": 1798,
+            "taskMs": 2159,
             "phasesMs": {
-              "cpu": 1067,
-              "cores": 596,
-              "disk": 451
+              "cpu": 1087,
+              "cores": 618,
+              "disk": 465
             },
             "hourlyUsd": 0.022,
             "taskUsd": 0.00002444444444444444,
-            "reusedUsd": 0.000012790555555555555,
+            "reusedUsd": 0.000013193888888888887,
+            "runs": 6,
+            "ok": 6,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 3005,
+            "activeCpu": false,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-10T00:22:55.602Z"
+          },
+          {
+            "provider": "daytona",
+            "name": "Daytona",
+            "size": {
+              "vcpu": 1,
+              "memoryGb": 1
+            },
+            "createMs": 831,
+            "taskMs": 1343,
+            "phasesMs": {
+              "cpu": 455,
+              "cores": 448,
+              "disk": 422
+            },
+            "hourlyUsd": 0.06659999999999999,
+            "taskUsd": 0.000055499999999999994,
+            "reusedUsd": 0.000024845499999999998,
             "runs": 3,
             "ok": 3,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 2970,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:49:34.784Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "northflank",
@@ -4054,15 +4076,42 @@
             "hourlyUsd": 0.2,
             "taskUsd": 0.00007488888888888889,
             "reusedUsd": 0.000040905555555555554,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 1280,
             "activeCpu": true,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
+          },
+          {
+            "provider": "sail",
+            "name": "Sailboxes (Sail Research)",
+            "size": {
+              "vcpu": 2,
+              "memoryGb": 4
+            },
+            "createMs": 1618,
+            "taskMs": 5735,
+            "phasesMs": {
+              "cpu": 3024,
+              "cores": 1919,
+              "disk": 633
+            },
+            "hourlyUsd": 0.062,
+            "taskUsd": 0.00010169444444444418,
+            "reusedUsd": 0.0000815611111111111,
+            "runs": 6,
+            "ok": 6,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 7340,
+            "activeCpu": true,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "cloudflare",
@@ -4081,15 +4130,15 @@
             "hourlyUsd": 0.21599999999999997,
             "taskUsd": 0.00010699999999999999,
             "reusedUsd": 0.00007866,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 2350,
             "activeCpu": true,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "agent37",
@@ -4108,69 +4157,15 @@
             "hourlyUsd": 0.006507506849315068,
             "taskUsd": 0.00010845844748858446,
             "reusedUsd": 0.00001623261430745814,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 15350,
             "activeCpu": false,
             "minimumSeconds": 60,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:40:37.832Z"
-          },
-          {
-            "provider": "sail",
-            "name": "Sailboxes (Sail Research)",
-            "size": {
-              "vcpu": 2,
-              "memoryGb": 4
-            },
-            "createMs": 2891,
-            "taskMs": 6495,
-            "phasesMs": {
-              "cpu": 3449,
-              "cores": 2097,
-              "disk": 885
-            },
-            "hourlyUsd": 0.062,
-            "taskUsd": 0.00011963888888888961,
-            "reusedUsd": 0.00008848333333333333,
-            "runs": 3,
-            "ok": 3,
-            "limited": 0,
-            "successRate": 1,
-            "cpuMs": 7380,
-            "activeCpu": true,
-            "minimumSeconds": 0,
-            "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
-          },
-          {
-            "provider": "novita",
-            "name": "Novita AI Agent Sandbox",
-            "size": {
-              "vcpu": 2,
-              "memoryGb": 4
-            },
-            "createMs": 1279,
-            "taskMs": 2166,
-            "phasesMs": {
-              "cpu": 1321,
-              "cores": 613,
-              "disk": 245
-            },
-            "hourlyUsd": 0.11664,
-            "taskUsd": 0.0001296,
-            "reusedUsd": 0.00007017839999999999,
-            "runs": 3,
-            "ok": 3,
-            "limited": 0,
-            "successRate": 1,
-            "cpuMs": 2810,
-            "activeCpu": false,
-            "minimumSeconds": 0,
-            "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:43:41.482Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "modal",
@@ -4189,40 +4184,41 @@
             "hourlyUsd": 0.23796,
             "taskUsd": 0.00013220000000000001,
             "reusedUsd": 0.0000282247,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
-            "provider": "daytona",
-            "name": "Daytona",
+            "provider": "agentcore",
+            "name": "Amazon Bedrock AgentCore Code Interpreter",
             "size": {
               "vcpu": 2,
               "memoryGb": 4
             },
-            "createMs": 1748,
-            "taskMs": 844,
+            "createMs": 1144,
+            "taskMs": 2832,
             "phasesMs": {
-              "cpu": 391,
-              "cores": 348,
-              "disk": 98
+              "cpu": 1792,
+              "cores": 954,
+              "disk": 100
             },
-            "hourlyUsd": 0.1656,
-            "taskUsd": 0.000138,
-            "reusedUsd": 0.00003882399999999999,
-            "runs": 3,
-            "ok": 3,
+            "hourlyUsd": 0.2168,
+            "taskUsd": 0.00014194166666666664,
+            "reusedUsd": 0.00012967766666666664,
+            "runs": 6,
+            "ok": 6,
             "limited": 0,
             "successRate": 1,
-            "activeCpu": false,
+            "cpuMs": 4020,
+            "activeCpu": true,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T20:22:58.672Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "freestyle",
@@ -4241,42 +4237,15 @@
             "hourlyUsd": 0.13362,
             "taskUsd": 0.00014846666666666665,
             "reusedUsd": 0.0000661419,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 2290,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
-          },
-          {
-            "provider": "agentcore",
-            "name": "Amazon Bedrock AgentCore Code Interpreter",
-            "size": {
-              "vcpu": 2,
-              "memoryGb": 4
-            },
-            "createMs": 1241,
-            "taskMs": 2864,
-            "phasesMs": {
-              "cpu": 1799,
-              "cores": 953,
-              "disk": 99
-            },
-            "hourlyUsd": 0.2168,
-            "taskUsd": 0.00015244166666666663,
-            "reusedUsd": 0.00013001366666666664,
-            "runs": 3,
-            "ok": 3,
-            "limited": 0,
-            "successRate": 1,
-            "cpuMs": 4020,
-            "activeCpu": true,
-            "minimumSeconds": 0,
-            "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "beam",
@@ -4295,42 +4264,42 @@
             "hourlyUsd": 0.14,
             "taskUsd": 0.00019444444444444446,
             "reusedUsd": 0.00014295555555555558,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 6940,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T17:44:19.747Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "e2b",
             "name": "E2B",
             "size": {
               "vcpu": 2,
-              "memoryGb": 4
+              "memoryGb": 0.5
             },
-            "createMs": 1001,
-            "taskMs": 3098,
+            "createMs": 199,
+            "taskMs": 7306,
             "phasesMs": {
-              "cpu": 1800,
-              "cores": 932,
-              "disk": 305
+              "cpu": 2018,
+              "cores": 969,
+              "disk": 4332
             },
-            "hourlyUsd": 0.1656,
-            "taskUsd": 0.00022999999999999998,
-            "reusedUsd": 0.00014250799999999998,
+            "hourlyUsd": 0.1089,
+            "taskUsd": 0.000242,
+            "reusedUsd": 0.0002210065,
             "runs": 3,
             "ok": 3,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 4090,
+            "cpuMs": 4150,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T20:22:58.672Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "google",
@@ -4349,15 +4318,15 @@
             "hourlyUsd": 0.10300000000000001,
             "taskUsd": 0.0002861111111111111,
             "reusedUsd": 0.0002088038888888889,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 7950,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T17:49:01.865Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "morph",
@@ -4376,15 +4345,15 @@
             "hourlyUsd": 0.1,
             "taskUsd": 0.0003055555555555556,
             "reusedUsd": 0.00022586111111111111,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 9170,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T17:44:07.988Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "lambda",
@@ -4393,25 +4362,25 @@
               "vcpu": 2,
               "memoryGb": 4
             },
-            "createMs": 3859,
-            "taskMs": 3792,
+            "createMs": 3450,
+            "taskMs": 3772,
             "phasesMs": {
-              "cpu": 1893,
+              "cpu": 1904,
               "cores": 866,
-              "disk": 1015
+              "disk": 991
             },
             "hourlyUsd": 0.25220016,
             "taskUsd": 0.0005604448000000001,
-            "reusedUsd": 0.00026565083519999996,
-            "runs": 3,
-            "ok": 3,
+            "reusedUsd": 0.0002642497232,
+            "runs": 6,
+            "ok": 6,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 4010,
+            "cpuMs": 3985,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:36:05.829Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           },
           {
             "provider": "vercel",
@@ -4430,15 +4399,15 @@
             "hourlyUsd": 0.3408,
             "taskUsd": 0.0016643555555555553,
             "reusedUsd": 0.0003410515555555555,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 5170,
             "activeCpu": true,
             "minimumSeconds": 60,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:39:46.957Z"
+            "measuredAt": "2026-12-10T00:22:55.602Z"
           }
         ],
         "outcomes": [
@@ -4454,26 +4423,26 @@
           {
             "provider": "agent37",
             "name": "Agent37",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "google",
             "name": "Google Cloud Agent Platform",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "maritime",
             "name": "Maritime",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -4481,28 +4450,28 @@
           {
             "provider": "morph",
             "name": "Morph Cloud",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "novita",
             "name": "Novita AI Agent Sandbox",
             "requested": 3,
-            "completed": 3,
+            "completed": 0,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "vercel",
             "name": "Vercel Sandbox",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
@@ -4526,26 +4495,26 @@
           {
             "provider": "modal",
             "name": "Modal",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "cloudflare",
             "name": "Cloudflare Sandbox",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "agentcore",
             "name": "Amazon Bedrock AgentCore Code Interpreter",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -4553,35 +4522,35 @@
           {
             "provider": "tensorlake",
             "name": "Tensorlake",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "freestyle",
             "name": "Freestyle",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "boat",
             "name": "Boat",
-            "requested": 3,
+            "requested": 6,
             "completed": 2,
             "limited": 1,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "sail",
             "name": "Sailboxes (Sail Research)",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -4589,8 +4558,8 @@
           {
             "provider": "lambda",
             "name": "AWS Lambda MicroVMs",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -4598,19 +4567,28 @@
           {
             "provider": "superserve",
             "name": "Superserve",
-            "requested": 3,
+            "requested": 6,
             "completed": 0,
             "limited": 3,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "beam",
             "name": "Beam",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
+            "taskFailures": 0
+          },
+          {
+            "provider": "sprites",
+            "name": "Fly.io Sprites",
+            "requested": 3,
+            "completed": 0,
+            "limited": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
@@ -6297,41 +6275,41 @@
             "hourlyUsd": 0.006507506849315068,
             "taskUsd": 0.00021691689497716892,
             "reusedUsd": 0.00011004555610350075,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 850,
             "activeCpu": false,
             "minimumSeconds": 60,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:51:25.110Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "openscale",
             "name": "OpenScale Sandboxes",
             "size": {
               "vcpu": 2,
-              "memoryGb": 4,
+              "memoryGb": 1,
               "cpuUtilization": 0.1
             },
-            "createMs": 1505,
-            "taskMs": 61733,
+            "createMs": 943,
+            "taskMs": 61617,
             "phasesMs": {
-              "agent": 61733
+              "agent": 61617
             },
-            "hourlyUsd": 0.017,
-            "taskUsd": 0.0003022222222222222,
-            "reusedUsd": 0.00029151694444444444,
+            "hourlyUsd": 0.013999999999999999,
+            "taskUsd": 0.000245,
+            "reusedUsd": 0.00023962166666666664,
             "runs": 3,
             "ok": 3,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 1820,
+            "cpuMs": 1550,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T20:33:46.227Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "maritime",
@@ -6341,23 +6319,23 @@
               "memoryGb": 4,
               "cpuUtilization": 0.1
             },
-            "createMs": 1389,
-            "taskMs": 61170,
+            "createMs": 1516,
+            "taskMs": 61138,
             "phasesMs": {
-              "agent": 61170
+              "agent": 61138
             },
             "hourlyUsd": 0.022,
             "taskUsd": 0.000385,
-            "reusedUsd": 0.00037381666666666665,
-            "runs": 3,
-            "ok": 3,
+            "reusedUsd": 0.00037362111111111107,
+            "runs": 6,
+            "ok": 6,
             "limited": 0,
             "successRate": 1,
             "cpuMs": 2040,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:54:45.098Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "sail",
@@ -6367,23 +6345,23 @@
               "memoryGb": 4,
               "cpuUtilization": 0.1
             },
-            "createMs": 2294,
-            "taskMs": 61613,
+            "createMs": 1334,
+            "taskMs": 61538,
             "phasesMs": {
-              "agent": 61613
+              "agent": 61538
             },
             "hourlyUsd": 0.035,
-            "taskUsd": 0.0005908472222222218,
-            "reusedUsd": 0.0005696294444444445,
-            "runs": 3,
-            "ok": 3,
+            "taskUsd": 0.0005780416666666659,
+            "reusedUsd": 0.0005650461111111111,
+            "runs": 6,
+            "ok": 6,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 5270,
+            "cpuMs": 4330,
             "activeCpu": true,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:47:54.312Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "agentcore",
@@ -6393,23 +6371,48 @@
               "memoryGb": 4,
               "cpuUtilization": 0.1
             },
-            "createMs": 1087,
-            "taskMs": 60649,
+            "createMs": 1101,
+            "taskMs": 60764,
             "phasesMs": {
-              "agent": 60649
+              "agent": 60764
             },
             "hourlyUsd": 0.0557,
-            "taskUsd": 0.0006798388888888888,
-            "reusedUsd": 0.0006656533888888889,
+            "taskUsd": 0.0006841895833333333,
+            "reusedUsd": 0.0006712115833333335,
+            "runs": 6,
+            "ok": 6,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 1335,
+            "activeCpu": true,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-10T00:29:21.864Z"
+          },
+          {
+            "provider": "daytona",
+            "name": "Daytona",
+            "size": {
+              "vcpu": 1,
+              "memoryGb": 1,
+              "cpuUtilization": 0.1
+            },
+            "createMs": 780,
+            "taskMs": 60892,
+            "phasesMs": {
+              "agent": 60892
+            },
+            "hourlyUsd": 0.06659999999999999,
+            "taskUsd": 0.0011469999999999998,
+            "reusedUsd": 0.001126502,
             "runs": 3,
             "ok": 3,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 1160,
-            "activeCpu": true,
+            "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:47:54.312Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "cloudflare",
@@ -6427,15 +6430,15 @@
             "hourlyUsd": 0.08639999999999998,
             "taskUsd": 0.0012613999999999998,
             "reusedUsd": 0.0012378199999999995,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 1070,
             "activeCpu": true,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:47:54.312Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "vercel",
@@ -6453,15 +6456,15 @@
             "hourlyUsd": 0.11039999999999997,
             "taskUsd": 0.0015586666666666665,
             "reusedUsd": 0.001514971111111111,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 1320,
             "activeCpu": true,
             "minimumSeconds": 60,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:44:45.227Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "google",
@@ -6479,41 +6482,41 @@
             "hourlyUsd": 0.10300000000000001,
             "taskUsd": 0.0018311111111111113,
             "reusedUsd": 0.0017477097222222222,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 1060,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T17:53:44.923Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
-            "provider": "novita",
-            "name": "Novita AI Agent Sandbox",
+            "provider": "e2b",
+            "name": "E2B",
             "size": {
               "vcpu": 2,
-              "memoryGb": 4,
+              "memoryGb": 0.5,
               "cpuUtilization": 0.1
             },
-            "createMs": 1196,
-            "taskMs": 60777,
+            "createMs": 238,
+            "taskMs": 61189,
             "phasesMs": {
-              "agent": 60777
+              "agent": 61189
             },
-            "hourlyUsd": 0.11664,
-            "taskUsd": 0.0020088,
-            "reusedUsd": 0.0019691748,
+            "hourlyUsd": 0.1089,
+            "taskUsd": 0.0018754999999999998,
+            "reusedUsd": 0.0018509672499999999,
             "runs": 3,
             "ok": 3,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 1230,
+            "cpuMs": 1170,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:47:54.312Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "freestyle",
@@ -6531,15 +6534,15 @@
             "hourlyUsd": 0.13362,
             "taskUsd": 0.0023383499999999995,
             "reusedUsd": 0.0022814130333333334,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 1980,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:47:54.312Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "beam",
@@ -6557,66 +6560,15 @@
             "hourlyUsd": 0.14,
             "taskUsd": 0.00245,
             "reusedUsd": 0.002374866666666667,
-            "runs": 3,
+            "runs": 6,
             "ok": 3,
             "limited": 0,
-            "successRate": 1,
+            "successRate": 0.5,
             "cpuMs": 2200,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T17:47:54.680Z"
-          },
-          {
-            "provider": "daytona",
-            "name": "Daytona",
-            "size": {
-              "vcpu": 2,
-              "memoryGb": 4,
-              "cpuUtilization": 0.1
-            },
-            "createMs": 2080,
-            "taskMs": 60889,
-            "phasesMs": {
-              "agent": 60889
-            },
-            "hourlyUsd": 0.1656,
-            "taskUsd": 0.002898,
-            "reusedUsd": 0.002800894,
-            "runs": 3,
-            "ok": 3,
-            "limited": 0,
-            "successRate": 1,
-            "activeCpu": false,
-            "minimumSeconds": 0,
-            "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T20:33:46.227Z"
-          },
-          {
-            "provider": "e2b",
-            "name": "E2B",
-            "size": {
-              "vcpu": 2,
-              "memoryGb": 4,
-              "cpuUtilization": 0.1
-            },
-            "createMs": 1046,
-            "taskMs": 61202,
-            "phasesMs": {
-              "agent": 61202
-            },
-            "hourlyUsd": 0.1656,
-            "taskUsd": 0.002898,
-            "reusedUsd": 0.002815292,
-            "runs": 3,
-            "ok": 3,
-            "limited": 0,
-            "successRate": 1,
-            "cpuMs": 1460,
-            "activeCpu": false,
-            "minimumSeconds": 0,
-            "perSandboxUsd": 0,
-            "measuredAt": "2026-11-18T20:33:46.227Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           },
           {
             "provider": "lambda",
@@ -6626,58 +6578,58 @@
               "memoryGb": 4,
               "cpuUtilization": 0.1
             },
-            "createMs": 3808,
-            "taskMs": 62745,
+            "createMs": 3394,
+            "taskMs": 62528,
             "phasesMs": {
-              "agent": 62745
+              "agent": 62528
             },
             "hourlyUsd": 0.25220016,
-            "taskUsd": 0.0046937252,
-            "reusedUsd": 0.004395638622,
-            "runs": 3,
-            "ok": 3,
+            "taskUsd": 0.0046236696,
+            "reusedUsd": 0.0043804365568,
+            "runs": 6,
+            "ok": 6,
             "limited": 0,
             "successRate": 1,
-            "cpuMs": 760,
+            "cpuMs": 715,
             "activeCpu": false,
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
-            "measuredAt": "2026-11-17T23:47:54.312Z"
+            "measuredAt": "2026-12-10T00:29:21.864Z"
           }
         ],
         "outcomes": [
           {
             "provider": "cloudflare",
             "name": "Cloudflare Sandbox",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "novita",
             "name": "Novita AI Agent Sandbox",
             "requested": 3,
-            "completed": 3,
+            "completed": 0,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "freestyle",
             "name": "Freestyle",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "agentcore",
             "name": "Amazon Bedrock AgentCore Code Interpreter",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -6685,8 +6637,8 @@
           {
             "provider": "sail",
             "name": "Sailboxes (Sail Research)",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -6694,8 +6646,8 @@
           {
             "provider": "lambda",
             "name": "AWS Lambda MicroVMs",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -6712,10 +6664,10 @@
           {
             "provider": "agent37",
             "name": "Agent37",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
@@ -6739,17 +6691,17 @@
           {
             "provider": "google",
             "name": "Google Cloud Agent Platform",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "maritime",
             "name": "Maritime",
-            "requested": 3,
-            "completed": 3,
+            "requested": 6,
+            "completed": 6,
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
@@ -6757,28 +6709,82 @@
           {
             "provider": "morph",
             "name": "Morph Cloud",
-            "requested": 3,
+            "requested": 6,
             "completed": 0,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 3
           },
           {
             "provider": "vercel",
             "name": "Vercel Sandbox",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
             "taskFailures": 0
           },
           {
             "provider": "beam",
             "name": "Beam",
-            "requested": 3,
+            "requested": 6,
             "completed": 3,
             "limited": 0,
-            "failures": 0,
+            "failures": 3,
+            "taskFailures": 0
+          },
+          {
+            "provider": "boat",
+            "name": "Boat",
+            "requested": 3,
+            "completed": 0,
+            "limited": 0,
+            "failures": 3,
+            "taskFailures": 0
+          },
+          {
+            "provider": "sprites",
+            "name": "Fly.io Sprites",
+            "requested": 3,
+            "completed": 0,
+            "limited": 0,
+            "failures": 3,
+            "taskFailures": 0
+          },
+          {
+            "provider": "modal",
+            "name": "Modal",
+            "requested": 3,
+            "completed": 0,
+            "limited": 0,
+            "failures": 3,
+            "taskFailures": 0
+          },
+          {
+            "provider": "northflank",
+            "name": "Northflank",
+            "requested": 3,
+            "completed": 0,
+            "limited": 0,
+            "failures": 3,
+            "taskFailures": 0
+          },
+          {
+            "provider": "superserve",
+            "name": "Superserve",
+            "requested": 3,
+            "completed": 0,
+            "limited": 0,
+            "failures": 3,
+            "taskFailures": 0
+          },
+          {
+            "provider": "tensorlake",
+            "name": "Tensorlake",
+            "requested": 3,
+            "completed": 0,
+            "limited": 0,
+            "failures": 3,
             "taskFailures": 0
           }
         ]
@@ -12485,6 +12491,68 @@
         "cloudflare",
         "maritime",
         "northflank"
+      ]
+    },
+    {
+      "date": "2026-12-10T00:29:21.864Z",
+      "label": "GitHub Actions, US",
+      "by": "github-actions",
+      "platform": "linux-x64",
+      "runs": 3,
+      "providers": 21,
+      "ids": [
+        "daytona",
+        "e2b",
+        "openscale",
+        "sail",
+        "agentcore",
+        "maritime",
+        "lambda",
+        "agent37",
+        "beam",
+        "boat",
+        "cloudflare",
+        "sprites",
+        "freestyle",
+        "google",
+        "modal",
+        "morph",
+        "northflank",
+        "novita",
+        "superserve",
+        "tensorlake",
+        "vercel"
+      ]
+    },
+    {
+      "date": "2026-12-10T00:22:55.602Z",
+      "label": "GitHub Actions, US",
+      "by": "github-actions",
+      "platform": "linux-x64",
+      "runs": 3,
+      "providers": 21,
+      "ids": [
+        "daytona",
+        "e2b",
+        "openscale",
+        "sail",
+        "agentcore",
+        "maritime",
+        "lambda",
+        "agent37",
+        "beam",
+        "boat",
+        "cloudflare",
+        "sprites",
+        "freestyle",
+        "google",
+        "modal",
+        "morph",
+        "northflank",
+        "novita",
+        "superserve",
+        "tensorlake",
+        "vercel"
       ]
     }
   ]
