@@ -13,6 +13,12 @@ import { DEFAULT_EXEC_TIMEOUT_S, killedByTimeout, timeoutError, toBytes } from "
  *   POST   /run-cloud/sandboxes/:id/exec {cmd:[argv], cwd, env, timeout_seconds}
  *                                  -> {exit_code, stdout, stderr}; a command past its timeout has its
  *                                     whole process group killed (exit_code -1)
+ *   GET    /run-cloud/sandboxes/:id/exec/stream?mode=command (WebSocket, Authorization header)
+ *                                  first frame {cmd, cwd, env, timeout_seconds}, then frames
+ *                                  {stream:"stdout"|"stderr", data (base64)} and {stream:"exit", code};
+ *                                  closes 4400 bad command, 4401 bad key, 4404 not found, 4409 not running
+ *   POST   /run-cloud/sandboxes/:id/timeout {timeoutSeconds} restarts the lifetime from now; at its end
+ *                                  the sandbox gets its onTimeout (destroy, as created here)
  *   POST   /run-cloud/sandboxes/:id/fs {op:"read", path, offset, length}
  *                                  -> {content (base64), eof, next_offset, size} or {error}
  *   POST   /run-cloud/sandboxes/:id/fs {op:"write", path, offset, content (base64), truncate}
@@ -23,8 +29,9 @@ import { DEFAULT_EXEC_TIMEOUT_S, killedByTimeout, timeoutError, toBytes } from "
  *   DELETE /run-cloud/sandboxes/:id
  * States: pending, starting, building_image (first start from a new image), running, paused, stopped,
  * archived, interrupted, destroying, destroyed. The API boots in the background and ends a boot that has
- * not finished after 10 minutes. Live output streams only over a WebSocket (/exec/stream), which needs an
- * Authorization header that Node's built-in WebSocket cannot send, so this adapter uses the buffered /exec.
+ * not finished after 10 minutes. An exec with onStdout or onStderr streams over /exec/stream when the
+ * runtime's WebSocket can send the Authorization header (Node 22+, Bun, Deno); otherwise, and when the
+ * stream is refused before the command starts, it uses the buffered /exec.
  * Docs: https://docs.run.cloud/sandboxes, https://docs.run.cloud/sandboxes/run-sandbox
  */
 const ID = "runcloud" as const;
@@ -36,6 +43,22 @@ const FILE_CHUNK = 512 * 1024;
 const STARTING = new Set(["pending", "starting", "building_image"]);
 const RESUMABLE = new Set(["paused", "stopped", "archived"]);
 const GONE = new Set(["destroying", "destroyed"]);
+/** The API's longest lifetime. */
+const MAX_TIMEOUT_S = 86_400;
+/** What the stream's close codes mean, as HTTP statuses. */
+const STREAM_CLOSE_STATUS: Record<number, number> = { 4400: 400, 4404: 404, 4408: 504, 4409: 409 };
+
+/** The WebSocket client of Node 22+, Bun and Deno, which takes request headers as a second argument. */
+interface HeaderWebSocket {
+  binaryType: string;
+  onopen: (() => void) | null;
+  onmessage: ((ev: { data: unknown }) => void) | null;
+  onerror: (() => void) | null;
+  onclose: ((ev: { code: number; reason: string }) => void) | null;
+  send(data: string): void;
+  close(code?: number, reason?: string): void;
+}
+type HeaderWebSocketClass = new (url: string, init: { headers: Record<string, string> }) => HeaderWebSocket;
 
 interface Sandbox {
   id?: string;
@@ -85,6 +108,17 @@ export class RunCloudProvider implements Provider {
       throw new ProviderError(ID, `${method} ${path.split("?")[0]} -> ${res.status} ${detail}`, res.status);
     }
     return { status: res.status, body: (text ? JSON.parse(text) : {}) as T };
+  }
+
+  /** @internal A WebSocket to `path` that carries the key, or undefined where the runtime has no client that can. */
+  socket(path: string): HeaderWebSocket | undefined {
+    const WS = (globalThis as { WebSocket?: unknown }).WebSocket as HeaderWebSocketClass | undefined;
+    if (typeof WS !== "function" || !this.apiKey) return undefined;
+    try {
+      return new WS(`${this.baseUrl.replace(/^http/, "ws")}${path}`, { headers: { Authorization: `Bearer ${this.apiKey}` } });
+    } catch {
+      return undefined;
+    }
   }
 
   async create(spec: SandboxSpec): Promise<ProviderSandbox> {
@@ -160,33 +194,107 @@ class RunCloudBox implements ProviderSandbox {
   async exec(cmd: string, opts: ExecOptions = {}): Promise<ExecResult> {
     const secs = opts.timeoutSeconds ?? DEFAULT_EXEC_TIMEOUT_S;
     const env = { ...this.env, ...opts.env };
+    const request = {
+      cmd: ["/bin/sh", "-c", cmd],
+      ...(opts.cwd ? { cwd: opts.cwd } : {}),
+      ...(Object.keys(env).length ? { env } : {}),
+      timeout_seconds: secs,
+    };
     const t0 = Date.now();
+    const r = ((opts.onStdout || opts.onStderr) && (await this.execStream(request, secs, opts))) || (await this.execBuffered(request, secs, opts));
+    const durationMs = Date.now() - t0;
+    if (killedByTimeout(r.exitCode, durationMs, secs)) throw timeoutError(ID, secs);
+    return { ...r, durationMs };
+  }
+
+  private async execBuffered(request: object, secs: number, opts: ExecOptions): Promise<Omit<ExecResult, "durationMs">> {
     let r: { exit_code?: number; stdout?: string; stderr?: string };
     try {
-      ({ body: r } = await this.p.api<typeof r>(
-        "POST",
-        `${this.path}/exec`,
-        {
-          cmd: ["/bin/sh", "-c", cmd],
-          ...(opts.cwd ? { cwd: opts.cwd } : {}),
-          ...(Object.keys(env).length ? { env } : {}),
-          timeout_seconds: secs,
-        },
-        // The guest kills the command at `secs`; this only bounds a request that never answers.
-        secs * 1000 + 30_000,
-      ));
+      // The guest kills the command at `secs`; this only bounds a request that never answers.
+      ({ body: r } = await this.p.api<typeof r>("POST", `${this.path}/exec`, request, secs * 1000 + 30_000));
     } catch (err) {
       if ((err as Error)?.name === "TimeoutError") throw timeoutError(ID, secs);
       throw err;
     }
-    const durationMs = Date.now() - t0;
     if (typeof r.exit_code !== "number") throw new ProviderError(ID, "exec returned no exit code");
-    if (killedByTimeout(r.exit_code, durationMs, secs)) throw timeoutError(ID, secs);
     const stdout = r.stdout ?? "";
     const stderr = r.stderr ?? "";
     if (stdout) opts.onStdout?.(stdout);
     if (stderr) opts.onStderr?.(stderr);
-    return { exitCode: r.exit_code, stdout, stderr, durationMs };
+    return { exitCode: r.exit_code, stdout, stderr };
+  }
+
+  /**
+   * Run over /exec/stream, handing output to the callbacks as it arrives. Resolves undefined when the
+   * stream could not start the command (no WebSocket client, no connection, the key refused), so the
+   * caller can use the buffered /exec instead; past that point a failure rejects, as the command may run.
+   */
+  private execStream(request: object, secs: number, opts: ExecOptions): Promise<Omit<ExecResult, "durationMs"> | undefined> {
+    const ws = this.p.socket(`${this.path}/exec/stream?mode=command`);
+    if (!ws) return Promise.resolve(undefined);
+    return new Promise((resolve, reject) => {
+      const out = { stdout: "", stderr: "" };
+      const decoders = { stdout: new TextDecoder(), stderr: new TextDecoder() };
+      const deliver = (stream: "stdout" | "stderr", text: string) => {
+        if (!text) return;
+        out[stream] += text;
+        (stream === "stdout" ? opts.onStdout : opts.onStderr)?.(text);
+      };
+      let opened = false;
+      let settled = false;
+      let exitCode: number | undefined;
+      const settle = (result: Error | "fallback" | "done") => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (result === "fallback") return resolve(undefined);
+        if (result instanceof Error) return reject(result);
+        deliver("stdout", decoders.stdout.decode());
+        deliver("stderr", decoders.stderr.decode());
+        resolve({ exitCode: exitCode!, ...out });
+      };
+      // The guest kills the command at `secs`; this only bounds a stream that never ends.
+      const timer = setTimeout(() => {
+        settle(timeoutError(ID, secs));
+        ws.close(1000);
+      }, secs * 1000 + 30_000);
+      ws.binaryType = "arraybuffer";
+      ws.onopen = () => {
+        opened = true;
+        ws.send(JSON.stringify(request));
+      };
+      ws.onmessage = (ev) => {
+        let frame: { stream?: unknown; data?: unknown; code?: unknown; exit_code?: unknown };
+        try {
+          frame = JSON.parse(typeof ev.data === "string" ? ev.data : Buffer.from(ev.data as ArrayBuffer).toString("utf8"));
+        } catch {
+          ws.close(1002);
+          return settle(new ProviderError(ID, "exec stream sent a frame that is not JSON", 502));
+        }
+        if ((frame.stream === "stdout" || frame.stream === "stderr") && typeof frame.data === "string") {
+          deliver(frame.stream, decoders[frame.stream].decode(Buffer.from(frame.data, "base64"), { stream: true }));
+        } else if (frame.stream === "exit") {
+          // Older guests leave `code` out of a successful command's exit frame.
+          const code = frame.code ?? frame.exit_code ?? 0;
+          if (typeof code !== "number" || !Number.isSafeInteger(code)) {
+            ws.close(1002);
+            return settle(new ProviderError(ID, "exec stream sent an exit frame with no valid code", 502));
+          }
+          exitCode = code;
+          ws.close(1000);
+          settle("done");
+        }
+      };
+      ws.onerror = () => {
+        if (!opened) settle("fallback");
+      };
+      ws.onclose = (ev) => {
+        if (exitCode !== undefined) return settle("done");
+        if (!opened || ev.code === 4401) return settle("fallback");
+        const why = `exec stream closed (${ev.code}${ev.reason ? `: ${ev.reason}` : ""}) before the command exited`;
+        settle(new ProviderError(ID, why, STREAM_CLOSE_STATUS[ev.code] ?? 502));
+      };
+    });
   }
 
   private async fs(req: Record<string, unknown>): Promise<FSResponse> {
@@ -234,6 +342,13 @@ class RunCloudBox implements ProviderSandbox {
 
   async pause(): Promise<void> {
     await this.p.api("POST", `${this.path}/pause`, {});
+  }
+
+  /** A new lifetime from now, in whole seconds (at most a day); at its end the API destroys the sandbox. */
+  async endAfter(seconds: number): Promise<{ endsAt: Date }> {
+    const secs = Math.min(MAX_TIMEOUT_S, Math.max(1, Math.ceil(seconds)));
+    await this.p.api("POST", `${this.path}/timeout`, { timeoutSeconds: secs });
+    return { endsAt: new Date(Date.now() + secs * 1000) };
   }
 
   async kill(): Promise<void> {

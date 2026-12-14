@@ -618,6 +618,7 @@ Checked on real accounts on 2026-12-04. Each sandbox was asked to linger 60 seco
 | OpenScale | provider (`setTimeout`) | Gone within about 80 s. |
 | Daytona | provider (`setTtl`, whole minutes) | Gone within about 95 s. |
 | Blaxel | provider (a `date` expiration policy) | Gone within about 115 s. |
+| Run Cloud | provider (`POST /timeout`, whole seconds) | Destroyed within about 65 s (checked 2026-12-14). |
 | Modal | sandbox | Gone within about 75 s. |
 | Cloudflare | sandbox | Gone within about 70 s. |
 | Vercel, Freestyle, Maritime, Sail, Tensorlake, Agent37 | create-timeout | `linger` reported the create lifetime (5 minutes in the test) and said why. Whether each provider then deletes the sandbox at that time was not checked in this run. |
@@ -747,7 +748,7 @@ print(sr.quote(vcpu=2, memory_gb=4, expected_seconds=10, max_hourly_usd=0.03))
 | Fly.io Sprites | `cpus`, `ramMB` (may be ignored) | none: `kill()` or `gc` deletes | no | no | Sprites idle for free on their own. |
 | Blaxel | memory (CPU follows) | `ttl` | image | no (archiving is a per-workspace preview) | Idle sandboxes go to free standby on their own. |
 | Tensorlake | `cpus`, `memoryMb` | idle timeout | image | yes (memory + disk) | Output is line-based. |
-| Run Cloud | `cpu` (vCPUs; with `cpuUtilization` below 1 that share is reserved and `cpuLimit` bursts to the full size), `memory` (MiB) | `timeoutSeconds`, destroyed at the end | any Docker image (`runcloud/agent-base` default) | yes (memory + disk) | Plain REST; buffered `/exec` (no live streaming); files move in 512 KiB chunks over the files API; `url()` opens a public tunnel. |
+| Run Cloud | `cpu` (vCPUs; with `cpuUtilization` below 1 that share is reserved and `cpuLimit` bursts to the full size), `memory` (MiB) | `timeoutSeconds`, destroyed at the end | any Docker image (`runcloud/agent-base` default) | yes (memory + disk) | Plain REST; with `onStdout`/`onStderr`, output streams over the `/exec/stream` WebSocket (Node 22+, Bun, Deno), else the buffered `/exec`; `linger` sets the lifetime through `/timeout`; files move in 512 KiB chunks over the files API; `url()` opens a public tunnel. |
 | Runloop | snapped to Runloop's custom sizes | `keep_alive_time_seconds` (max 48 h) | blueprint | yes (Pro plan) | Commands start in the home directory. |
 | HOPX | set by the template | timeout | template | yes (memory + disk) | Size requests aren't applied, so the router only sends default-size work. |
 | Northflank | cheapest `nf-compute` plan that fits | `expiryTime` (5 min to 7 days) | any public image | no | Runs as a deployment service; files move as base64 over exec. |

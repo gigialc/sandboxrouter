@@ -1,16 +1,19 @@
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, openSync, closeSync, readFileSync, rmSync, statSync, writeSync, ftruncateSync } from "node:fs";
-import { createServer, type Server } from "node:http";
+import { createServer, type IncomingMessage, type Server } from "node:http";
+import type { Duplex } from "node:stream";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { RunCloudProvider } from "../src/providers/runcloud.js";
 import { describeConformance } from "./conformance.js";
 
 /**
  * A stand-in for api.run.cloud following its sandbox routes and guest agent: sandboxes go pending ->
  * starting -> running, /exec runs argv for real and kills the whole process group at timeout_seconds
- * (exit_code -1), and /fs reads and writes real files in base64 chunks, reporting errors in the body.
+ * (exit_code -1), /exec/stream does the same over a WebSocket and sends the output as it comes, and
+ * /fs reads and writes real files in base64 chunks, reporting errors in the body.
  */
 let server: Server;
 let base = "";
@@ -34,7 +37,8 @@ beforeAll(async () => {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(obj === undefined ? "" : JSON.stringify(obj));
     };
-    if (req.headers.authorization !== "Bearer rc_test") return send(401, { code: "unauthorized", detail: "invalid API key" });
+    // rc_stream_off: a key the REST API takes and the stream refuses, to show the buffered fallback.
+    if (req.headers.authorization !== "Bearer rc_test" && req.headers.authorization !== "Bearer rc_stream_off") return send(401, { code: "unauthorized", detail: "invalid API key" });
     const p = url.pathname;
     if (p === "/run-cloud/sandboxes" && req.method === "POST") {
       const id = `sbx_${++n}`;
@@ -78,28 +82,13 @@ beforeAll(async () => {
       return send(201, { id: `tun_${body.port}`, sandboxId: id, url: `https://p${body.port}-${id}.tunnel.test`, port: body.port, expiresAt: new Date(Date.now() + 3_600_000).toISOString() });
     }
     if (s.state !== "running") return send(409, { code: "sandbox_not_running", detail: `sandbox is ${s.state}` });
+    if (action === "timeout") {
+      return send(200, view());
+    }
     if (action === "exec") {
-      const [cmd, ...args] = body.cmd as string[];
-      const child = spawn(cmd, args, { cwd: body.cwd ?? root, env: { ...process.env, ...(body.env ?? {}) }, detached: true });
       let stdout = "";
       let stderr = "";
-      let failed: Error | undefined;
-      child.stdout.on("data", (d) => (stdout += d));
-      child.stderr.on("data", (d) => (stderr += d));
-      child.on("error", (e) => (failed = e));
-      const timer = setTimeout(() => {
-        try {
-          process.kill(-child.pid!, "SIGKILL");
-        } catch {
-          child.kill("SIGKILL");
-        }
-      }, (body.timeout_seconds ?? 3600) * 1000);
-      child.on("close", (code) => {
-        clearTimeout(timer);
-        // Like the guest agent: a command that cannot start exits 127, a killed one -1.
-        if (failed) return send(200, { exit_code: 127, stdout: "", stderr: `guestagent: ${failed.message}\n` });
-        send(200, { exit_code: code ?? -1, stdout, stderr });
-      });
+      run(body, (stream, d) => (stream === "stdout" ? (stdout += d) : (stderr += d)), (code) => send(200, { exit_code: code, stdout, stderr }));
       return;
     }
     if (action === "fs") {
@@ -126,10 +115,96 @@ beforeAll(async () => {
     }
     return send(404, { detail: "no route" });
   });
+  server.on("upgrade", streamExec);
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const addr = server.address();
   base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
 });
+
+/** Run argv like the guest agent: kill the whole process group at timeout_seconds (-1); a command that cannot start exits 127. */
+function run(body: any, onData: (stream: "stdout" | "stderr", d: Buffer) => void, onExit: (code: number) => void): ChildProcess {
+  const [cmd, ...args] = body.cmd as string[];
+  const child = spawn(cmd, args, { cwd: body.cwd ?? root, env: { ...process.env, ...(body.env ?? {}) }, detached: true });
+  let failed: Error | undefined;
+  child.stdout!.on("data", (d) => onData("stdout", d));
+  child.stderr!.on("data", (d) => onData("stderr", d));
+  child.on("error", (e) => (failed = e));
+  const timer = setTimeout(() => {
+    try {
+      process.kill(-child.pid!, "SIGKILL");
+    } catch {
+      child.kill("SIGKILL");
+    }
+  }, (body.timeout_seconds ?? 3600) * 1000);
+  child.on("close", (code) => {
+    clearTimeout(timer);
+    if (failed) {
+      onData("stderr", Buffer.from(`guestagent: ${failed.message}\n`));
+      return onExit(127);
+    }
+    onExit(code ?? -1);
+  });
+  return child;
+}
+
+/** A server-side WebSocket frame: unmasked, final. */
+function wsFrame(opcode: number, payload: Buffer): Buffer {
+  const n = payload.length;
+  const head = n < 126 ? Buffer.from([0x80 | opcode, n]) : Buffer.from([0x80 | opcode, 126, n >> 8, n & 255]);
+  return Buffer.concat([head, payload]);
+}
+
+/** One client frame (always masked) off the front of `buf`, or undefined until it has all arrived. */
+function wsRead(buf: Buffer): { opcode: number; payload: Buffer; rest: Buffer } | undefined {
+  if (buf.length < 2) return;
+  let n = buf[1] & 127;
+  let at = 2;
+  if (n === 126) [n, at] = [buf.readUInt16BE(2), 4];
+  else if (n === 127) [n, at] = [Number(buf.readBigUInt64BE(2)), 10];
+  if (buf.length < at + 4 + n) return;
+  const mask = buf.subarray(at, at + 4);
+  const payload = Buffer.from(buf.subarray(at + 4, at + 4 + n)).map((b, i) => b ^ mask[i % 4]);
+  return { opcode: buf[0] & 15, payload: Buffer.from(payload), rest: buf.subarray(at + 4 + n) };
+}
+
+/** GET /run-cloud/sandboxes/:id/exec/stream?mode=command, as a WebSocket. */
+function streamExec(req: IncomingMessage, socket: Duplex) {
+  const url = new URL(req.url!, base);
+  const m = url.pathname.match(/^\/run-cloud\/sandboxes\/([^/]+)\/exec\/stream$/);
+  seen.push({ method: "WS", path: url.pathname, auth: req.headers.authorization });
+  if (!m || url.searchParams.get("mode") !== "command") return socket.destroy();
+  const accept = createHash("sha1").update(`${req.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
+  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+  const send = (obj: unknown) => socket.write(wsFrame(1, Buffer.from(JSON.stringify(obj))));
+  const close = (code: number, reason = "") => {
+    const payload = Buffer.alloc(2 + Buffer.byteLength(reason));
+    payload.writeUInt16BE(code);
+    payload.write(reason, 2);
+    socket.end(wsFrame(8, payload));
+  };
+  if (req.headers.authorization !== "Bearer rc_test") return close(4401, "Unauthorized");
+  const s = sandboxes.get(m[1]);
+  if (!s) return close(4404, "Not found");
+  if (s.state !== "running") return close(4409, `sandbox is ${s.state}, not running`);
+  let buf = Buffer.alloc(0);
+  let started = false;
+  socket.on("data", (d: Buffer) => {
+    buf = Buffer.concat([buf, d]);
+    for (let f = wsRead(buf); f; f = wsRead(buf)) {
+      buf = f.rest;
+      if (f.opcode === 8) return socket.end();
+      if (f.opcode !== 1 || started) continue;
+      started = true;
+      const body = JSON.parse(f.payload.toString());
+      seen.push({ method: "WS", path: url.pathname, body });
+      run(body, (stream, data) => send({ stream, data: data.toString("base64") }), (code) => {
+        send({ stream: "exit", code });
+        close(1000);
+      });
+    }
+  });
+  socket.on("error", () => {});
+}
 
 afterAll(() => {
   server?.close();
@@ -232,6 +307,83 @@ describe("runcloud", () => {
     expect(seen.filter((s) => s.path.endsWith("/resume"))).toHaveLength(2);
     await sbx.kill();
    }, 15_000);
+
+  it("streams output over /exec/stream when a callback listens, and uses the buffered /exec when none does", async () => {
+    const sbx = await p().create({ env: { BASE: "b" } });
+    seen.length = 0;
+    const chunks: { text: string; at: number }[] = [];
+    const t0 = Date.now();
+    const r = await sbx.exec('printf "%s " "$BASE" "$X"; sleep 0.6; echo done; echo err >&2; exit 3', {
+      cwd: "/tmp",
+      env: { X: "x" },
+      timeoutSeconds: 9,
+      onStdout: (text) => chunks.push({ text, at: Date.now() - t0 }),
+    });
+    expect(r).toMatchObject({ exitCode: 3, stdout: "b x done\n", stderr: "err\n" });
+    expect(chunks[0]).toMatchObject({ text: "b x " });
+    expect(chunks[0].at).toBeLessThan(r.durationMs - 400);
+    const ws = seen.filter((s) => s.method === "WS");
+    expect(ws[0].auth).toBe("Bearer rc_test");
+    expect(ws[1].body).toEqual({ cmd: ["/bin/sh", "-c", expect.any(String)], cwd: "/tmp", env: { BASE: "b", X: "x" }, timeout_seconds: 9 });
+    expect(seen.some((s) => s.path.endsWith("/exec"))).toBe(false);
+    seen.length = 0;
+    expect((await sbx.exec("echo quiet")).stdout).toBe("quiet\n");
+    expect(seen.map((s) => s.method)).toEqual(["POST"]);
+    await sbx.kill();
+  });
+
+  it("keeps a multi-byte character whole when it is split across stream frames", async () => {
+    const sbx = await p().create({});
+    const parts: string[] = [];
+    const r = await sbx.exec("printf '\\303'; sleep 0.2; printf '\\251\\n'", { onStdout: (t) => parts.push(t) });
+    expect(r.stdout).toBe("é\n");
+    expect(parts.join("")).toBe("é\n");
+    await sbx.kill();
+  });
+
+  it("reports a stream timeout like the buffered exec", async () => {
+    const sbx = await p().create({});
+    await expect(sbx.exec("sleep 5", { timeoutSeconds: 1, onStdout: () => {} })).rejects.toMatchObject({ status: 504 });
+    await sbx.kill();
+  });
+
+  it("falls back to the buffered /exec when the stream refuses the key or the runtime has no WebSocket", async () => {
+    const off = new RunCloudProvider("rc_stream_off", base);
+    const sbx = await off.create({});
+    seen.length = 0;
+    const got: string[] = [];
+    expect((await sbx.exec("echo hi", { onStdout: (t) => got.push(t) })).stdout).toBe("hi\n");
+    expect(got).toEqual(["hi\n"]);
+    expect(seen.map((s) => `${s.method} ${s.path.split("/").pop()}`)).toEqual(["WS stream", "POST exec"]);
+    vi.stubGlobal("WebSocket", undefined);
+    try {
+      seen.length = 0;
+      expect((await sbx.exec("echo again", { onStdout: () => {} })).stdout).toBe("again\n");
+      expect(seen.map((s) => s.method)).toEqual(["POST"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    await sbx.kill();
+  });
+
+  it("a stream to a paused sandbox rejects with 409", async () => {
+    const sbx = await p().create({});
+    await sbx.pause!();
+    await expect(sbx.exec("echo x", { onStdout: () => {} })).rejects.toMatchObject({ status: 409 });
+    await sbx.kill();
+  });
+
+  it("endAfter restarts the lifetime in whole seconds, at most a day", async () => {
+    const sbx = await p().create({});
+    seen.length = 0;
+    const before = Date.now();
+    const { endsAt } = await sbx.endAfter!(90.2);
+    expect(seen[0]).toMatchObject({ method: "POST", path: `/run-cloud/sandboxes/${sbx.nativeId}/timeout`, body: { timeoutSeconds: 91 } });
+    expect(endsAt.getTime() - before).toBeGreaterThanOrEqual(91_000);
+    await sbx.endAfter!(200_000);
+    expect(seen[1].body).toEqual({ timeoutSeconds: 86_400 });
+    await sbx.kill();
+  });
 });
 
-describeConformance("runcloud", { provider: p, dir: root, noStreaming: "uses the buffered /exec endpoint" });
+describeConformance("runcloud", { provider: p, dir: root });

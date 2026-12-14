@@ -86,7 +86,7 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Google Cloud Agent Platform](https://sandboxrouter.ai/providers/google) | not at this size (max 1 vCPU) | none | passed, last checked 2026-11-18 | [pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
 | [Docker (local)](https://sandboxrouter.ai/providers/docker) | free | none | passed, last checked 2026-11-13 | [pricing](https://docs.docker.com/engine/) |
 
-Checked 2026-11-04 to 2026-11-27.
+Checked 2026-11-04 to 2026-12-14.
 
 ## Install
 

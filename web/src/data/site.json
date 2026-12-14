@@ -118,7 +118,7 @@
     "bestSingle": null
   },
   "version": "0.21.1",
-  "generatedAt": "2026-12-06T20:37:13.349Z",
+  "generatedAt": "2026-12-14T14:01:29.880Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -2850,7 +2850,7 @@
         "gbHour": 0.0029943,
         "note": "per second ($0.00000492 per physical core = 2 vCPUs, $0.00000083175 per GiB); the reservation is the floor, CPU and memory used above it bill at the same rates (the adapter reserves cpuUtilization of the size and bursts to the full size); $5 to start without a card, then the first $15 a month free with one",
         "source": "https://run.cloud/pricing",
-        "checked": "2026-11-27"
+        "checked": "2026-12-14"
       },
       "access": null,
       "billing": "allocated",

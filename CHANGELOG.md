@@ -4,6 +4,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+### Changed
+- **Run Cloud: live output and `linger`.** An `exec` with `onStdout` or `onStderr` now streams over Run Cloud's `/exec/stream` WebSocket, so output arrives while the command runs (first output after about 0.6 s on a real account, where it used to come at the end). Where the runtime's WebSocket cannot send the key (Node 20) or the stream is refused before the command starts, it uses the buffered `/exec` as before; an `exec` with no callback still does. `sbx.linger(seconds)` is now `enforcedBy: "provider"` on Run Cloud: the adapter's `endAfter` sets a new lifetime through `POST /timeout`, and the sandbox was destroyed about 65 s after a 60 s linger.
+
 ## 0.21.1 (2026-12-05)
 
 ### Added
