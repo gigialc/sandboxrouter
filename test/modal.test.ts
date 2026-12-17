@@ -155,15 +155,16 @@ describe("ModalProvider", () => {
   });
 
   it("creates in the sandboxrouter app from a registry image with physical cores, MiB, gpu, lifetime and env", async () => {
-    const sbx = await p().create({ vcpu: 4, memoryGb: 8, gpu: "T4", timeoutMinutes: 20, env: { A: "1" }, image: { modal: "python:3.12-slim" } });
+    const sbx = await p().create({ vcpu: 4, memoryGb: 8, cpuUtilization: 1, gpu: "T4", timeoutMinutes: 20, env: { A: "1" }, image: { modal: "python:3.12-slim" } });
     expect(sbx.nativeId).toMatch(/^sb-\d+$/);
     expect(apps).toEqual([{ name: "sandboxrouter", params: { createIfMissing: true } }]);
     expect(images).toEqual(["python:3.12-slim"]);
-    // Modal's cpu counts physical cores (1 core = 2 vCPUs), so the spec's vCPUs are halved.
+    // Modal's cpu counts physical cores (1 core = 2 vCPUs), so the spec's vCPUs are halved. cpuUtilization: 1 reserves them all.
     expect(creates[0]).toEqual({ app: { name: "sandboxrouter" }, image: { tag: "python:3.12-slim" }, params: { cpu: 2, memoryMiB: 8192, gpu: "T4", timeoutMs: 1_200_000, env: { A: "1" } } });
     await p().create({});
     expect(images[1]).toBe("python:3.13-slim");
-    expect(creates[1].params).toEqual({ cpu: 1, memoryMiB: 4096, gpu: undefined, timeoutMs: 1_800_000, env: undefined });
+    // With no cpuUtilization only 1/8 core is reserved, and the sandbox may burst to the full size.
+    expect(creates[1].params).toEqual({ cpu: 0.125, cpuLimit: 1, memoryMiB: 4096, gpu: undefined, timeoutMs: 1_800_000, env: undefined });
     expect(sbx.pause).toBeUndefined();
   });
 

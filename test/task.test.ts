@@ -71,7 +71,7 @@ describe("active-CPU pricing", () => {
     // 2 vCPU at $0.070956 each; at 10% the reservation floor of 12.5% applies; 4 GB at $0.024012.
     expect(hourlyCost("modal", { ...size, cpuUtilization: 0.1 })).toBeCloseTo(2 * 0.070956 * 0.125 + 4 * 0.024012, 9);
     expect(hourlyCost("modal", { ...size, cpuUtilization: 0.5 })).toBeCloseTo(2 * 0.070956 * 0.5 + 4 * 0.024012, 9);
-    // Without a hint the adapter reserves the full size: allocated pricing, as before.
+    // Without a hint it's listed with every core busy, the most an hour can cost.
     expect(hourlyCost("modal", size)).toBeCloseTo(2 * 0.070956 + 4 * 0.024012, 9);
   });
   it("prices a job in a sandbox that's already running without start, minimum or per-sandbox fee", () => {
