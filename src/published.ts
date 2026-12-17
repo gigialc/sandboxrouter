@@ -711,8 +711,8 @@ export const PUBLISHED: PublishedData = {
         },
         "createMs": 1169,
         "taskMs": 51095,
-        "taskUsd": 0.0035033000000000004,
-        "reusedUsd": 0.0033773795,
+        "taskUsd": 0.0031688213,
+        "reusedUsd": 0.0031179958999999996,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
@@ -931,6 +931,22 @@ export const PUBLISHED: PublishedData = {
         "minimumSeconds": 60,
         "measuredAt": "2026-11-17T23:41:06.827Z"
       },
+      "modal": {
+        "name": "Modal",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1178,
+        "taskMs": 1786,
+        "taskUsd": 0.00011472959999999998,
+        "reusedUsd": 0.00008234007999999999,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-11-17T23:36:51.852Z"
+      },
       "beam": {
         "name": "Beam",
         "size": {
@@ -1010,22 +1026,6 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-11-18T20:23:41.167Z"
-      },
-      "modal": {
-        "name": "Modal",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1178,
-        "taskMs": 1786,
-        "taskUsd": 0.00019830000000000002,
-        "reusedUsd": 0.0001180546,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-17T23:36:51.852Z"
       },
       "lambda": {
         "name": "AWS Lambda MicroVMs",
@@ -1120,6 +1120,22 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 1405,
         "taskUsd": 0.00004548611111111073,
         "reusedUsd": 0.000013530555555555557,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-11-17T23:37:36.070Z"
+      },
+      "modal": {
+        "name": "Modal",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1166,
+        "taskMs": 402,
+        "taskUsd": 0.00006108632,
+        "reusedUsd": 0.00001782096,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
@@ -1249,22 +1265,6 @@ export const PUBLISHED: PublishedData = {
         "taskMs": 1341,
         "taskUsd": 0.00011135,
         "reusedUsd": 0.00004977345,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-17T23:37:36.070Z"
-      },
-      "modal": {
-        "name": "Modal",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1166,
-        "taskMs": 402,
-        "taskUsd": 0.00013220000000000001,
-        "reusedUsd": 0.000026572200000000003,
         "successRate": 1,
         "runs": 3,
         "ok": 3,

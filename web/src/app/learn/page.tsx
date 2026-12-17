@@ -157,11 +157,11 @@ export default function LearnPage() {
           <ul>
             <li>
               <strong>Allocated</strong>: you pay for the CPU and memory you reserved, busy or not (E2B, Daytona, Boat, Maritime,
-              Agent37, and Modal for the size you reserve).
+              Agent37).
             </li>
             <li>
               <strong>Active CPU</strong>: CPU only while it&apos;s busy, memory all the time (Vercel, Cloudflare, Tensorlake,
-              AgentCore, Sail, Sprites). Agents spend much of their time waiting on the model, so this can cost a fraction of the
+              AgentCore, Sail, Sprites, and Modal above the 1/8 core the router reserves). Agents spend much of their time waiting on the model, so this can cost a fraction of the
               listed price. Modal says a typical sandbox spends more than half its life under 6% of its peak CPU.
             </li>
             <li>

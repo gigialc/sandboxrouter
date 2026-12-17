@@ -149,10 +149,9 @@ export default function MethodologyPage() {
           </p>
           <p>
             Details follow each provider&apos;s rules: Vercel&apos;s one-minute minimum covers memory only, and Tensorlake bills at
-            least 20% CPU even when idle. Modal bills the larger of what you reserve and what you use: with{" "}
-            <code>cpuUtilization</code> below 1 the router reserves only that share of the CPU (at least 1/8 core) and lets the
-            sandbox burst to the full size, so it&apos;s priced like active CPU; without it, Modal reserves the full size and is priced
-            as allocated capacity. Memory is reserved in full either way.
+            least 20% CPU even when idle. Modal bills the larger of what you reserve and what you use: the router reserves 1/8 core
+            (or the <code>cpuUtilization</code> share, if that&apos;s larger) and lets the sandbox burst to the full size, so CPU is
+            billed by use above that floor. Memory is reserved in full, so it&apos;s billed in full.
           </p>
           <p>
             <strong>Vercel&apos;s meter, checked.</strong> Vercel reports the active CPU it metered for each sandbox. We compared it

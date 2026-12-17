@@ -4,6 +4,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+### Changed
+- **Modal is listed as billing active CPU.** Modal bills the larger of what a sandbox reserves and what it uses. The adapter now reserves 1/8 core when `cpuUtilization` is not set (it reserved the full size) and lets the sandbox burst to the size you ask for, so CPU is billed by use above that floor; `cpuUtilization: 1` still reserves the full size. Memory is still reserved, and billed, in full. Price tables mark Modal with "up to", and jobs are priced by the CPU time they used.
+
 ## 0.21.1 (2026-12-05)
 
 ### Added

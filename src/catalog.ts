@@ -36,9 +36,10 @@ export interface ProviderInfo {
      */
     minimumCovers?: "all" | "memory";
     /**
-     * Bills the larger of the CPU reserved and the CPU used (Modal). The adapter reserves `cpuUtilization` of
-     * the size you ask for (at least `cpuFloor`) and lets the sandbox burst to the full size, so CPU is
-     * priced like active CPU when `cpuUtilization` is below 1, and like allocated capacity otherwise.
+     * Bills the larger of the CPU reserved and the CPU used (Modal, Run Cloud). The adapter reserves
+     * `cpuUtilization` of the size you ask for (at least `cpuFloor`) and lets the sandbox burst to the full
+     * size, so CPU is priced like active CPU when `cpuUtilization` is below 1. Without it, Modal reserves only
+     * `cpuFloor` (its `billing` is "active-cpu"); a provider whose `billing` is "allocated" reserves the full size.
      */
     reservesCpu?: boolean;
     /**
@@ -803,8 +804,9 @@ const BILLING: Record<ProviderId, Pick<ProviderInfo, "billing" | "plan">> = {
   lambda: { billing: "allocated" },
   langsmith: { billing: "allocated" },
   maritime: { billing: "allocated", plan: { usdMonth: 20, credited: true, note: "Starter plan; no free tier; 7-day trial needs a card", checked: P } },
-  // Modal bills the larger of the reservation and actual use, and the adapter reserves the size you ask for.
-  modal: { billing: "allocated" },
+  // Modal bills the larger of the reservation and actual use. The adapter reserves 1/8 core and lets the
+  // sandbox burst to the size you ask for, so CPU is billed by use; memory is reserved in full.
+  modal: { billing: "active-cpu" },
   morph: { billing: "allocated" },
   northflank: { billing: "allocated" },
   novita: { billing: "allocated" },
