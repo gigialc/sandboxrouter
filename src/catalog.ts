@@ -30,6 +30,9 @@ export interface ProviderInfo {
      * least 20%). Default 0.
      */
     cpuFloor?: number;
+    /** Absolute reservation minima, independent of the requested sandbox size. */
+    minVcpu?: number;
+    minMemoryMiB?: number;
     /**
      * What `minSeconds` applies to. "all" (default): the whole price. "memory": only the non-CPU part, as
      * on Vercel, where provisioned memory has a one-minute minimum and active CPU has none.
@@ -37,7 +40,7 @@ export interface ProviderInfo {
     minimumCovers?: "all" | "memory";
     /**
      * Bills the larger of the CPU reserved and the CPU used (Modal). The adapter reserves `cpuUtilization` of
-     * the size you ask for (at least `cpuFloor`) and lets the sandbox burst to the full size, so CPU is
+     * the size you ask for (subject to the minimum) and lets the sandbox burst to the full size, so CPU is
      * priced like active CPU when `cpuUtilization` is below 1, and like allocated capacity otherwise.
      */
     reservesCpu?: boolean;
@@ -74,8 +77,9 @@ export interface ProviderInfo {
   /**
    * "allocated": you pay for the size you asked for while it runs. "active-cpu": CPU is charged only
    * while it's busy, so the listed price (every core busy) is the most an hour can cost; idle agents pay less.
+   * "active-cpu-memory": each resource is billed at the greater of its request and usage.
    */
-  billing: "allocated" | "active-cpu";
+  billing: "allocated" | "active-cpu" | "active-cpu-memory";
   /**
    * The cheapest monthly plan you need before you can create sandboxes through the API. Absent when a
    * free tier or plain pay-as-you-go works. `credited`: the fee comes back as usage credit.
@@ -243,11 +247,12 @@ const ENTRIES: Omit<ProviderInfo, "billing" | "plan">[] = [
     pricing: {
       vcpuHour: 0.070956,
       reservesCpu: true,
-      cpuFloor: 0.125,
+      minVcpu: 0.25,
+      minMemoryMiB: 128,
       gbHour: 0.024012,
-      note: "sandbox rates, per second ($0.00003942 per physical core = 2 vCPUs); GPUs extra; region pinning x1.15-1.75; Starter includes $30/mo credit",
+      note: "CPU and memory are metered separately at the higher of request and use. Minimum 0.125 physical core and 128 MiB. List estimates reserve the displayed size. GPUs and regional surcharges excluded.",
       source: "https://modal.com/pricing",
-      checked: "2026-11-17",
+      checked: "2026-12-17",
     },
     capabilities: ["gpu", "custom-image", "ports"],
     limits: { maxVcpu: 64, maxMemoryGb: 256 },
@@ -750,6 +755,24 @@ ENTRIES.push(
     docs: "https://docs.novita.ai/guides/sandbox-overview",
   },
   {
+    id: "promigence",
+    name: "Promigence",
+    pricing: {
+      vcpuHour: 0.0504,
+      gbHour: 0.0162,
+      note: "per second, 1 s minimum ($0.0504/vCPU-hour, $0.0162/GiB-hour); size comes from the snapshot; a paused sandbox bills no seconds",
+      source: "https://www.promigence.ai/#pricing",
+      checked: "2026-12-21",
+    },
+    capabilities: ["pause", "custom-image", "ports", "background"],
+    // The largest size listed (2xlarge). An account starts with a lower limit: 8 vCPU on the one checked.
+    limits: { maxVcpu: 32, maxMemoryGb: 64 },
+    // The default snapshot, promigence/base; another size needs a snapshot built at that tier.
+    defaultSize: { vcpu: 2, memoryGb: 4, measured: "2026-12-21" },
+    credentials: [["PROMIGENCE_API_KEY"]],
+    docs: "https://www.promigence.ai/docs",
+  },
+  {
     id: "upstash",
     name: "Upstash Box",
     pricing: {
@@ -804,11 +827,12 @@ const BILLING: Record<ProviderId, Pick<ProviderInfo, "billing" | "plan">> = {
   langsmith: { billing: "allocated" },
   maritime: { billing: "allocated", plan: { usdMonth: 20, credited: true, note: "Starter plan; no free tier; 7-day trial needs a card", checked: P } },
   // Modal bills the larger of the reservation and actual use, and the adapter reserves the size you ask for.
-  modal: { billing: "allocated" },
+  modal: { billing: "active-cpu-memory" },
   morph: { billing: "allocated" },
   northflank: { billing: "allocated" },
   novita: { billing: "allocated" },
   openscale: { billing: "allocated" },
+  promigence: { billing: "allocated" },
   runloop: { billing: "allocated" },
   runcloud: { billing: "allocated" },
   sprites: { billing: "active-cpu" },
@@ -950,8 +974,20 @@ export function fittingSpec(id: ProviderId): { vcpu: number; memoryGb: number } 
   return fixedSize(id) ?? { vcpu: DEFAULT_VCPU, memoryGb: DEFAULT_MEMORY_GB };
 }
 
+export function modalResources(spec: SandboxSpec) {
+  const { minVcpu, minMemoryMiB } = info("modal").pricing;
+  return {
+    vcpu: Math.max(minVcpu!, spec.vcpu ?? DEFAULT_VCPU),
+    memoryMiB: Math.max(minMemoryMiB!, Math.round((spec.memoryGb ?? DEFAULT_MEMORY_GB) * 1024)),
+  };
+}
+
 function fullHourlyCost(id: ProviderId, spec: SandboxSpec = {}): number {
   const { pricing } = info(id);
+  if (id === "modal") {
+    const { vcpu, memoryMiB } = modalResources(spec);
+    return vcpu * pricing.vcpuHour + memoryMiB / 1024 * pricing.gbHour;
+  }
   // You get, and pay for, the default image's size whatever you asked for.
   const fixed = fixedSize(id, spec);
   if (fixed) return fixed.vcpu * pricing.vcpuHour + fixed.memoryGb * pricing.gbHour;
@@ -1085,6 +1121,7 @@ export function cpuHourlyAtFull(id: ProviderId, spec: SandboxSpec = {}): number 
   const p = info(id);
   const reserved = p.pricing.reservesCpu && (spec.cpuUtilization ?? 1) < 1;
   if (p.billing !== "active-cpu" && !reserved) return 0;
+  if (id === "modal") return modalResources(spec).vcpu * p.pricing.vcpuHour;
   const fixed = fixedSize(id, spec);
   if (fixed) return fixed.vcpu * p.pricing.vcpuHour;
   const vcpu = spec.vcpu ?? DEFAULT_VCPU;
@@ -1099,7 +1136,8 @@ export function cpuHourlyAtFull(id: ProviderId, spec: SandboxSpec = {}): number 
 
 /** Share of an "active-cpu" provider's CPU that gets billed: `cpuUtilization` (default 1), at least its `cpuFloor`. */
 export function billedCpuShare(id: ProviderId, spec: SandboxSpec = {}): number {
-  return Math.min(1, Math.max(spec.cpuUtilization ?? 1, info(id).pricing.cpuFloor ?? 0));
+  const { cpuFloor = 0, minVcpu = 0 } = info(id).pricing;
+  return Math.min(1, Math.max(spec.cpuUtilization ?? 1, cpuFloor, minVcpu ? minVcpu / Math.max(minVcpu, spec.vcpu ?? DEFAULT_VCPU) : 0));
 }
 
 /** Why a provider can't take this spec, or null if it can. */

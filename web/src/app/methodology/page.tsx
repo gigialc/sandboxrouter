@@ -19,7 +19,7 @@ const SECTIONS = [
   ["pricing", "Prices"],
   ["index", "The price index"],
   ["spread", "The price of compute"],
-  ["active-cpu", "Providers that bill active CPU"],
+  ["active-cpu", "Active CPU and memory billing"],
   ["check", "The real-account check"],
   ["speed", "Start time"],
   ["jobs", "Cost of a real task"],
@@ -140,7 +140,7 @@ export default function MethodologyPage() {
             appears once at least two days of effective measurements are recorded.
           </p>
 
-          <h2 id="active-cpu">Providers that bill active CPU</h2>
+          <h2 id="active-cpu">Active CPU and memory billing</h2>
           <p>
             {active.join(", ")} bill CPU only while it&apos;s busy, and memory all the time. Their listed price assumes every core is
             busy, which is the most an hour can cost; the tables mark it with ≤. An agent that mostly waits on model calls uses about
@@ -149,10 +149,25 @@ export default function MethodologyPage() {
           </p>
           <p>
             Details follow each provider&apos;s rules: Vercel&apos;s one-minute minimum covers memory only, and Tensorlake bills at
-            least 20% CPU even when idle. Modal bills the larger of what you reserve and what you use: with{" "}
-            <code>cpuUtilization</code> below 1 the router reserves only that share of the CPU (at least 1/8 core) and lets the
-            sandbox burst to the full size, so it&apos;s priced like active CPU; without it, Modal reserves the full size and is priced
-            as allocated capacity. Memory is reserved in full either way.
+            least 20% CPU even when idle.
+          </p>
+          <h3 id="modal">How Modal bills CPU and memory</h3>
+          <p>
+            <a href="https://modal.com/docs/guide/resources#billing">Modal meters CPU and memory separately</a>.
+            For each, it charges the higher of the request and actual usage. The minimum request is 0.125 physical core
+            (0.25 vCPU) and 128 MiB. A burst limit caps usage without reserving that capacity.
+          </p>
+          <p>
+            Our standard runs requested one physical core (2 vCPU) and 4 GiB. That sets the minimum cost even when idle.
+            A lower <code>cpuUtilization</code> reduces the CPU request, subject to the minimum, while retaining the original
+            CPU limit. Our adapter still requests the full memory size. We have no memory usage trace for these runs,
+            so we keep their original reservations in the rankings.
+          </p>
+          <p>
+            <strong>Worked example.</strong> At <a href="https://modal.com/pricing">Modal’s sandbox rates</a>,
+            one physical core costs $0.141912 per hour and 4 GiB costs $0.096048, totalling $0.23796.
+            With minimum requests and steady usage of 0.25 physical core and 1 GiB, the same hour would cost
+            $0.035478 plus $0.024012, or $0.05949. This example assumes spare capacity for bursts and excludes GPUs and regional surcharges.
           </p>
           <p>
             <strong>Vercel&apos;s meter, checked.</strong> Vercel reports the active CPU it metered for each sandbox. We compared it
@@ -246,7 +261,7 @@ export default function MethodologyPage() {
             to those times. Start fees that depend on your plan (Sail&apos;s $0.01 on its free plan, Boat&apos;s above its allowance) are left out and noted.
           </p>
           <p>
-            Providers that bill active CPU are charged for the CPU time the job really used, plus memory for the whole run. It is
+            Active CPU and memory billing are charged for the CPU time the job really used, plus memory for the whole run. It is
             read from the sandbox&apos;s own counters (<code>/proc/stat</code>) before and after each step. A container can show the
             whole host&apos;s counters instead of its own; a reading higher than the sandbox&apos;s vCPUs could produce in that time is
             thrown out, and that provider is priced with every core busy.

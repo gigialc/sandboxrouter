@@ -31,6 +31,7 @@
     "novita": "/logos/novita.ico",
     "openscale": "/logos/openscale.svg",
     "orgo": "/logos/orgo.svg",
+    "promigence": "/logos/promigence.svg",
     "runcloud": "/logos/runcloud.svg",
     "runloop": "/logos/runloop.png",
     "sail": "/logos/sail.ico",
@@ -117,8 +118,8 @@
     ],
     "bestSingle": null
   },
-  "version": "0.21.1",
-  "generatedAt": "2026-12-06T20:37:13.349Z",
+  "version": "0.22.0",
+  "generatedAt": "2026-12-21T18:51:36.489Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -2361,14 +2362,15 @@
       "pricing": {
         "vcpuHour": 0.070956,
         "reservesCpu": true,
-        "cpuFloor": 0.125,
+        "minVcpu": 0.25,
+        "minMemoryMiB": 128,
         "gbHour": 0.024012,
-        "note": "sandbox rates, per second ($0.00003942 per physical core = 2 vCPUs); GPUs extra; region pinning x1.15-1.75; Starter includes $30/mo credit",
+        "note": "CPU and memory are metered separately at the higher of request and use. Minimum 0.125 physical core and 128 MiB. List estimates reserve the displayed size. GPUs and regional surcharges excluded.",
         "source": "https://modal.com/pricing",
-        "checked": "2026-11-17"
+        "checked": "2026-12-17"
       },
       "access": null,
-      "billing": "allocated",
+      "billing": "active-cpu-memory",
       "plan": null,
       "noBenchmarks": null,
       "planLabel": "none",
@@ -2821,6 +2823,106 @@
         "32x128": {
           "usd": 0.014,
           "unfit": "max 8 vCPU"
+        }
+      }
+    },
+    {
+      "id": "promigence",
+      "name": "Promigence",
+      "local": false,
+      "capabilities": [
+        "pause",
+        "custom-image",
+        "ports",
+        "background"
+      ],
+      "limits": {
+        "maxVcpu": 32,
+        "maxMemoryGb": 64
+      },
+      "credentials": [
+        [
+          "PROMIGENCE_API_KEY"
+        ]
+      ],
+      "docs": "https://www.promigence.ai/docs",
+      "pricing": {
+        "vcpuHour": 0.0504,
+        "gbHour": 0.0162,
+        "note": "per second, 1 s minimum ($0.0504/vCPU-hour, $0.0162/GiB-hour); size comes from the snapshot; a paused sandbox bills no seconds",
+        "source": "https://www.promigence.ai/#pricing",
+        "checked": "2026-12-21"
+      },
+      "access": null,
+      "billing": "allocated",
+      "plan": null,
+      "noBenchmarks": null,
+      "planLabel": "none",
+      "defaultSize": {
+        "vcpu": 2,
+        "memoryGb": 4,
+        "usd": 0.1656
+      },
+      "check": {
+        "date": "2026-12-21T18:14:09.790Z",
+        "version": "0.21.1",
+        "by": null,
+        "passed": 14,
+        "failed": [],
+        "skipped": [],
+        "notRun": [],
+        "notes": [],
+        "steps": {
+          "create": "pass",
+          "exec: stdout, stderr, exit code": "pass",
+          "exec: env and cwd": "pass",
+          "exec: UTF-8 output": "pass",
+          "exec: streaming": "pass",
+          "files: binary round-trip": "pass",
+          "files: 1 MB round-trip": "pass",
+          "files: missing file is an error": "pass",
+          "files: visible to commands": "pass",
+          "exec: command timeout": "pass",
+          "exec: timed-out command was stopped": "pass",
+          "pause and resume": "pass",
+          "kill": "pass",
+          "killed sandbox is gone": "pass"
+        }
+      },
+      "live": {
+        "status": "passed",
+        "label": "passed, last checked 2026-12-21",
+        "checked": "2026-12-21"
+      },
+      "billedVsList": null,
+      "computers": [],
+      "prices": {
+        "1x2": {
+          "usd": 0.1656,
+          "unfit": null
+        },
+        "2x4": {
+          "usd": 0.1656,
+          "unfit": null
+        },
+        "4x8": {
+          "usd": 0.3312,
+          "unfit": null,
+          "ownImage": true
+        },
+        "8x16": {
+          "usd": 0.6624,
+          "unfit": null,
+          "ownImage": true
+        },
+        "16x32": {
+          "usd": 1.3248,
+          "unfit": null,
+          "ownImage": true
+        },
+        "32x128": {
+          "usd": 0.1656,
+          "unfit": "max 64 GB memory"
         }
       }
     },
@@ -3584,6 +3686,23 @@
       "measuredAt": "2026-11-17T16:19:15.367Z"
     },
     {
+      "provider": "promigence",
+      "name": "Promigence",
+      "submissions": 1,
+      "medianCreateMs": 196,
+      "medianExecMs": 635,
+      "medianReadyMs": 831,
+      "medianKillMs": 124,
+      "successRate": 1,
+      "runs": 5,
+      "hourlyUsd": 0.1656,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "measuredAt": "2026-12-21T18:15:21.880Z"
+    },
+    {
       "provider": "beam",
       "name": "Beam",
       "submissions": 1,
@@ -4225,6 +4344,33 @@
             "measuredAt": "2026-11-18T20:22:58.672Z"
           },
           {
+            "provider": "promigence",
+            "name": "Promigence",
+            "size": {
+              "vcpu": 2,
+              "memoryGb": 4
+            },
+            "createMs": 830,
+            "taskMs": 1880,
+            "phasesMs": {
+              "cpu": 1047,
+              "cores": 411,
+              "disk": 416
+            },
+            "hourlyUsd": 0.1656,
+            "taskUsd": 0.000138,
+            "reusedUsd": 0.00008648,
+            "runs": 3,
+            "ok": 3,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 2240,
+            "activeCpu": false,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-21T18:16:12.937Z"
+          },
+          {
             "provider": "freestyle",
             "name": "Freestyle",
             "size": {
@@ -4614,6 +4760,15 @@
             "taskFailures": 0
           },
           {
+            "provider": "promigence",
+            "name": "Promigence",
+            "requested": 3,
+            "completed": 3,
+            "limited": 0,
+            "failures": 0,
+            "taskFailures": 0
+          },
+          {
             "provider": "northflank",
             "name": "Northflank",
             "requested": 3,
@@ -4806,6 +4961,33 @@
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
             "measuredAt": "2026-11-17T23:58:49.200Z"
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "size": {
+              "vcpu": 2,
+              "memoryGb": 4
+            },
+            "createMs": 929,
+            "taskMs": 54109,
+            "phasesMs": {
+              "cpu": 34196,
+              "cores": 17299,
+              "disk": 2614
+            },
+            "hourlyUsd": 0.1656,
+            "taskUsd": 0.002576,
+            "reusedUsd": 0.0024890140000000003,
+            "runs": 3,
+            "ok": 3,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 74460,
+            "activeCpu": false,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-21T18:25:34.117Z"
           },
           {
             "provider": "cloudflare",
@@ -5113,6 +5295,15 @@
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "requested": 3,
+            "completed": 3,
+            "limited": 0,
+            "failures": 0,
+            "taskFailures": 0
           }
         ]
       },
@@ -5354,6 +5545,31 @@
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
             "measuredAt": "2026-11-18T17:44:32.822Z"
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "size": {
+              "vcpu": 2,
+              "memoryGb": 4
+            },
+            "createMs": 815,
+            "taskMs": 1489,
+            "phasesMs": {
+              "python": 1489
+            },
+            "hourlyUsd": 0.1656,
+            "taskUsd": 0.000138,
+            "reusedUsd": 0.000068494,
+            "runs": 3,
+            "ok": 3,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 1360,
+            "activeCpu": false,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-21T18:20:19.357Z"
           },
           {
             "provider": "google",
@@ -5701,6 +5917,15 @@
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "requested": 3,
+            "completed": 3,
+            "limited": 0,
+            "failures": 0,
+            "taskFailures": 0
           }
         ]
       },
@@ -5941,6 +6166,31 @@
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
             "measuredAt": "2026-11-18T20:24:08.421Z"
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "size": {
+              "vcpu": 2,
+              "memoryGb": 4
+            },
+            "createMs": 922,
+            "taskMs": 87,
+            "phasesMs": {
+              "download": 87
+            },
+            "hourlyUsd": 0.1656,
+            "taskUsd": 0.000092,
+            "reusedUsd": 0.000004002,
+            "runs": 3,
+            "ok": 3,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 110,
+            "activeCpu": false,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-21T18:20:31.419Z"
           },
           {
             "provider": "novita",
@@ -6264,6 +6514,15 @@
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "requested": 3,
+            "completed": 3,
+            "limited": 0,
+            "failures": 0,
+            "taskFailures": 0
           }
         ]
       },
@@ -6568,6 +6827,32 @@
             "measuredAt": "2026-11-18T17:47:54.680Z"
           },
           {
+            "provider": "promigence",
+            "name": "Promigence",
+            "size": {
+              "vcpu": 2,
+              "memoryGb": 4,
+              "cpuUtilization": 0.1
+            },
+            "createMs": 808,
+            "taskMs": 60492,
+            "phasesMs": {
+              "agent": 60492
+            },
+            "hourlyUsd": 0.1656,
+            "taskUsd": 0.002852,
+            "reusedUsd": 0.002782632,
+            "runs": 3,
+            "ok": 3,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 510,
+            "activeCpu": false,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-21T18:34:39.353Z"
+          },
+          {
             "provider": "daytona",
             "name": "Daytona",
             "size": {
@@ -6780,6 +7065,15 @@
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "requested": 3,
+            "completed": 3,
+            "limited": 0,
+            "failures": 0,
+            "taskFailures": 0
           }
         ]
       },
@@ -6939,6 +7233,33 @@
             "minimumSeconds": 0,
             "perSandboxUsd": 0,
             "measuredAt": "2026-11-17T23:53:49.019Z"
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "size": {
+              "vcpu": 2,
+              "memoryGb": 4
+            },
+            "createMs": 926,
+            "taskMs": 16147,
+            "phasesMs": {
+              "fetch": 1789,
+              "install": 13937,
+              "typecheck": 521
+            },
+            "hourlyUsd": 0.1656,
+            "taskUsd": 0.000828,
+            "reusedUsd": 0.0007427619999999999,
+            "runs": 3,
+            "ok": 3,
+            "limited": 0,
+            "successRate": 1,
+            "cpuMs": 18920,
+            "activeCpu": false,
+            "minimumSeconds": 0,
+            "perSandboxUsd": 0,
+            "measuredAt": "2026-12-21T18:21:35.573Z"
           },
           {
             "provider": "cloudflare",
@@ -7291,6 +7612,15 @@
             "limited": 0,
             "failures": 0,
             "taskFailures": 0
+          },
+          {
+            "provider": "promigence",
+            "name": "Promigence",
+            "requested": 3,
+            "completed": 3,
+            "limited": 0,
+            "failures": 0,
+            "taskFailures": 0
           }
         ]
       }
@@ -7442,6 +7772,16 @@
         {
           "provider": "e2b",
           "name": "E2B",
+          "runUsd": 0.00046,
+          "runHourlyUsd": 0.1656,
+          "hourlyUsd": 0.1656,
+          "perSandboxUsd": 0,
+          "minimumSeconds": 0,
+          "ownImage": true
+        },
+        {
+          "provider": "promigence",
+          "name": "Promigence",
           "runUsd": 0.00046,
           "runHourlyUsd": 0.1656,
           "hourlyUsd": 0.1656,
@@ -7725,6 +8065,16 @@
           "ownImage": true
         },
         {
+          "provider": "promigence",
+          "name": "Promigence",
+          "runUsd": 0.0828,
+          "runHourlyUsd": 0.1656,
+          "hourlyUsd": 0.1656,
+          "perSandboxUsd": 0,
+          "minimumSeconds": 0,
+          "ownImage": true
+        },
+        {
           "provider": "superserve",
           "name": "Superserve",
           "runUsd": 0.0828,
@@ -7891,6 +8241,16 @@
         {
           "provider": "e2b",
           "name": "E2B",
+          "runUsd": 0.6624,
+          "runHourlyUsd": 0.1656,
+          "hourlyUsd": 0.1656,
+          "perSandboxUsd": 0,
+          "minimumSeconds": 0,
+          "ownImage": true
+        },
+        {
+          "provider": "promigence",
+          "name": "Promigence",
           "runUsd": 0.6624,
           "runHourlyUsd": 0.1656,
           "hourlyUsd": 0.1656,
@@ -8073,6 +8433,16 @@
           "ownImage": false
         },
         {
+          "provider": "promigence",
+          "name": "Promigence",
+          "runUsd": 0.6624,
+          "runHourlyUsd": 0.6624,
+          "hourlyUsd": 0.6624,
+          "perSandboxUsd": 0,
+          "minimumSeconds": 0,
+          "ownImage": true
+        },
+        {
           "provider": "modal",
           "name": "Modal",
           "runUsd": 0.9518,
@@ -8201,6 +8571,16 @@
         {
           "provider": "e2b",
           "name": "E2B",
+          "runUsd": 0.0828,
+          "runHourlyUsd": 0.1656,
+          "hourlyUsd": 0.1656,
+          "perSandboxUsd": 0,
+          "minimumSeconds": 0,
+          "ownImage": true
+        },
+        {
+          "provider": "promigence",
+          "name": "Promigence",
           "runUsd": 0.0828,
           "runHourlyUsd": 0.1656,
           "hourlyUsd": 0.1656,
@@ -8375,6 +8755,16 @@
           "ownImage": true
         },
         {
+          "provider": "promigence",
+          "name": "Promigence",
+          "runUsd": 0.0828,
+          "runHourlyUsd": 0.1656,
+          "hourlyUsd": 0.1656,
+          "perSandboxUsd": 0,
+          "minimumSeconds": 0,
+          "ownImage": true
+        },
+        {
           "provider": "superserve",
           "name": "Superserve",
           "runUsd": 0.0828,
@@ -8442,6 +8832,28 @@
             "vcpu": 2,
             "memoryGb": 4
           }
+        },
+        {
+          "provider": "promigence",
+          "n": 10,
+          "ok": 10,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 1117,
+          "p95Ms": 1331,
+          "p99Ms": 1331,
+          "wallMs": 1331,
+          "usd": 0.00092,
+          "name": "Promigence",
+          "measuredAt": "2026-12-21T18:31:11.025Z",
+          "label": "home-eu"
         },
         {
           "provider": "daytona",
@@ -8682,6 +9094,28 @@
       "title": "Start only",
       "blurb": "100 sandboxes at once, each answering one command.",
       "rows": [
+        {
+          "provider": "promigence",
+          "n": 100,
+          "ok": 100,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 1129,
+          "p95Ms": 1449,
+          "p99Ms": 1451,
+          "wallMs": 1453,
+          "usd": 0.0092,
+          "name": "Promigence",
+          "measuredAt": "2026-12-21T18:50:57.256Z",
+          "label": "home-eu"
+        },
         {
           "provider": "novita",
           "n": 100,
@@ -10251,8 +10685,8 @@
       "memoryGb": 4
     },
     "refCpuMs": 2000,
-    "medianVcpuHourUsd": 0.0745,
-    "medianEffectiveVcpuHourUsd": 0.066533,
+    "medianVcpuHourUsd": 0.078375,
+    "medianEffectiveVcpuHourUsd": 0.064089,
     "baselines": [
       {
         "id": "hetzner-cpx22",
@@ -10466,6 +10900,16 @@
         "hourlyUsd": 0.1656,
         "vcpuHourUsd": 0.0828,
         "tested": false
+      },
+      {
+        "provider": "promigence",
+        "name": "Promigence",
+        "hourlyUsd": 0.1656,
+        "vcpuHourUsd": 0.0828,
+        "tested": true,
+        "cpuMs": 1489,
+        "speedFactor": 1.343,
+        "effectiveVcpuHourUsd": 0.061645
       },
       {
         "provider": "superserve",
@@ -10743,6 +11187,46 @@
         "vercel": 0.3408
       },
       "note": "Added Run Cloud"
+    },
+    {
+      "date": "2026-12-21",
+      "prices": {
+        "agent37": 0.0065,
+        "agentcore": 0.2168,
+        "beam": 0.14,
+        "blaxel": 0.1656,
+        "boat": 0.018,
+        "cloudflare": 0.216,
+        "codesandbox": 0.1486,
+        "daytona": 0.1656,
+        "dedalus": 0.149,
+        "deno": 0.3,
+        "digitalocean": 0.126,
+        "e2b": 0.1656,
+        "exedev": 0.105,
+        "freestyle": 0.1336,
+        "hopx": 0.1656,
+        "instabox": 0.017,
+        "koyeb": 0.0576,
+        "lambda": 0.2522,
+        "langsmith": 0.189,
+        "maritime": 0.022,
+        "modal": 0.238,
+        "morph": 0.1,
+        "northflank": 0.0667,
+        "novita": 0.1166,
+        "openscale": 0.017,
+        "promigence": 0.1656,
+        "runcloud": 0.0297,
+        "runloop": 0.3168,
+        "sail": 0.062,
+        "sprites": 0.1645,
+        "superserve": 0.1656,
+        "tensorlake": 0.2,
+        "upstash": 0.2,
+        "vercel": 0.3408
+      },
+      "note": "Added Promigence"
     }
   ],
   "priceIndex": {
@@ -10751,37 +11235,37 @@
         "id": "2x4-hour",
         "label": "2 vCPU / 4 GB, one hour",
         "unit": "per hour",
-        "median": 0.1645,
+        "median": 0.16505,
         "cheapest": {
           "provider": "agent37",
           "name": "Agent37",
           "usd": 0.0065
         },
-        "providers": 21
+        "providers": 22
       },
       {
         "id": "agent-hour",
         "label": "Agent session, one hour at 10% CPU",
         "unit": "per hour",
-        "median": 0.1,
+        "median": 0.1052,
         "cheapest": {
           "provider": "agent37",
           "name": "Agent37",
           "usd": 0.0065
         },
-        "providers": 21
+        "providers": 22
       },
       {
         "id": "calls-1000",
         "label": "1,000 tool calls, 10 s each",
         "unit": "per 1,000",
-        "median": 0.456944,
+        "median": 0.458472,
         "cheapest": {
           "provider": "openscale",
           "name": "OpenScale Sandboxes",
           "usd": 0.047222
         },
-        "providers": 21
+        "providers": 22
       }
     ],
     "history": [
@@ -10802,6 +11286,26 @@
             "median": 0.46,
             "cheapest": 0.05,
             "provider": "boat"
+          }
+        }
+      },
+      {
+        "date": "2026-12-21",
+        "lines": {
+          "2x4-hour": {
+            "median": 0.16505,
+            "cheapest": 0.0065,
+            "provider": "agent37"
+          },
+          "agent-hour": {
+            "median": 0.1052,
+            "cheapest": 0.0065,
+            "provider": "agent37"
+          },
+          "calls-1000": {
+            "median": 0.458472,
+            "cheapest": 0.047222,
+            "provider": "openscale"
           }
         }
       }
@@ -12485,6 +12989,94 @@
         "cloudflare",
         "maritime",
         "northflank"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:34:39.353Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 3,
+      "providers": 1,
+      "ids": [
+        "promigence"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:20:31.419Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 3,
+      "providers": 1,
+      "ids": [
+        "promigence"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:25:34.117Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 3,
+      "providers": 1,
+      "ids": [
+        "promigence"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:19:57.727Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 3,
+      "providers": 1,
+      "ids": [
+        "promigence"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:20:19.357Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 3,
+      "providers": 1,
+      "ids": [
+        "promigence"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:21:35.573Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 3,
+      "providers": 1,
+      "ids": [
+        "promigence"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:16:12.937Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 3,
+      "providers": 1,
+      "ids": [
+        "promigence"
+      ]
+    },
+    {
+      "date": "2026-12-21T18:15:21.880Z",
+      "label": "home-eu",
+      "by": "gigialc",
+      "platform": "darwin-arm64",
+      "runs": 5,
+      "providers": 1,
+      "ids": [
+        "promigence"
       ]
     }
   ]

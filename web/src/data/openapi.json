@@ -87,7 +87,7 @@
           "markdown": { "type": "string", "format": "uri" },
           "docs": { "type": "string", "format": "uri" },
           "local": { "type": "boolean", "description": "Runs on the user's own machine." },
-          "billing": { "type": "string", "enum": ["allocated", "active-cpu"] },
+          "billing": { "type": "string", "enum": ["allocated", "active-cpu", "active-cpu-memory"] },
           "capabilities": { "type": "array", "items": { "type": "string" } },
           "prices": {
             "type": "object",

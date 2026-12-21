@@ -156,8 +156,11 @@ export default function LearnPage() {
           </Simply>
           <ul>
             <li>
-              <strong>Allocated</strong>: you pay for the CPU and memory you reserved, busy or not (E2B, Daytona, Boat, Maritime,
-              Agent37, and Modal for the size you reserve).
+              <strong>Allocated</strong>: you pay for the CPU and memory you reserved, busy or not (E2B, Daytona, Boat, Maritime and Agent37).
+            </li>
+            <li>
+              <strong>Active CPU and memory</strong> on Modal means each resource is billed at the higher of its request and actual use.
+              A small request lets an idle sandbox cost less. See the <Link href="/methodology#modal">worked example</Link>.
             </li>
             <li>
               <strong>Active CPU</strong>: CPU only while it&apos;s busy, memory all the time (Vercel, Cloudflare, Tensorlake,

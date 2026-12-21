@@ -1,4 +1,4 @@
-import { billingRules, cpuHourlyAtFull, hourlyCost, info } from "./catalog.js";
+import { billedCpuShare, billingRules, cpuHourlyAtFull, hourlyCost, info } from "./catalog.js";
 import type { ProviderId, ProviderSandbox } from "./types.js";
 
 /**
@@ -259,7 +259,8 @@ export function taskUsd(
   const vcpus = cpuFull / vcpuHour;
   // A per-VM meter counts every vCPU while the busiest core works.
   const perVm = cpuMeteredPerVm && maxCoreMillis !== undefined ? (vcpus * maxCoreMillis) / 1000 : 0;
-  const cpuSeconds = Math.max(cpuMillis / 1000, cpuFloor * vcpus * seconds, perVm);
+  const floor = provider === "modal" ? billedCpuShare(provider, size) : cpuFloor;
+  const cpuSeconds = Math.max(cpuMillis / 1000, floor * vcpus * seconds, perVm);
   // Memory (and anything else that isn't CPU) is billed for the whole time, minimum included.
   return (billedVsList * ((full - cpuFull) * billed + vcpuHour * cpuSeconds)) / 3600 + perSandboxUsd;
 }

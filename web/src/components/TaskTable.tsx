@@ -120,6 +120,7 @@ export function TaskTable() {
               needsOwnImage(r.provider, r.size) ? OWN_IMAGE_NOTE : "",
               mode === "fresh" && r.minimumSeconds > 1 ? `bills at least ${r.minimumSeconds} s` : "",
               mode === "fresh" && r.perSandboxUsd ? `+${money(r.perSandboxUsd)} per sandbox` : "",
+              r.provider === "modal" ? (idleCpu ? "reduced CPU request · full memory requested" : "active CPU and memory · full reservation") :
               r.activeCpu ? (r.cpuMs !== undefined ? "billed for CPU used" : "priced at full CPU") : "",
               `${r.ok}/${r.runs - r.limited} workloads verified`,
               r.runs < mostRuns / 2 ? `only ${r.runs} runs` : "",
@@ -132,6 +133,10 @@ export function TaskTable() {
         ))}
       </ResultTable>}
       {rows.length > 0 && <Footnote>
+        {rows.some((r) => r.provider === "modal") && <>
+          Modal charges the higher of requested and used resources for CPU and memory separately.
+          {" "}<a className="underline underline-offset-4" href="/methodology#modal">See how smaller requests affect cost</a>.{" "}
+        </>}
         Cost is per successful run: rankings divide estimated cost and time by the share of requests that completed. This is a retry estimate.
         {rows.some(unranked) ? " Rows without a rank ran at the sandbox size shown, not 2 vCPU / 4 GB, so they are not compared with the others." : ""}
         {sort !== "value" && idleCpu ? ` Effective / hour prices this job at ${Math.round(idleCpu * 100)}% CPU, so it is not the list rate.` : ""}

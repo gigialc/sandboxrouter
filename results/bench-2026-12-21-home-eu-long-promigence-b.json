@@ -1,0 +1,44 @@
+{
+  "tool": "sandboxrouter",
+  "version": "0.21.1",
+  "date": "2026-12-21T18:25:34.117Z",
+  "label": "home-eu",
+  "by": "gigialc",
+  "runs": 3,
+  "spec": {
+    "vcpu": 2,
+    "memoryGb": 4
+  },
+  "task": "v2-long",
+  "node": "v22.22.0",
+  "platform": "darwin-arm64",
+  "rows": [
+    {
+      "provider": "promigence",
+      "runs": 3,
+      "failures": 0,
+      "createFailures": 0,
+      "commandFailures": 0,
+      "cleanupFailures": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 124,
+      "medianExecMs": 692,
+      "medianReadyMs": 929,
+      "medianKillMs": 126,
+      "hourlyUsd": 0.1656,
+      "taskOk": 3,
+      "medianTaskReadyMs": 929,
+      "medianTaskMs": 54109,
+      "taskPhasesMs": {
+        "cpu": 34196,
+        "cores": 17299,
+        "disk": 2614
+      },
+      "medianTaskCpuMs": 74460,
+      "medianTaskMaxCoreMs": 41710
+    }
+  ]
+}

@@ -167,6 +167,11 @@ describe("ModalProvider", () => {
     expect(sbx.pause).toBeUndefined();
   });
 
+  it("reserves the physical CPU and memory minima with a separate burst limit", async () => {
+    await p().create({ vcpu: 4, cpuUtilization: 0.01, memoryGb: 0.05 });
+    expect(creates[0].params).toMatchObject({ cpu: 0.125, cpuLimit: 2, memoryMiB: 128 });
+  });
+
   it("execs `sh -c` with workdir, env and timeoutMs, sandbox env underneath", async () => {
     const sbx = await p().create({ env: { BASE: "b", OVER: "old" } });
     const r = await sbx.exec(`echo "$BASE $OVER $(basename "$PWD")"; echo err >&2`, { cwd: root, env: { OVER: "new" }, timeoutSeconds: 7 });

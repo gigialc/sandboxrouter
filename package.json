@@ -1,6 +1,6 @@
 {
   "name": "@sandboxrouter/sdk",
-  "version": "0.21.1",
+  "version": "0.22.0",
   "description": "One API for every sandbox provider: route AI agents' code by price, speed or capability, with automatic fallback. Free and open source.",
   "type": "module",
   "main": "dist/index.js",
@@ -64,6 +64,7 @@
     "novita",
     "openrouter",
     "orgo",
+    "promigence",
     "router",
     "runloop",
     "sandbox",
@@ -99,7 +100,8 @@
     "langsmith": ">=0.11",
     "modal": ">=0.11",
     "morphcloud": ">=0.0.20",
-    "novita-sandbox": ">=2"
+    "novita-sandbox": ">=2",
+    "@promigence/sdk": ">=0.1.0-beta.27"
   },
   "peerDependenciesMeta": {
     "e2b": {
@@ -172,6 +174,9 @@
       "optional": true
     },
     "langsmith": {
+      "optional": true
+    },
+    "@promigence/sdk": {
       "optional": true
     }
   },

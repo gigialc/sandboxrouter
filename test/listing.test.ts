@@ -38,7 +38,7 @@ describe("plan and billing", () => {
   });
 
   it("gives every provider a billing model", () => {
-    for (const c of CATALOG) expect(["allocated", "active-cpu"]).toContain(c.billing);
+    for (const c of CATALOG) expect(["allocated", "active-cpu", "active-cpu-memory"]).toContain(c.billing);
   });
 });
 

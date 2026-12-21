@@ -175,7 +175,7 @@ await sbx.kill();`;
             {!p.local && (
               <>
                 <dt className="text-muted">Billing</dt>
-                <dd>{p.billing === "active-cpu" ? "CPU only while busy; shown with every core busy" : "the size you ask for, while it runs"}</dd>
+                <dd>{p.billing === "active-cpu-memory" ? "Active CPU and memory, each billed at least at the requested amount" : p.billing === "active-cpu" ? "CPU only while busy; shown with every core busy" : "the size you ask for, while it runs"}</dd>
                 {hasStartFee([p.id]) && (
                   <>
                     <dt className="text-muted">Start fees</dt>

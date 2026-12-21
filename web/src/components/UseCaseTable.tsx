@@ -38,6 +38,8 @@ export function UseCaseTable() {
             notes={[
               r.minimumSeconds > u.runSeconds ? `bills at least ${r.minimumSeconds} s` : "",
               r.perSandboxUsd ? `+${money(r.perSandboxUsd)} per sandbox` : "",
+              r.provider === "modal" ? (u.spec.cpuUtilization !== undefined && u.spec.cpuUtilization < 1
+                ? "CPU request subject to a 0.125 core minimum · full memory requested" : "active CPU and memory · full reservation") : "",
               r.ownImage ? OWN_IMAGE_NOTE : "",
             ].filter(Boolean)}
           >

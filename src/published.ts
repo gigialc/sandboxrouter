@@ -5,7 +5,7 @@ import type { PublishedData } from "./recommend.js";
 
 export const PUBLISHED: PublishedData = {
   "schema": 1,
-  "dataThrough": "2026-12-04T16:09:40.651Z",
+  "dataThrough": "2026-12-21T18:50:57.256Z",
   "conditionalStartFees": {
     "boat": {
       "minUsd": 0.03,
@@ -31,6 +31,19 @@ export const PUBLISHED: PublishedData = {
       "runs": 100,
       "hourlyUsd": 0.1656,
       "measuredAt": "2026-11-17T16:19:15.367Z"
+    },
+    "promigence": {
+      "name": "Promigence",
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "medianCreateMs": 196,
+      "medianReadyMs": 831,
+      "successRate": 1,
+      "runs": 5,
+      "hourlyUsd": 0.1656,
+      "measuredAt": "2026-12-21T18:15:21.880Z"
     },
     "beam": {
       "name": "Beam",
@@ -459,6 +472,22 @@ export const PUBLISHED: PublishedData = {
         "limited": 0,
         "measuredAt": "2026-11-18T20:22:58.672Z"
       },
+      "promigence": {
+        "name": "Promigence",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 830,
+        "taskMs": 1880,
+        "taskUsd": 0.000138,
+        "reusedUsd": 0.00008648,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-21T18:16:12.937Z"
+      },
       "freestyle": {
         "name": "Freestyle",
         "size": {
@@ -686,6 +715,22 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-11-17T23:58:49.200Z"
+      },
+      "promigence": {
+        "name": "Promigence",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 929,
+        "taskMs": 54109,
+        "taskUsd": 0.002576,
+        "reusedUsd": 0.0024890140000000003,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-21T18:25:34.117Z"
       },
       "cloudflare": {
         "name": "Cloudflare Sandbox",
@@ -947,6 +992,22 @@ export const PUBLISHED: PublishedData = {
         "limited": 0,
         "measuredAt": "2026-11-18T17:44:32.822Z"
       },
+      "promigence": {
+        "name": "Promigence",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 815,
+        "taskMs": 1489,
+        "taskUsd": 0.000138,
+        "reusedUsd": 0.000068494,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-21T18:20:19.357Z"
+      },
       "google": {
         "name": "Google Cloud Agent Platform",
         "size": {
@@ -1205,6 +1266,22 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-11-18T20:24:08.421Z"
+      },
+      "promigence": {
+        "name": "Promigence",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 922,
+        "taskMs": 87,
+        "taskUsd": 0.000092,
+        "reusedUsd": 0.000004002,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-21T18:20:31.419Z"
       },
       "novita": {
         "name": "Novita AI Agent Sandbox",
@@ -1484,6 +1561,22 @@ export const PUBLISHED: PublishedData = {
         "limited": 0,
         "measuredAt": "2026-11-18T17:47:54.680Z"
       },
+      "promigence": {
+        "name": "Promigence",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 808,
+        "taskMs": 60492,
+        "taskUsd": 0.002852,
+        "reusedUsd": 0.002782632,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-21T18:34:39.353Z"
+      },
       "daytona": {
         "name": "Daytona",
         "size": {
@@ -1614,6 +1707,22 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-11-17T23:53:49.019Z"
+      },
+      "promigence": {
+        "name": "Promigence",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 926,
+        "taskMs": 16147,
+        "taskUsd": 0.000828,
+        "reusedUsd": 0.0007427619999999999,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-21T18:21:35.573Z"
       },
       "cloudflare": {
         "name": "Cloudflare Sandbox",
@@ -2182,6 +2291,25 @@ export const PUBLISHED: PublishedData = {
           "usdPer100": 0.0072,
           "measuredAt": "2026-11-17T18:33:05.397Z"
         },
+        "promigence": {
+          "name": "Promigence",
+          "n": 10,
+          "ok": 10,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 1117,
+          "p99Ms": 1331,
+          "wallMs": 1331,
+          "usdPer100": 0.0092,
+          "measuredAt": "2026-12-21T18:31:11.025Z"
+        },
         "daytona": {
           "name": "Daytona",
           "n": 10,
@@ -2402,6 +2530,25 @@ export const PUBLISHED: PublishedData = {
         }
       ],
       "rows": {
+        "promigence": {
+          "name": "Promigence",
+          "n": 100,
+          "ok": 100,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 1129,
+          "p99Ms": 1451,
+          "wallMs": 1453,
+          "usdPer100": 0.0092,
+          "measuredAt": "2026-12-21T18:50:57.256Z"
+        },
         "novita": {
           "name": "Novita AI Agent Sandbox",
           "n": 100,

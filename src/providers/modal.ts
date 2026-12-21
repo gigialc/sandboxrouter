@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { DEFAULT_MEMORY_GB, DEFAULT_VCPU } from "../catalog.js";
+import { billedCpuShare, modalResources } from "../catalog.js";
 import { ProviderError, type ExecOptions, type ExecResult, type Provider, type ProviderSandbox, type ProviderTerminal, type ProviderTerminalOptions, type SandboxSpec } from "../types.js";
 import { DEFAULT_EXEC_TIMEOUT_S, killedByTimeout, optionalImport, timeoutError, toBytes } from "../util.js";
 
@@ -35,12 +35,13 @@ export class ModalProvider implements Provider {
     // Modal's cpu is physical cores (1 core = 2 vCPUs); the catalog and the spec count vCPUs. Modal bills the
     // larger of the reservation and actual use, so with cpuUtilization below 1 only that share is reserved
     // (at least 1/8 core, Modal's own default) and the sandbox may burst to the full size when the host has room.
-    const cores = (spec.vcpu ?? DEFAULT_VCPU) / 2;
-    const share = Math.min(1, spec.cpuUtilization ?? 1);
+    const { vcpu, memoryMiB } = modalResources(spec);
+    const cores = vcpu / 2;
+    const share = billedCpuShare("modal", spec);
     const sb = await modal.sandboxes.create(app, image, {
-      cpu: share < 1 ? Math.max(0.125, cores * share) : cores,
+      cpu: cores * share,
       ...(share < 1 ? { cpuLimit: cores } : {}),
-      memoryMiB: Math.round((spec.memoryGb ?? DEFAULT_MEMORY_GB) * 1024),
+      memoryMiB,
       gpu: spec.gpu,
       timeoutMs: (spec.timeoutMinutes ?? 30) * 60_000,
       env: spec.env,

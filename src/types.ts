@@ -35,7 +35,8 @@ export type ProviderId =
   | "sail"
   | "digitalocean"
   | "google"
-  | "runcloud";
+  | "runcloud"
+  | "promigence";
 
 /** Things a caller can require of a provider. The router skips providers that lack one. */
 export type Capability =

@@ -66,7 +66,7 @@ export function ProviderTable() {
             price.unfit ? "" : billedAsNote(price.billedAs),
             price.ownImage && d ? `default image is ${defaultImage}` : "",
             p.local ? "" : startFeeNote(p.id),
-            p.billing === "active-cpu" ? "CPU billed only while busy" : "",
+            p.billing === "active-cpu-memory" ? "active CPU and memory · full reservation shown" : p.billing === "active-cpu" ? "CPU billed only while busy" : "",
           ].filter(Boolean);
           return (
             <ResultRow key={p.id} rank={p.local || price.unfit ? 0 : i + 1} id={p.id} name={p.name} notes={notes} dim={!!p.access}>

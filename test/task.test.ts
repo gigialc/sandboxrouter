@@ -67,7 +67,17 @@ describe("active-CPU pricing", () => {
   it("leaves providers that bill allocated capacity alone", () => {
     expect(hourlyCost("e2b", { ...size, cpuUtilization: 0.1 })).toBe(hourlyCost("e2b", size));
   });
-  it("prices Modal by the CPU share it reserves (at least 1/8), with memory in full", () => {
+  it("uses an absolute quarter-vCPU minimum and honours higher Modal requests", () => {
+    expect(hourlyCost("modal", { vcpu: 0.1, memoryGb: 0.05 })).toBeCloseTo(0.25 * 0.070956 + 0.125 * 0.024012, 9);
+    for (const vcpu of [1, 2, 4, 8]) {
+      expect(hourlyCost("modal", { vcpu, memoryGb: 4, cpuUtilization: 0 })).toBeCloseTo(0.25 * 0.070956 + 4 * 0.024012, 9);
+    }
+    const request = { vcpu: 4, memoryGb: 4, cpuUtilization: 0.5 };
+    for (const used of [0, 1, 3]) {
+      expect(taskUsd("modal", request, 0, 1000, used * 1000)).toBeCloseTo((Math.max(2, used) * 0.070956 + 4 * 0.024012) / 3600, 12);
+    }
+  });
+  it("prices Modal by the CPU share it reserves (at least 1/8 core), with memory in full", () => {
     // 2 vCPU at $0.070956 each; at 10% the reservation floor of 12.5% applies; 4 GB at $0.024012.
     expect(hourlyCost("modal", { ...size, cpuUtilization: 0.1 })).toBeCloseTo(2 * 0.070956 * 0.125 + 4 * 0.024012, 9);
     expect(hourlyCost("modal", { ...size, cpuUtilization: 0.5 })).toBeCloseTo(2 * 0.070956 * 0.5 + 4 * 0.024012, 9);
