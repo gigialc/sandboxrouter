@@ -1,0 +1,31 @@
+{
+  "tool": "sandboxrouter-burst",
+  "version": "0.21.1",
+  "date": "2026-12-21T18:31:11.025Z",
+  "label": "home-eu",
+  "by": "gigialc",
+  "n": 10,
+  "node": "v22.22.0",
+  "platform": "darwin-arm64",
+  "rows": [
+    {
+      "provider": "promigence",
+      "n": 10,
+      "ok": 10,
+      "limited": 0,
+      "size": {
+        "vcpu": 2,
+        "memoryGb": 4
+      },
+      "createFailures": 0,
+      "commandFailures": 0,
+      "taskFailures": 0,
+      "cleanupFailures": 0,
+      "p50Ms": 1117,
+      "p95Ms": 1331,
+      "p99Ms": 1331,
+      "wallMs": 1331,
+      "usd": 0.00092
+    }
+  ]
+}

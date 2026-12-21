@@ -5,7 +5,7 @@ import type { PublishedData } from "./recommend.js";
 
 export const PUBLISHED: PublishedData = {
   "schema": 1,
-  "dataThrough": "2026-12-21T18:25:34.117Z",
+  "dataThrough": "2026-12-21T18:34:39.353Z",
   "conditionalStartFees": {
     "boat": {
       "minUsd": 0.03,
@@ -1561,6 +1561,22 @@ export const PUBLISHED: PublishedData = {
         "limited": 0,
         "measuredAt": "2026-11-18T17:47:54.680Z"
       },
+      "promigence": {
+        "name": "Promigence",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 808,
+        "taskMs": 60492,
+        "taskUsd": 0.002852,
+        "reusedUsd": 0.002782632,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-12-21T18:34:39.353Z"
+      },
       "daytona": {
         "name": "Daytona",
         "size": {
@@ -2274,6 +2290,25 @@ export const PUBLISHED: PublishedData = {
           "wallMs": 1372,
           "usdPer100": 0.0072,
           "measuredAt": "2026-11-17T18:33:05.397Z"
+        },
+        "promigence": {
+          "name": "Promigence",
+          "n": 10,
+          "ok": 10,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 1117,
+          "p99Ms": 1331,
+          "wallMs": 1331,
+          "usdPer100": 0.0092,
+          "measuredAt": "2026-12-21T18:31:11.025Z"
         },
         "daytona": {
           "name": "Daytona",
