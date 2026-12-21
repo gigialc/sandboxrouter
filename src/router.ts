@@ -58,6 +58,7 @@ import { SuperserveProvider } from "./providers/superserve.js";
 import { SailProvider } from "./providers/sail.js";
 import { InstaboxProvider } from "./providers/instabox.js";
 import { NovitaProvider } from "./providers/novita.js";
+import { PromigenceProvider } from "./providers/promigence.js";
 import { LangSmithProvider } from "./providers/langsmith.js";
 import { UpstashProvider } from "./providers/upstash.js";
 import { OrgoProvider } from "./providers/orgo.js";
@@ -272,6 +273,7 @@ export function defaultProviders(): Provider[] {
     new LangSmithProvider(),
     new OpenScaleProvider(),
     new RunCloudProvider(),
+    new PromigenceProvider(),
     new SuperserveProvider(),
     new SailProvider(),
     new UpstashProvider(),

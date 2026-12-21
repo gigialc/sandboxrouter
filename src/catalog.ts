@@ -755,6 +755,24 @@ ENTRIES.push(
     docs: "https://docs.novita.ai/guides/sandbox-overview",
   },
   {
+    id: "promigence",
+    name: "Promigence",
+    pricing: {
+      vcpuHour: 0.0504,
+      gbHour: 0.0162,
+      note: "per second, 1 s minimum ($0.0504/vCPU-hour, $0.0162/GiB-hour); size comes from the snapshot; a paused sandbox bills no seconds",
+      source: "https://www.promigence.ai/#pricing",
+      checked: "2026-12-21",
+    },
+    capabilities: ["pause", "custom-image", "ports", "background"],
+    // The largest size listed (2xlarge). An account starts with a lower limit: 8 vCPU on the one checked.
+    limits: { maxVcpu: 32, maxMemoryGb: 64 },
+    // The default snapshot, promigence/base; another size needs a snapshot built at that tier.
+    defaultSize: { vcpu: 2, memoryGb: 4, measured: "2026-12-21" },
+    credentials: [["PROMIGENCE_API_KEY"]],
+    docs: "https://www.promigence.ai/docs",
+  },
+  {
     id: "upstash",
     name: "Upstash Box",
     pricing: {
@@ -814,6 +832,7 @@ const BILLING: Record<ProviderId, Pick<ProviderInfo, "billing" | "plan">> = {
   northflank: { billing: "allocated" },
   novita: { billing: "allocated" },
   openscale: { billing: "allocated" },
+  promigence: { billing: "allocated" },
   runloop: { billing: "allocated" },
   runcloud: { billing: "allocated" },
   sprites: { billing: "active-cpu" },

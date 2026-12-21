@@ -56,6 +56,7 @@ jobs:
       NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
       NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
       NOVITA_API_KEY: ${{ secrets.NOVITA_API_KEY }}
+      PROMIGENCE_API_KEY: ${{ secrets.PROMIGENCE_API_KEY }}
       LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
       OPENSCALE_API_KEY: ${{ secrets.OPENSCALE_API_KEY }}
       RUNLOOP_API_KEY: ${{ secrets.RUNLOOP_API_KEY }}
@@ -74,7 +75,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm i --no-save --legacy-peer-deps @beamcloud/beam-js @codesandbox/sdk @deno/sandbox novita-sandbox langsmith ws
+      - run: npm i --no-save --legacy-peer-deps @beamcloud/beam-js @codesandbox/sdk @deno/sandbox novita-sandbox langsmith ws @promigence/sdk
         continue-on-error: true
       - name: Measure CPU compute across publishable providers
         continue-on-error: true

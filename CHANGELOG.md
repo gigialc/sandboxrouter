@@ -4,6 +4,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+### Added
+- **Promigence.** A new provider, `promigence`, through its `@promigence/sdk` (an optional package; it asks for Node 22 or later). Key: `PROMIGENCE_API_KEY`. `image: { promigence }` takes a snapshot id, an alias or a template name; without one the sandbox starts from `promigence/base` at 2 vCPU / 4 GiB. Pause, port URLs, background commands, the terminal, private preview links and `linger` work. It passed the real-account check (14 of 14 steps) on 2026-12-21. Two things differ from E2B-style providers: a port's URL is minted on request and open to anyone holding it, and create-time `env` is kept by the SDK object, so a sandbox reached again with `router.get(id)` does not have it.
+
 ## 0.21.1 (2026-12-05)
 
 ### Added

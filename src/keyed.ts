@@ -6,6 +6,7 @@ import { E2BProvider } from "./providers/e2b.js";
 import { FreestyleProvider } from "./providers/freestyle.js";
 import { MaritimeProvider } from "./providers/maritime.js";
 import { NovitaProvider } from "./providers/novita.js";
+import { PromigenceProvider } from "./providers/promigence.js";
 import { OpenScaleProvider } from "./providers/openscale.js";
 import { SailProvider } from "./providers/sail.js";
 import { SpritesProvider } from "./providers/sprites.js";
@@ -28,6 +29,7 @@ const KEYED: Partial<Record<ProviderId, (key: string) => Provider>> = {
   maritime: (k) => new MaritimeProvider(k),
   novita: (k) => new NovitaProvider(k),
   openscale: (k) => new OpenScaleProvider(k),
+  promigence: (k) => new PromigenceProvider(k),
   sail: (k) => new SailProvider(k),
   sprites: (k) => new SpritesProvider(k),
   superserve: (k) => new SuperserveProvider(k),

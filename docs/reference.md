@@ -24,6 +24,7 @@ npm i @beamcloud/beam-js        # Beam (its package asks for TypeScript 5; on Ty
 npm i @codesandbox/sdk          # CodeSandbox
 npm i @deno/sandbox             # Deno Sandbox
 npm i novita-sandbox            # Novita
+npm i @promigence/sdk           # Promigence (its package asks for Node 22+)
                                 # Alibaba Cloud uses the e2b package
 npm i @smithy/signature-v4 @aws-crypto/sha256-js @aws-sdk/credential-provider-node  # AgentCore, Lambda MicroVMs
 ```
@@ -84,6 +85,7 @@ Set the keys for the providers you want. Providers without keys are skipped.
 | Northflank | `NORTHFLANK_API_TOKEN` + `NORTHFLANK_PROJECT_ID` |
 | Novita AI Agent Sandbox | `NOVITA_API_KEY` |
 | OpenScale Sandboxes | `OPENSCALE_API_KEY` |
+| Promigence | `PROMIGENCE_API_KEY` |
 | Run Cloud | `RUN_CLOUD_API_KEY` |
 | Runloop | `RUNLOOP_API_KEY` |
 | Sailboxes (Sail Research) | `SAIL_API_KEY` |
@@ -400,6 +402,7 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 | Daytona | 14/14 passed | 2026-11-13, v0.7.0 |
 | E2B | 14/14 passed | 2026-11-13, v0.7.0 |
 | HOPX | not run yet | |
+| Promigence | 14/14 passed | 2026-12-21, v0.21.1 |
 | Superserve | 14/14 passed | 2026-11-13, v0.7.0 |
 | Tensorlake | 14/14 passed | 2026-11-14, v0.8.0 |
 | Upstash Box | not run yet | |
@@ -767,6 +770,7 @@ print(sr.quote(vcpu=2, memory_gb=4, expected_seconds=10, max_hourly_usd=0.03))
 | Koyeb | smallest Standard instance that fits | auto-delete delay (max 24 h) | any Docker image | no | Plain REST; streams over SSE. Public preview. |
 | Lambda MicroVMs | image baseline (2 GB per vCPU) | `maximumDurationInSeconds` | your MicroVM image | yes (suspend/resume) | Runs the bundled in-VM server for exec and files. |
 | Novita | set by the template | `timeoutMs` | template | yes (memory + disk) | `novita-sandbox` SDK (an E2B fork). |
+| Promigence | set by the snapshot (default 2 vCPU / 4 GiB) | `timeoutMs`, a total lifetime from the start; an account starts at 1 hour | snapshot id, alias or template name | yes (memory + disk) | `@promigence/sdk`. A port URL is minted on request and open to anyone holding it. Create-time `env` is kept by the SDK object, not the sandbox. |
 | Sail | `vcpu_count`; memory is a limit of at least 16 GiB | `max_lifetime_seconds` (counts paused time) | `debian` (default) or `devbox` base | yes (memory + disk) | Plain REST, no SDK. Streams NDJSON. Billed on what the box uses, not the limits. A paused box resumes on the next call. |
 | Upstash Box | smallest of 3 fixed sizes that fits | TTL (max 3 days) | runtime name (node, python, ...) | no | Plain REST; billed on active CPU only. |
 | Docker (local) | `--cpus`, `--memory` | container exits at the lifetime | any image | yes (`docker pause`) | Your machine, shared kernel. Never auto-routed; use `{ provider: "docker" }`. |

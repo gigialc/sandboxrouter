@@ -138,6 +138,7 @@ export { SailProvider } from "./providers/sail.js";
 export { InstaboxProvider, INSTABOX_SIZES, instaboxSize } from "./providers/instabox.js";
 export { Agent37Provider, AGENT37_SHAPES, agent37Shape } from "./providers/agent37.js";
 export { NovitaProvider } from "./providers/novita.js";
+export { PromigenceProvider } from "./providers/promigence.js";
 export { LangSmithProvider, langsmithSize } from "./providers/langsmith.js";
 export { UpstashProvider } from "./providers/upstash.js";
 export { OrgoProvider } from "./providers/orgo.js";
