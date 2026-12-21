@@ -5,7 +5,7 @@ import type { PublishedData } from "./recommend.js";
 
 export const PUBLISHED: PublishedData = {
   "schema": 1,
-  "dataThrough": "2026-12-21T18:34:39.353Z",
+  "dataThrough": "2026-12-21T18:50:57.256Z",
   "conditionalStartFees": {
     "boat": {
       "minUsd": 0.03,
@@ -2530,6 +2530,25 @@ export const PUBLISHED: PublishedData = {
         }
       ],
       "rows": {
+        "promigence": {
+          "name": "Promigence",
+          "n": 100,
+          "ok": 100,
+          "limited": 0,
+          "size": {
+            "vcpu": 2,
+            "memoryGb": 4
+          },
+          "createFailures": 0,
+          "commandFailures": 0,
+          "taskFailures": 0,
+          "cleanupFailures": 0,
+          "p50Ms": 1129,
+          "p99Ms": 1451,
+          "wallMs": 1453,
+          "usdPer100": 0.0092,
+          "measuredAt": "2026-12-21T18:50:57.256Z"
+        },
         "novita": {
           "name": "Novita AI Agent Sandbox",
           "n": 100,
