@@ -40,12 +40,36 @@ interface PromigenceSandbox extends Omit<E2BPreviewSandbox, "getHost" | "getInfo
 
 /** `@promigence/sdk` is an optional peer dependency and not installed here, so its types are local. */
 interface PromigenceModule {
+  PromigenceClient: new (opts: Record<string, unknown>) => unknown;
   Sandbox: {
     create(snapshot: string, opts: Record<string, unknown>): Promise<PromigenceSandbox>;
     create(opts: Record<string, unknown>): Promise<PromigenceSandbox>;
     connect(sandboxId: string, opts: Record<string, unknown>): Promise<PromigenceSandbox>;
   };
 }
+
+/** Where undici keeps the process-wide dispatcher that `fetch` uses. */
+const GLOBAL_DISPATCHER = Symbol.for("undici.globalDispatcher.1");
+
+/**
+ * True when something in this process has replaced Node's own dispatcher, as loading
+ * `@vercel/sandbox` does (it installs one from a newer undici than the one inside Node).
+ */
+export function foreignDispatcher(): boolean {
+  const d = (globalThis as Record<symbol, unknown>)[GLOBAL_DISPATCHER] as { constructor?: { name?: string } } | undefined;
+  return d !== undefined && d !== null && d.constructor?.name !== "Agent";
+}
+
+/**
+ * `fetch` without the `dispatcher` the SDK adds to long requests. The SDK builds that dispatcher
+ * from the process-wide one; when another library has replaced it, Node's `fetch` refuses the
+ * result (UND_ERR_INVALID_ARG) and file writes and creates fail. Seen on 2026-12-22 with
+ * `@vercel/sandbox` 5.x loaded before a Promigence sandbox was created.
+ */
+const fetchWithoutDispatcher = (input: unknown, init: Record<string, unknown> = {}) => {
+  const { dispatcher: _dispatcher, ...rest } = init;
+  return fetch(input as string, rest as RequestInit);
+};
 
 /** The shortest lifetime `setTimeout` accepts beyond what the sandbox has already run. */
 const MIN_REMAINING_MS = 60_000;
@@ -136,15 +160,24 @@ export class PromigenceProvider implements Provider {
     return !!this.apiKey;
   }
 
-  private conn(): Record<string, unknown> {
+  /**
+   * What every SDK call needs. Normally the key alone, and the SDK talks to the API over its own
+   * HTTP/2 connection. When another library has replaced the process's dispatcher, the SDK gets a
+   * client whose requests go through `fetch` without one: slower per call (HTTP/1.1), but it works.
+   * Decided when the sandbox is created or reached again, so a sandbox made before the dispatcher
+   * was replaced keeps the first kind.
+   */
+  private conn(sdk: PromigenceModule): Record<string, unknown> {
     if (!this.apiKey) throw new ProviderError(ID, "PROMIGENCE_API_KEY is not set");
-    return { apiKey: this.apiKey, ...(this.apiUrl ? { apiUrl: this.apiUrl } : {}) };
+    const base = { apiKey: this.apiKey, ...(this.apiUrl ? { apiUrl: this.apiUrl } : {}) };
+    return foreignDispatcher() ? { ...base, client: new sdk.PromigenceClient({ ...base, fetch: fetchWithoutDispatcher }) } : base;
   }
 
   async create(spec: SandboxSpec): Promise<ProviderSandbox> {
-    const { Sandbox } = await optionalImport<PromigenceModule>("@promigence/sdk", "promigence");
+    const sdk = await optionalImport<PromigenceModule>("@promigence/sdk", "promigence");
+    const { Sandbox } = sdk;
     const opts = {
-      ...this.conn(),
+      ...this.conn(sdk),
       timeoutMs: (spec.timeoutMinutes ?? 30) * 60_000,
       envs: spec.env,
       metadata: spec.metadata,
@@ -159,9 +192,10 @@ export class PromigenceProvider implements Provider {
 
   /** Reattach by sandbox id; a paused sandbox is resumed. */
   async connect(nativeId: string): Promise<ProviderSandbox> {
-    const { Sandbox } = await optionalImport<PromigenceModule>("@promigence/sdk", "promigence");
+    const sdk = await optionalImport<PromigenceModule>("@promigence/sdk", "promigence");
+    const { Sandbox } = sdk;
     try {
-      const sbx = await Sandbox.connect(nativeId, this.conn());
+      const sbx = await Sandbox.connect(nativeId, this.conn(sdk));
       if ((await sbx.getInfo()).state === "paused") await sbx.resume();
       return new PromigenceBox(sbx);
     } catch (err) {
