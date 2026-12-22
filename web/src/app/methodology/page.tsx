@@ -170,6 +170,19 @@ export default function MethodologyPage() {
             $0.035478 plus $0.024012, or $0.05949. This example assumes spare capacity for bursts and excludes GPUs and regional surcharges.
           </p>
           <p>
+            <strong>Modal&apos;s meter, checked.</strong> Modal reports what it measured and what it billed for each sandbox.
+            On December 22, 2026 we ran three for about a minute each and read those figures back. An idle sandbox that
+            requested one physical core and 4 GiB was billed for exactly that (191.5 core-seconds and 766 GiB-seconds over
+            192 seconds) while using almost nothing. An idle sandbox at the minimum request was billed the minimum, 0.125
+            core and 0.125 GiB. A third, at the same minimum request, kept one core busy and held 2 GiB for a minute: it
+            was billed 62.1 core-seconds and 124.5 GiB-seconds, which is its use while busy plus the minimum for the rest.
+            So each resource is charged at the higher of the request and the use, moment by moment, at the rates in our
+            catalog. In all three, Modal counted about 30 seconds more than the time we held the sandbox, from the
+            create call returning to the terminate call; we have not found what that time is. The{" "}
+            <a href={`${REPO}/blob/main/scripts/modal-reservation-check.2026-12-22.json`}>figures Modal returned</a> and the{" "}
+            <a href={`${REPO}/blob/main/scripts/modal-reservation-check.ts`}>script</a> are in the repository.
+          </p>
+          <p>
             <strong>Vercel&apos;s meter, checked.</strong> Vercel reports the active CPU it metered for each sandbox. We compared it
             with what the sandbox itself counted: waiting was nearly free (3.3 s metered over three idle minutes), and two busy
             cores matched (24.1 s metered, 23.1 s counted inside). But one busy core on a 2 vCPU sandbox was metered at about

@@ -1,0 +1,179 @@
+{
+  "tool": "modal-reservation-check",
+  "date": "2026-12-22T00:30:50.067Z",
+  "seconds": 60,
+  "entries": [
+    {
+      "case": "reserved-idle",
+      "sandboxId": "sb-01MADJ9FX17MAK1KH57QE0RD5Z",
+      "reserved": {
+        "cpu": 1,
+        "memoryMiB": 4096
+      },
+      "wallSeconds": 162,
+      "statsSeconds": 192,
+      "datapoints": 96,
+      "measured": {
+        "Memory Usage (GiB)": {
+          "unit": "GiB",
+          "percentiles": [
+            {
+              "percentileBasisPoints": 5000,
+              "value": 0.004520416259765625
+            },
+            {
+              "percentileBasisPoints": 9000,
+              "value": 0.004901885986328125
+            },
+            {
+              "percentileBasisPoints": 9900,
+              "value": 0.004901885986328126
+            }
+          ]
+        },
+        "CPU Usage (cores)": {
+          "unit": "cores",
+          "percentiles": [
+            {
+              "percentileBasisPoints": 5000,
+              "value": 0.0004629163963388856
+            },
+            {
+              "percentileBasisPoints": 9000,
+              "value": 0.0008781877058215783
+            },
+            {
+              "percentileBasisPoints": 9900,
+              "value": 0.015422621264936855
+            }
+          ]
+        }
+      },
+      "billedCpuCoreSeconds": 191.5104968547821,
+      "billedMemoryGibSeconds": 766.0419874191284,
+      "costUsd": 0.01265565,
+      "costByResource": {
+        "Memory": "0.00510695",
+        "CPU": "0.00754871"
+      },
+      "fullReservationUsd": 0.010714,
+      "ratio": 1.181
+    },
+    {
+      "case": "floor-idle",
+      "sandboxId": "sb-01MADJ9FWH522BNJ0MMHANVAFZ",
+      "reserved": {
+        "cpu": 0.125,
+        "cpuLimit": 1,
+        "memoryMiB": 128,
+        "memoryLimitMiB": 4096
+      },
+      "wallSeconds": 62,
+      "statsSeconds": 92,
+      "datapoints": 46,
+      "measured": {
+        "Memory Usage (GiB)": {
+          "unit": "GiB",
+          "percentiles": [
+            {
+              "percentileBasisPoints": 5000,
+              "value": 0.004886627197265624
+            },
+            {
+              "percentileBasisPoints": 9000,
+              "value": 0.004886627197265625
+            },
+            {
+              "percentileBasisPoints": 9900,
+              "value": 0.004886627197265626
+            }
+          ]
+        },
+        "CPU Usage (cores)": {
+          "unit": "cores",
+          "percentiles": [
+            {
+              "percentileBasisPoints": 5000,
+              "value": 0.0002700283270988282
+            },
+            {
+              "percentileBasisPoints": 9000,
+              "value": 0.0004149218491885998
+            },
+            {
+              "percentileBasisPoints": 9900,
+              "value": 0.005902124234293863
+            }
+          ]
+        }
+      },
+      "billedCpuCoreSeconds": 11.481910824775696,
+      "billedMemoryGibSeconds": 11.481910824775696,
+      "costUsd": 0.00052912,
+      "costByResource": {
+        "Memory": "0.00007655",
+        "CPU": "0.00045258"
+      },
+      "fullReservationUsd": 0.004104,
+      "ratio": 0.129
+    },
+    {
+      "case": "floor-busy",
+      "sandboxId": "sb-01MADJ9FWSEJ0WG9Y5CX4XBHKW",
+      "reserved": {
+        "cpu": 0.125,
+        "cpuLimit": 1,
+        "memoryMiB": 128,
+        "memoryLimitMiB": 4096
+      },
+      "wallSeconds": 62,
+      "statsSeconds": 92,
+      "datapoints": 46,
+      "measured": {
+        "Memory Usage (GiB)": {
+          "unit": "GiB",
+          "percentiles": [
+            {
+              "percentileBasisPoints": 5000,
+              "value": 2.009174346923828
+            },
+            {
+              "percentileBasisPoints": 9000,
+              "value": 2.009174346923828
+            },
+            {
+              "percentileBasisPoints": 9900,
+              "value": 2.009174346923828
+            }
+          ]
+        },
+        "CPU Usage (cores)": {
+          "unit": "cores",
+          "percentiles": [
+            {
+              "percentileBasisPoints": 5000,
+              "value": 0.9978884180931521
+            },
+            {
+              "percentileBasisPoints": 9000,
+              "value": 0.9992958900243617
+            },
+            {
+              "percentileBasisPoints": 9900,
+              "value": 0.9999759608312009
+            }
+          ]
+        }
+      },
+      "billedCpuCoreSeconds": 62.14719197277451,
+      "billedMemoryGibSeconds": 124.50198344572254,
+      "costUsd": 0.00327965,
+      "costByResource": {
+        "Memory": "0.00083001",
+        "CPU": "0.00244964"
+      },
+      "fullReservationUsd": 0.004091,
+      "ratio": 0.802
+    }
+  ]
+}
