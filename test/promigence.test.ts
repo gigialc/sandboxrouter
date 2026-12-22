@@ -49,7 +49,13 @@ let sbx: ReturnType<typeof fakeSandbox>;
 const create = vi.fn(async (..._args: unknown[]) => sbx);
 const connect = vi.fn(async (_id: string, _opts: unknown) => sbx);
 
+/** Stands in for the SDK's client: it only records what it was built with. */
+class FakeClient {
+  constructor(readonly opts: Record<string, unknown>) {}
+}
+
 vi.mock("@promigence/sdk", () => ({
+  PromigenceClient: FakeClient,
   Sandbox: { create: (...a: unknown[]) => create(...a), connect: (id: string, o: unknown) => connect(id, o) },
 }));
 
@@ -136,6 +142,53 @@ describe("PromigenceProvider", () => {
   it("keeps the SDK's status and fix on a failed create", async () => {
     create.mockRejectedValueOnce(sdkError("SpendCapError", "quote $0.08 exceeds remaining spend cap $0.00", { status: 409, fix: "raise the cap" }));
     await expect(new PromigenceProvider("prom_api_test").create({})).rejects.toMatchObject({ provider: "promigence", status: 409, message: expect.stringContaining("raise the cap") });
+  });
+
+  describe("when another library has replaced the process's dispatcher", () => {
+    const slot = Symbol.for("undici.globalDispatcher.1");
+    const globals = globalThis as Record<symbol, unknown>;
+    const original = globals[slot];
+    class Dispatcher1Wrapper {}
+    class Agent {}
+    const restore = () => {
+      if (original === undefined) delete globals[slot];
+      else globals[slot] = original;
+    };
+
+    it("gives the SDK a client whose fetch drops the dispatcher, for create and connect", async () => {
+      globals[slot] = new Dispatcher1Wrapper();
+      const seen: unknown[] = [];
+      const realFetch = globalThis.fetch;
+      globalThis.fetch = (async (_input: unknown, init: unknown) => (seen.push(init), new Response("ok"))) as typeof fetch;
+      try {
+        const provider = new PromigenceProvider("prom_api_test");
+        await provider.create({});
+        await provider.connect("sbx_prom");
+        for (const opts of [create.mock.calls[0][0], connect.mock.calls[0][1]] as { client: FakeClient }[]) {
+          expect(opts.client).toBeInstanceOf(FakeClient);
+          expect(opts.client.opts.apiKey).toBe("prom_api_test");
+          const viaClient = opts.client.opts.fetch as (input: string, init: object) => Promise<Response>;
+          await viaClient("https://api.example.test/x", { method: "PUT", dispatcher: {}, body: "b" });
+        }
+        expect(seen).toEqual([{ method: "PUT", body: "b" }, { method: "PUT", body: "b" }]);
+      } finally {
+        globalThis.fetch = realFetch;
+        restore();
+      }
+    });
+
+    it("leaves the SDK's own client alone with Node's dispatcher, or none", async () => {
+      try {
+        globals[slot] = new Agent();
+        await new PromigenceProvider("prom_api_test").create({});
+        delete globals[slot];
+        await new PromigenceProvider("prom_api_test").create({});
+        expect(create.mock.calls[0][0]).not.toHaveProperty("client");
+        expect(create.mock.calls[1][0]).not.toHaveProperty("client");
+      } finally {
+        restore();
+      }
+    });
   });
 
   it("hands out the SDK's own sandbox object as native", async () => {
