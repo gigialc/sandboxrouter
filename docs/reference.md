@@ -402,7 +402,7 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 | Daytona | 14/14 passed | 2026-11-13, v0.7.0 |
 | E2B | 14/14 passed | 2026-11-13, v0.7.0 |
 | HOPX | not run yet | |
-| Promigence | 14/14 passed | 2026-12-21, v0.21.1 |
+| Promigence | 14/14 passed | 2026-12-22, v0.22.1 |
 | Superserve | 14/14 passed | 2026-11-13, v0.7.0 |
 | Tensorlake | 14/14 passed | 2026-11-14, v0.8.0 |
 | Upstash Box | not run yet | |

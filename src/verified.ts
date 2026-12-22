@@ -22,7 +22,7 @@ export const VERIFIED: Partial<Record<ProviderId, string>> = {
   northflank: "2026-11-18",
   novita: "2026-11-13",
   openscale: "2026-11-13",
-  promigence: "2026-12-21",
+  promigence: "2026-12-22",
   sail: "2026-11-14",
   superserve: "2026-11-13",
   tensorlake: "2026-11-14",

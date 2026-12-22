@@ -67,7 +67,7 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Daytona](https://sandboxrouter.ai/providers/daytona) | $0.166 (from your own image; the default image is 1 vCPU / 1 GB) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://www.daytona.io/pricing) |
 | [E2B](https://sandboxrouter.ai/providers/e2b) | $0.166 (from your own image; the default image is 2 vCPU / 0.5 GB) | none | passed, last checked 2026-11-13 | [pricing](https://e2b.dev/pricing) |
 | [HOPX](https://sandboxrouter.ai/providers/hopx) | $0.166 | none | not run yet | [pricing](https://hopx.ai/pricing) |
-| [Promigence](https://sandboxrouter.ai/providers/promigence) | $0.166 | none | passed, last checked 2026-12-21 | [pricing](https://www.promigence.ai/#pricing) |
+| [Promigence](https://sandboxrouter.ai/providers/promigence) | $0.166 | none | passed, last checked 2026-12-22 | [pricing](https://www.promigence.ai/#pricing) |
 | [Superserve](https://sandboxrouter.ai/providers/superserve) | $0.166 | maybe $20/mo (credited) | passed, last checked 2026-11-13 | [pricing](https://superserve.ai/pricing) |
 | [Tensorlake](https://sandboxrouter.ai/providers/tensorlake) | up to $0.200 | none | passed, last checked 2026-11-14 | [pricing](https://www.tensorlake.ai/pricing) |
 | [Upstash Box](https://sandboxrouter.ai/providers/upstash) | up to $0.200 | none | not run yet | [pricing](https://upstash.com/pricing/box) |

@@ -4,11 +4,17 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+## 0.22.1 (2026-12-22)
+
 ### Changed
 - **Run Cloud: live output and `linger`.** An `exec` with `onStdout` or `onStderr` now streams over Run Cloud's `/exec/stream` WebSocket, so output arrives while the command runs (first output after about 0.6 s on a real account, where it used to come at the end). Where the runtime's WebSocket cannot send the key (Node 20) or the stream is refused before the command starts, it uses the buffered `/exec` as before; an `exec` with no callback still does. `sbx.linger(seconds)` is now `enforcedBy: "provider"` on Run Cloud: the adapter's `endAfter` sets a new lifetime through `POST /timeout`, and the sandbox was destroyed about 65 s after a 60 s linger.
 
 ### Fixed
 - **Promigence: file writes and creates no longer fail after `@vercel/sandbox` has been loaded in the same process.** Loading Vercel's SDK replaces the process-wide dispatcher that `fetch` uses. Promigence's SDK builds a dispatcher for long requests from that one, and Node's `fetch` then refused it (`UND_ERR_INVALID_ARG`), so `writeFile` and later creates failed. The adapter now gives the SDK a `fetch` without that dispatcher whenever something has replaced Node's own. With nothing replaced, the SDK is used as before, over its HTTP/2 connection. Found by running the real-account check on every provider in one process; Promigence alone was never affected.
+
+### Benchmarks
+- **Promigence, 100 sandboxes at once (2026-12-21):** 100 of 100 ready, p50 1,129 ms, p95 1,449 ms, from one laptop in Europe.
+- **Modal's meter, checked (2026-12-22).** Three sandboxes confirmed that Modal bills each of CPU and memory at the higher of the request and the use, at the catalog's rates. The Methodology page has the figures; the script is `scripts/modal-reservation-check.ts`.
 
 ## 0.22.0 (2026-12-21)
 
