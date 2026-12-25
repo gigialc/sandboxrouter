@@ -38,6 +38,7 @@ HOMES = {
     "koyeb": "https://www.koyeb.com",
     "langsmith": "https://www.langchain.com",
     "limrun": "https://limrun.com",
+    "lumicage": "https://lumicage.com",
     "maritime": "https://maritime.sh",
     "mobilerun": "https://mobilerun.ai",
     "modal": "https://modal.com",

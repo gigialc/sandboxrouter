@@ -1,6 +1,6 @@
 # sandboxRouter
 
-**One API for every sandbox.** A free, open-source router for the places an AI agent can run code: <!-- providers:start -->37 hosted providers (Agent37, Alibaba Cloud Agent Sandbox, Amazon Bedrock AgentCore Code Interpreter, AWS Lambda MicroVMs, Azure Container Apps dynamic sessions, Beam, Blaxel, Boat, Cloudflare, CodeSandbox SDK, Daytona, Dedalus Machines, Deno, DigitalOcean Harness Runtime, E2B, exe.dev, Fly.io Sprites, Freestyle, Google Cloud Agent Platform, HOPX, InstaBox, Koyeb, LangSmith, Maritime, Modal, Morph Cloud, Northflank, Novita, OpenScale, Promigence, Run Cloud, Runloop, Sailboxes, Superserve, Tensorlake, Upstash Box, Vercel)<!-- providers:end -->, plus Docker on your own machine. It picks a provider by price, speed or capability, and falls back to the next one when a provider is down or rate-limited.
+**One API for every sandbox.** A free, open-source router for the places an AI agent can run code: <!-- providers:start -->38 hosted providers (Agent37, Alibaba Cloud Agent Sandbox, Amazon Bedrock AgentCore Code Interpreter, AWS Lambda MicroVMs, Azure Container Apps dynamic sessions, Beam, Blaxel, Boat, Cloudflare, CodeSandbox SDK, Daytona, Dedalus Machines, Deno, DigitalOcean Harness Runtime, E2B, exe.dev, Fly.io Sprites, Freestyle, Google Cloud Agent Platform, HOPX, InstaBox, Koyeb, LangSmith, LumiCage, Maritime, Modal, Morph Cloud, Northflank, Novita, OpenScale, Promigence, Run Cloud, Runloop, Sailboxes, Superserve, Tensorlake, Upstash Box, Vercel)<!-- providers:end -->, plus Docker on your own machine. It picks a provider by price, speed or capability, and falls back to the next one when a provider is down or rate-limited.
 
 E2B quickstart (Node 22.19+ and an E2B API key):
 
@@ -55,6 +55,7 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Run Cloud](https://sandboxrouter.ai/providers/runcloud) | $0.030 | none | not run yet | [pricing](https://run.cloud/pricing) |
 | [Sailboxes (Sail Research)](https://sandboxrouter.ai/providers/sail) | up to $0.062 | none | passed, last checked 2026-11-14 | [pricing](https://docs.sailresearch.com/sailboxes-pricing.md) |
 | [Northflank](https://sandboxrouter.ai/providers/northflank) | $0.067 | none | passed, last checked 2026-11-18; changed in 0.18.0, not re-checked | [pricing](https://northflank.com/pricing) |
+| [LumiCage](https://sandboxrouter.ai/providers/lumicage) | $0.082 (from your own image; the default image is 2 vCPU / 1 GB) | none | not run yet | [pricing](https://lumicage.com/pricing) |
 | [Morph Cloud](https://sandboxrouter.ai/providers/morph) | $0.100 | none | passed, last checked 2026-11-18 | [pricing](https://cloud.morph.so/web/pricing) |
 | [exe.dev](https://sandboxrouter.ai/providers/exedev) | $0.105 | $15/mo | not run yet | [pricing](https://exe.dev/docs/standalone-vms.md) |
 | [Novita AI Agent Sandbox](https://sandboxrouter.ai/providers/novita) | $0.117 (from your own image; the default image is 2 vCPU / 1 GB) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://docs.novita.ai/guides/sandbox-pricing) |
@@ -87,7 +88,7 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Google Cloud Agent Platform](https://sandboxrouter.ai/providers/google) | not at this size (max 1 vCPU) | none | passed, last checked 2026-11-18 | [pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
 | [Docker (local)](https://sandboxrouter.ai/providers/docker) | free | none | passed, last checked 2026-11-13 | [pricing](https://docs.docker.com/engine/) |
 
-Checked 2026-11-04 to 2026-12-21.
+Checked 2026-11-04 to 2026-12-25.
 
 ## Install
 

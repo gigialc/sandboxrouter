@@ -23,6 +23,7 @@
     "lambda": "/logos/lambda.png",
     "langsmith": "/logos/langsmith.png",
     "limrun": "/logos/limrun.png",
+    "lumicage": "/logos/lumicage.svg",
     "maritime": "/logos/maritime.png",
     "mobilerun": "/logos/mobilerun.png",
     "modal": "/logos/modal.svg",
@@ -119,7 +120,7 @@
     "bestSingle": null
   },
   "version": "0.22.1",
-  "generatedAt": "2026-12-22T01:22:02.909Z",
+  "generatedAt": "2026-12-25T02:10:56.625Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -2236,6 +2237,81 @@
         "32x128": {
           "usd": 4.2048,
           "unfit": "max 16 vCPU"
+        }
+      }
+    },
+    {
+      "id": "lumicage",
+      "name": "LumiCage",
+      "local": false,
+      "capabilities": [
+        "pause",
+        "custom-image",
+        "ports",
+        "background"
+      ],
+      "limits": {
+        "maxVcpu": 8,
+        "maxMemoryGb": 16
+      },
+      "credentials": [
+        [
+          "LUMICAGE_API_KEY"
+        ]
+      ],
+      "docs": "https://lumicage.com/docs",
+      "pricing": {
+        "vcpuHour": 0.025,
+        "gbHour": 0.008,
+        "note": "per second; Singapore (sg1); Base plan $0/mo (up to 4 vCPU / 8 GiB, 1 h sessions, 10 concurrent, 5 GiB storage free); Pro $29/mo with $29 included credit (up to 8 vCPU / 16 GiB, 24 h sessions, 50 concurrent, 20 GiB storage free); extra storage $0.08/GiB-mo; size comes from the template (E2B-compatible API)",
+        "source": "https://lumicage.com/pricing",
+        "checked": "2026-12-25"
+      },
+      "access": null,
+      "billing": "allocated",
+      "plan": null,
+      "noBenchmarks": null,
+      "planLabel": "none",
+      "defaultSize": {
+        "vcpu": 2,
+        "memoryGb": 1,
+        "usd": 0.058
+      },
+      "check": null,
+      "live": {
+        "status": "untested",
+        "label": "not run yet"
+      },
+      "billedVsList": null,
+      "computers": [],
+      "prices": {
+        "1x2": {
+          "usd": 0.041,
+          "unfit": null,
+          "ownImage": true
+        },
+        "2x4": {
+          "usd": 0.082,
+          "unfit": null,
+          "ownImage": true
+        },
+        "4x8": {
+          "usd": 0.164,
+          "unfit": null,
+          "ownImage": true
+        },
+        "8x16": {
+          "usd": 0.328,
+          "unfit": null,
+          "ownImage": true
+        },
+        "16x32": {
+          "usd": 0.058,
+          "unfit": "max 8 vCPU"
+        },
+        "32x128": {
+          "usd": 0.058,
+          "unfit": "max 8 vCPU"
         }
       }
     },
@@ -10685,7 +10761,7 @@
       "memoryGb": 4
     },
     "refCpuMs": 2000,
-    "medianVcpuHourUsd": 0.078375,
+    "medianVcpuHourUsd": 0.0745,
     "medianEffectiveVcpuHourUsd": 0.064089,
     "baselines": [
       {
@@ -10794,6 +10870,13 @@
         "hourlyUsd": 0.0667,
         "vcpuHourUsd": 0.03335,
         "tested": true
+      },
+      {
+        "provider": "lumicage",
+        "name": "LumiCage",
+        "hourlyUsd": 0.082,
+        "vcpuHourUsd": 0.041,
+        "tested": false
       },
       {
         "provider": "morph",
@@ -11227,6 +11310,47 @@
         "vercel": 0.3408
       },
       "note": "Added Promigence"
+    },
+    {
+      "date": "2026-12-25",
+      "prices": {
+        "agent37": 0.0065,
+        "agentcore": 0.2168,
+        "beam": 0.14,
+        "blaxel": 0.1656,
+        "boat": 0.018,
+        "cloudflare": 0.216,
+        "codesandbox": 0.1486,
+        "daytona": 0.1656,
+        "dedalus": 0.149,
+        "deno": 0.3,
+        "digitalocean": 0.126,
+        "e2b": 0.1656,
+        "exedev": 0.105,
+        "freestyle": 0.1336,
+        "hopx": 0.1656,
+        "instabox": 0.017,
+        "koyeb": 0.0576,
+        "lambda": 0.2522,
+        "langsmith": 0.189,
+        "lumicage": 0.082,
+        "maritime": 0.022,
+        "modal": 0.238,
+        "morph": 0.1,
+        "northflank": 0.0667,
+        "novita": 0.1166,
+        "openscale": 0.017,
+        "promigence": 0.1656,
+        "runcloud": 0.0297,
+        "runloop": 0.3168,
+        "sail": 0.062,
+        "sprites": 0.1645,
+        "superserve": 0.1656,
+        "tensorlake": 0.2,
+        "upstash": 0.2,
+        "vercel": 0.3408
+      },
+      "note": "added LumiCage"
     }
   ],
   "priceIndex": {

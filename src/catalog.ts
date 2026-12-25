@@ -738,6 +738,23 @@ ENTRIES.push(
     },
   },
   {
+    id: "lumicage",
+    name: "LumiCage",
+    pricing: {
+      vcpuHour: 0.025,
+      gbHour: 0.008,
+      note: "per second; Singapore (sg1); Base plan $0/mo (up to 4 vCPU / 8 GiB, 1 h sessions, 10 concurrent, 5 GiB storage free); Pro $29/mo with $29 included credit (up to 8 vCPU / 16 GiB, 24 h sessions, 50 concurrent, 20 GiB storage free); extra storage $0.08/GiB-mo; size comes from the template (E2B-compatible API)",
+      source: "https://lumicage.com/pricing",
+      checked: "2026-12-25",
+    },
+    capabilities: ["pause", "custom-image", "ports", "background"],
+    limits: { maxVcpu: 8, maxMemoryGb: 16 },
+    // Documented stock "base" template (2 vCPU, 1 GiB); bigger sizes use custom templates.
+    defaultSize: { vcpu: 2, memoryGb: 1 },
+    credentials: [["LUMICAGE_API_KEY"]],
+    docs: "https://lumicage.com/docs",
+  },
+  {
     id: "novita",
     name: "Novita AI Agent Sandbox",
     pricing: {
@@ -825,6 +842,7 @@ const BILLING: Record<ProviderId, Pick<ProviderInfo, "billing" | "plan">> = {
   koyeb: { billing: "allocated", plan: { usdMonth: 29, credited: false, note: "sandboxes need a paid plan; Pro includes $10 of compute", checked: P } },
   lambda: { billing: "allocated" },
   langsmith: { billing: "allocated" },
+  lumicage: { billing: "allocated" },
   maritime: { billing: "allocated", plan: { usdMonth: 20, credited: true, note: "Starter plan; no free tier; 7-day trial needs a card", checked: P } },
   // Modal bills the larger of the reservation and actual use, and the adapter reserves the size you ask for.
   modal: { billing: "active-cpu-memory" },

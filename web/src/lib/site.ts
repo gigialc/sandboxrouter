@@ -488,6 +488,7 @@ export const PACKAGE: Record<string, string | null> = {
   agentcore: "@smithy/signature-v4 @aws-crypto/sha256-js @aws-sdk/credential-provider-node",
   lambda: "@smithy/signature-v4 @aws-crypto/sha256-js @aws-sdk/credential-provider-node",
   alibaba: "e2b",
+  lumicage: "e2b",
   novita: "novita-sandbox",
   promigence: "@promigence/sdk",
   langsmith: "langsmith ws",

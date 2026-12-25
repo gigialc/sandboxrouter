@@ -5,6 +5,7 @@ import { DaytonaProvider } from "./providers/daytona.js";
 import { E2BProvider } from "./providers/e2b.js";
 import { FreestyleProvider } from "./providers/freestyle.js";
 import { MaritimeProvider } from "./providers/maritime.js";
+import { LumiCageProvider } from "./providers/lumicage.js";
 import { NovitaProvider } from "./providers/novita.js";
 import { PromigenceProvider } from "./providers/promigence.js";
 import { OpenScaleProvider } from "./providers/openscale.js";
@@ -26,6 +27,7 @@ const KEYED: Partial<Record<ProviderId, (key: string) => Provider>> = {
   daytona: (k) => new DaytonaProvider(k),
   e2b: (k) => new E2BProvider(k),
   freestyle: (k) => new FreestyleProvider(k),
+  lumicage: (k) => new LumiCageProvider(k),
   maritime: (k) => new MaritimeProvider(k),
   novita: (k) => new NovitaProvider(k),
   openscale: (k) => new OpenScaleProvider(k),

@@ -8,7 +8,7 @@ Everything the [README](../README.md) leaves out. The tables marked generated ar
 npm i @sandboxrouter/sdk
 # then the SDK of each provider you use (Agent37, Azure, AgentCore, Boat, Cloudflare, Dedalus, DigitalOcean, exe.dev, Freestyle, InstaBox, Koyeb,
 # Lambda, Maritime, Run Cloud, Sail, Superserve, Upstash and Docker need none; the AWS ones need the signing packages below):
-npm i e2b                       # E2B (also Alibaba Cloud and OpenScale)
+npm i e2b                       # E2B (also Alibaba Cloud, LumiCage and OpenScale)
 npm i @daytonaio/sdk            # Daytona
 npm i modal                     # Modal
 npm i @vercel/sandbox           # Vercel Sandbox
@@ -37,7 +37,7 @@ The router loads a provider's package by name the first time that provider is us
 import * as e2b from "e2b";
 import { provideModule, Router } from "@sandboxrouter/sdk";
 
-provideModule("e2b", e2b); // E2B, and Alibaba Cloud and OpenScale, which use the same package
+provideModule("e2b", e2b); // E2B, and Alibaba Cloud, LumiCage and OpenScale, which use the same package
 const router = new Router();
 ```
 
@@ -79,6 +79,7 @@ Set the keys for the providers you want. Providers without keys are skipped.
 | InstaBox | `INSTABOX_API_KEY` |
 | Koyeb Sandboxes | `KOYEB_API_TOKEN` |
 | LangSmith Sandboxes | `LANGSMITH_API_KEY` |
+| LumiCage | `LUMICAGE_API_KEY` |
 | Maritime | `MARITIME_API_KEY` |
 | Modal | `MODAL_TOKEN_ID` + `MODAL_TOKEN_SECRET` |
 | Morph Cloud | `MORPH_API_KEY` |
@@ -390,6 +391,7 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 | Run Cloud | not run yet | |
 | Sailboxes (Sail Research) | 14/14 passed | 2026-11-14, v0.8.0 |
 | Northflank | 13/13 passed; n/a: pause and resume | 2026-11-18, v0.14.0 |
+| LumiCage | not run yet | |
 | Morph Cloud | 14/14 passed | 2026-11-18, v0.14.0 |
 | exe.dev | not run yet | |
 | Novita AI Agent Sandbox | 14/14 passed | 2026-11-13, v0.7.0 |
@@ -770,6 +772,7 @@ print(sr.quote(vcpu=2, memory_gb=4, expected_seconds=10, max_hourly_usd=0.03))
 | InstaBox | smallest fixed size that fits (2/4, 4/8, 8/16; free plan falls back to 4/8) | `deleteAfterSeconds` (60 s to 24 h) | template or snapshot (`sn_...`) | yes (suspend: memory + disk) | Plain REST; exec via `bash -lc`, max 600 s, SSE streaming; files API raw bytes. Pauses itself after 30 idle min. |
 | Koyeb | smallest Standard instance that fits | auto-delete delay (max 24 h) | any Docker image | no | Plain REST; streams over SSE. Public preview. |
 | Lambda MicroVMs | image baseline (2 GB per vCPU) | `maximumDurationInSeconds` | your MicroVM image | yes (suspend/resume) | Runs the bundled in-VM server for exec and files. |
+| LumiCage | set by the template (default `base`: 2 vCPU / 1 GiB) | `timeoutMs` (1 h Base, 24 h Pro) | template | yes (memory + disk) | E2B-compatible API in Singapore (`lumicage.dev`) via the `e2b` SDK; `publicPorts: true` enables public preview URLs. |
 | Novita | set by the template | `timeoutMs` | template | yes (memory + disk) | `novita-sandbox` SDK (an E2B fork). |
 | Promigence | set by the snapshot (default 2 vCPU / 4 GiB) | `timeoutMs`, a total lifetime from the start; an account starts at 1 hour | snapshot id, alias or template name | yes (memory + disk) | `@promigence/sdk`. A port URL is minted on request and open to anyone holding it. Create-time `env` is kept by the SDK object, not the sandbox. |
 | Sail | `vcpu_count`; memory is a limit of at least 16 GiB | `max_lifetime_seconds` (counts paused time) | `debian` (default) or `devbox` base | yes (memory + disk) | Plain REST, no SDK. Streams NDJSON. Billed on what the box uses, not the limits. A paused box resumes on the next call. |
