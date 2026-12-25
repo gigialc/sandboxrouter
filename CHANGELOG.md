@@ -4,6 +4,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+### Added
+- **TestMu Embody computers.** `router.computer()` can start Linux desktops, Android emulators and iPhone simulators on TestMu Embody (`LT_USERNAME`, `LT_ACCESS_KEY`; `npm i @testmuai/embody-sdk`). Not run on a real account yet.
+
 ## 0.22.1 (2026-12-22)
 
 ### Changed
