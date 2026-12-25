@@ -277,6 +277,20 @@ COMPUTER_ENTRIES.push(
 );
 
 COMPUTER_ENTRIES.push({
+  id: "embody",
+  name: "TestMu Embody",
+  // credits a minute x 60 at the list rate of $1 per 100 credits: Linux 0.2, Android and iOS 1
+  os: { linux: 0.12, android: 0.6, ios: 0.6 },
+  size: "Linux 2 vCPU · 4 GB / Android emulator / iPhone simulator",
+  note: "per-minute credits at the list rate of 100 for $1 (Linux 0.2/min, Android and iOS 1/min), idle time included; Free has 500 one-time credits and 30 min sessions, Starter $9/mo incl. 1,000, Builder $49/mo incl. 5,500, Team $149/mo incl. 20,000; no pause, a machine is wiped at its time limit (30 min by default, up to 6 h by plan) or after 10 idle min; live view needs the account's sign-in; real phones ($4.80/h) and macOS desktops not routed",
+  source: "https://www.testmuai.com/embody/#rates",
+  checked: "2026-12-25",
+  takeover: false,
+  credentials: [["LT_USERNAME", "LT_ACCESS_KEY"]],
+  docs: "https://github.com/LambdaTest/embody/blob/main/sdk/README.md",
+});
+
+COMPUTER_ENTRIES.push({
   id: "aws-workspaces",
   name: "AWS WorkSpaces (agent access)",
   // stream.standard.medium (AWS's own agent-access example size) + the $0.05/h MCP session fee, us-east-1

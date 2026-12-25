@@ -30,6 +30,7 @@ HOMES = {
     "deno": "https://deno.com",
     "digitalocean": "https://www.digitalocean.com",
     "e2b": "https://e2b.dev",
+    "embody": "https://www.testmuai.com",
     "exedev": "https://exe.dev",
     "freestyle": "https://www.freestyle.sh",
     "google": "https://cloud.google.com",

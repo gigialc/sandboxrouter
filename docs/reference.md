@@ -281,6 +281,7 @@ Computers go in the same ledger as sandboxes. They have no lifetime of their own
 | Limrun | | | $3.00 | $6.00 | phone emulator / iPhone simulator | interactive link |
 | Maritime | $0.120 | $0.180 | $0.150 | | 2 vCPU · 4 GB | view-only and takeover links |
 | Mobilerun | | | $1.80 | | cloud phone | embedded player |
+| TestMu Embody | $0.120 | | $0.60 | $0.60 | 2 vCPU · 4 GB / phone emulator / iPhone simulator | account sign-in |
 | Orgo | $0.055 | plan | | | 2 vCPU · 8 GB | VNC (full control) |
 
 Per hour while awake, from each provider's pricing page (sources in [`src/computers.ts`](../src/computers.ts)). Sizes differ, so compare price and size together. Only Maritime and AWS enforce view-only on the server; on the others a "watch" link can be turned into control, so treat it like a password. Mobilerun and AWS have no shell; Limrun's iOS has no shell. AWS needs a fleet and stack you provision once (steps at the top of [`src/providers/workspaces.ts`](../src/providers/workspaces.ts)).

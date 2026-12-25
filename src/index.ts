@@ -144,5 +144,6 @@ export { UpstashProvider } from "./providers/upstash.js";
 export { OrgoProvider } from "./providers/orgo.js";
 export { MobilerunProvider } from "./providers/mobilerun.js";
 export { LimrunProvider } from "./providers/limrun.js";
+export { EmbodyProvider } from "./providers/embody.js";
 export { WorkspacesAgentProvider } from "./providers/workspaces.js";
 export * from "./types.js";

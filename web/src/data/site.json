@@ -119,7 +119,7 @@
     "bestSingle": null
   },
   "version": "0.22.1",
-  "generatedAt": "2026-12-22T01:22:02.909Z",
+  "generatedAt": "2026-12-25T11:00:57.315Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -3667,6 +3667,27 @@
         ]
       ],
       "docs": "https://docs.orgo.ai/api-reference/introduction"
+    },
+    {
+      "id": "embody",
+      "name": "TestMu Embody",
+      "os": {
+        "linux": 0.12,
+        "android": 0.6,
+        "ios": 0.6
+      },
+      "size": "Linux 2 vCPU · 4 GB / Android emulator / iPhone simulator",
+      "note": "per-minute credits at the list rate of 100 for $1 (Linux 0.2/min, Android and iOS 1/min), idle time included; Free has 500 one-time credits and 30 min sessions, Starter $9/mo incl. 1,000, Builder $49/mo incl. 5,500, Team $149/mo incl. 20,000; no pause, a machine is wiped at its time limit (30 min by default, up to 6 h by plan) or after 10 idle min; live view needs the account's sign-in; real phones ($4.80/h) and macOS desktops not routed",
+      "source": "https://www.testmuai.com/embody/#rates",
+      "checked": "2026-12-25",
+      "takeover": false,
+      "credentials": [
+        [
+          "LT_USERNAME",
+          "LT_ACCESS_KEY"
+        ]
+      ],
+      "docs": "https://github.com/LambdaTest/embody/blob/main/sdk/README.md"
     }
   ],
   "leaderboard": [

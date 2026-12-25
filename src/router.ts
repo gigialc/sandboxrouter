@@ -64,6 +64,7 @@ import { UpstashProvider } from "./providers/upstash.js";
 import { OrgoProvider } from "./providers/orgo.js";
 import { MobilerunProvider } from "./providers/mobilerun.js";
 import { LimrunProvider } from "./providers/limrun.js";
+import { EmbodyProvider } from "./providers/embody.js";
 import { WorkspacesAgentProvider } from "./providers/workspaces.js";
 import {
   ProviderError,
@@ -235,7 +236,7 @@ export interface RouterOptions {
 
 /** Desktop-only providers. Filled in as adapters are added. */
 export function defaultComputerProviders(): ComputerProvider[] {
-  return [new OrgoProvider(), new MobilerunProvider(), new LimrunProvider(), new WorkspacesAgentProvider()];
+  return [new OrgoProvider(), new MobilerunProvider(), new LimrunProvider(), new EmbodyProvider(), new WorkspacesAgentProvider()];
 }
 
 export function defaultProviders(): Provider[] {
