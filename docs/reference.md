@@ -396,10 +396,10 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 | DigitalOcean Harness Runtime | not run yet | |
 | Freestyle | 14/14 passed; note: output arrived only at the end (no live streaming) | 2026-11-13, v0.7.0 |
 | Beam | 13/13 passed; n/a: pause and resume | 2026-11-18, v0.14.0 |
+| Daytona | 14/14 passed | 2026-11-13, v0.7.0 |
 | CodeSandbox SDK (Together) | not run yet | |
 | Fly.io Sprites | 13/13 passed; n/a: pause and resume | 2026-11-13, v0.7.0 |
 | Blaxel | 13/13 passed; n/a: pause and resume | 2026-11-13, v0.7.0 |
-| Daytona | 14/14 passed | 2026-11-13, v0.7.0 |
 | E2B | 14/14 passed | 2026-11-13, v0.7.0 |
 | HOPX | not run yet | |
 | Promigence | 14/14 passed | 2026-12-22, v0.22.1 |

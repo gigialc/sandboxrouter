@@ -203,7 +203,7 @@ export const PUBLISHED: PublishedData = {
       "medianReadyMs": 1619,
       "successRate": 1,
       "runs": 100,
-      "hourlyUsd": 0.1656,
+      "hourlyUsd": 0.146,
       "measuredAt": "2026-11-18T22:34:03.877Z"
     },
     "boat": {
@@ -424,6 +424,22 @@ export const PUBLISHED: PublishedData = {
         "limited": 0,
         "measuredAt": "2026-11-17T23:36:05.829Z"
       },
+      "daytona": {
+        "name": "Daytona",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1748,
+        "taskMs": 844,
+        "taskUsd": 0.00012166666666666665,
+        "reusedUsd": 0.000034228888888888885,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-11-18T20:22:58.672Z"
+      },
       "novita": {
         "name": "Novita AI Agent Sandbox",
         "size": {
@@ -455,22 +471,6 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-11-17T23:36:05.829Z"
-      },
-      "daytona": {
-        "name": "Daytona",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1748,
-        "taskMs": 844,
-        "taskUsd": 0.000138,
-        "reusedUsd": 0.00003882399999999999,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-18T20:22:58.672Z"
       },
       "promigence": {
         "name": "Promigence",
@@ -692,8 +692,8 @@ export const PUBLISHED: PublishedData = {
         },
         "createMs": 1749,
         "taskMs": 34769,
-        "taskUsd": 0.001702,
-        "reusedUsd": 0.0015993739999999998,
+        "taskUsd": 0.0015005555555555553,
+        "reusedUsd": 0.001410076111111111,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
@@ -1048,8 +1048,8 @@ export const PUBLISHED: PublishedData = {
         },
         "createMs": 1708,
         "taskMs": 1463,
-        "taskUsd": 0.000184,
-        "reusedUsd": 0.000067298,
+        "taskUsd": 0.0001622222222222222,
+        "reusedUsd": 0.00005933277777777778,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
@@ -1219,6 +1219,22 @@ export const PUBLISHED: PublishedData = {
         "limited": 0,
         "measuredAt": "2026-11-18T17:44:41.265Z"
       },
+      "daytona": {
+        "name": "Daytona",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 1526,
+        "taskMs": 262,
+        "taskUsd": 0.0000811111111111111,
+        "reusedUsd": 0.000010625555555555556,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-11-18T20:24:08.421Z"
+      },
       "morph": {
         "name": "Morph Cloud",
         "size": {
@@ -1234,22 +1250,6 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-11-18T17:55:29.358Z"
-      },
-      "daytona": {
-        "name": "Daytona",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 1526,
-        "taskMs": 262,
-        "taskUsd": 0.000092,
-        "reusedUsd": 0.000012052,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-18T20:24:08.421Z"
       },
       "e2b": {
         "name": "E2B",
@@ -1561,6 +1561,22 @@ export const PUBLISHED: PublishedData = {
         "limited": 0,
         "measuredAt": "2026-11-18T17:47:54.680Z"
       },
+      "daytona": {
+        "name": "Daytona",
+        "size": {
+          "vcpu": 2,
+          "memoryGb": 4
+        },
+        "createMs": 2080,
+        "taskMs": 60889,
+        "taskUsd": 0.0025549999999999995,
+        "reusedUsd": 0.0024693872222222224,
+        "successRate": 1,
+        "runs": 3,
+        "ok": 3,
+        "limited": 0,
+        "measuredAt": "2026-11-18T20:33:46.227Z"
+      },
       "promigence": {
         "name": "Promigence",
         "size": {
@@ -1576,22 +1592,6 @@ export const PUBLISHED: PublishedData = {
         "ok": 3,
         "limited": 0,
         "measuredAt": "2026-12-21T18:34:39.353Z"
-      },
-      "daytona": {
-        "name": "Daytona",
-        "size": {
-          "vcpu": 2,
-          "memoryGb": 4
-        },
-        "createMs": 2080,
-        "taskMs": 60889,
-        "taskUsd": 0.002898,
-        "reusedUsd": 0.002800894,
-        "successRate": 1,
-        "runs": 3,
-        "ok": 3,
-        "limited": 0,
-        "measuredAt": "2026-11-18T20:33:46.227Z"
       },
       "e2b": {
         "name": "E2B",
@@ -1780,8 +1780,8 @@ export const PUBLISHED: PublishedData = {
         },
         "createMs": 1783,
         "taskMs": 26613,
-        "taskUsd": 0.001334,
-        "reusedUsd": 0.0012241980000000001,
+        "taskUsd": 0.001176111111111111,
+        "reusedUsd": 0.0010793049999999998,
         "successRate": 1,
         "runs": 3,
         "ok": 3,
@@ -1928,7 +1928,7 @@ export const PUBLISHED: PublishedData = {
         "createMs": 383,
         "taskMs": 4137,
         "taskUsd": 0.0012025,
-        "reusedUsd": 0.001188329,
+        "reusedUsd": 0.001100899,
         "successRate": 1,
         "runs": 3,
         "ok": 3,

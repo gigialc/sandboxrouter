@@ -61,10 +61,10 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [DigitalOcean Harness Runtime](https://sandboxrouter.ai/providers/digitalocean) | up to $0.126 | none | not run yet | [pricing](https://docs.digitalocean.com/products/managed-agents/agent-harness-runtime/details/pricing/) |
 | [Freestyle](https://sandboxrouter.ai/providers/freestyle) | $0.134 | none | passed, last checked 2026-11-13 | [pricing](https://www.freestyle.sh/docs/vms/pricing-and-limits) |
 | [Beam](https://sandboxrouter.ai/providers/beam) | $0.140 | $20/mo (credited) | passed, last checked 2026-11-18 | [pricing](https://www.beam.cloud/pricing) |
+| [Daytona](https://sandboxrouter.ai/providers/daytona) | $0.146 (from your own image; the default image is 1 vCPU / 1 GB) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://www.daytona.io/pricing) |
 | [CodeSandbox SDK (Together)](https://sandboxrouter.ai/providers/codesandbox) | $0.149 | none | not run yet | [pricing](https://docs.together.ai/docs/together-code-sandbox-legacy) |
 | [Fly.io Sprites](https://sandboxrouter.ai/providers/sprites) | up to $0.164 | none | passed, last checked 2026-11-13 | [pricing](https://fly.io/sprites) |
 | [Blaxel](https://sandboxrouter.ai/providers/blaxel) | $0.166 | none | passed, last checked 2026-11-13 | [pricing](https://blaxel.ai/pricing) |
-| [Daytona](https://sandboxrouter.ai/providers/daytona) | $0.166 (from your own image; the default image is 1 vCPU / 1 GB) | none | passed, last checked 2026-11-13; changed in 0.18.0, not re-checked | [pricing](https://www.daytona.io/pricing) |
 | [E2B](https://sandboxrouter.ai/providers/e2b) | $0.166 (from your own image; the default image is 2 vCPU / 0.5 GB) | none | passed, last checked 2026-11-13 | [pricing](https://e2b.dev/pricing) |
 | [HOPX](https://sandboxrouter.ai/providers/hopx) | $0.166 | none | not run yet | [pricing](https://hopx.ai/pricing) |
 | [Promigence](https://sandboxrouter.ai/providers/promigence) | $0.166 | none | passed, last checked 2026-12-22 | [pricing](https://www.promigence.ai/#pricing) |
@@ -87,7 +87,7 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Google Cloud Agent Platform](https://sandboxrouter.ai/providers/google) | not at this size (max 1 vCPU) | none | passed, last checked 2026-11-18 | [pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
 | [Docker (local)](https://sandboxrouter.ai/providers/docker) | free | none | passed, last checked 2026-11-13 | [pricing](https://docs.docker.com/engine/) |
 
-Checked 2026-11-04 to 2026-12-21.
+Checked 2026-11-04 to 2026-12-28.
 
 ## Install
 

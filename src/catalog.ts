@@ -229,10 +229,10 @@ const ENTRIES: Omit<ProviderInfo, "billing" | "plan">[] = [
     name: "Daytona",
     pricing: {
       vcpuHour: 0.0504,
-      gbHour: 0.0162,
+      gbHour: 0.0113,
       note: "per second, plus disk above 5 GiB",
       source: "https://www.daytona.io/pricing",
-      checked: "2026-11-17",
+      checked: "2026-12-28",
     },
     capabilities: ["pause", "custom-image", "ports", "background"],
     limits: { maxVcpu: 4, maxMemoryGb: 8 },
