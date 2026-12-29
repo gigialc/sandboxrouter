@@ -14,7 +14,7 @@ type E2BModule = typeof import("e2b");
  * E2B_API_URL in the environment can't redirect calls; E2B_SANDBOX_URL would still override the
  * data plane, so don't set it alongside this adapter.
  *
- * Two sandbox classes: gVisor sandboxes (template `base`, the default) and VM sandboxes (a virtual
+ * Two sandbox classes: standard sandboxes (template `base`, the default) and VM sandboxes (a virtual
  * machine with its own Linux kernel, Docker, systemd and a desktop; `image.phron: "computer"`,
  * priced per size (https://phron.net/pricing/devbox/), which the router's estimate does not cover).
  * Size: 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each (VM sandboxes stop at 8 vCPU); `phronSize` picks it,

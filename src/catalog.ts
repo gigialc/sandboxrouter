@@ -542,7 +542,7 @@ ENTRIES.push(
     pricing: {
       vcpuHour: 0.001,
       gbHour: 0.00095,
-      note: "per second; gVisor sandboxes, 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each; disk separately $0.000096/GiB-h (4 GiB unless you choose more); VM sandboxes (image.phron = computer: own Linux kernel, Docker, systemd, desktop; up to 8 vCPU) have their own price per size (https://phron.net/pricing/devbox/)",
+      note: "per second; standard sandboxes, 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each; disk separately $0.000096/GiB-h (4 GiB unless you choose more); VM sandboxes (image.phron = computer: own Linux kernel, Docker, systemd, desktop; up to 8 vCPU) have their own price per size (https://phron.net/pricing/devbox/)",
       source: "https://phron.net/pricing/sandboxes/",
       checked: "2026-12-28",
     },
