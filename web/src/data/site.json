@@ -31,6 +31,7 @@
     "novita": "/logos/novita.ico",
     "openscale": "/logos/openscale.svg",
     "orgo": "/logos/orgo.svg",
+    "phron": "/logos/phron.svg",
     "promigence": "/logos/promigence.svg",
     "runcloud": "/logos/runcloud.svg",
     "runloop": "/logos/runloop.png",
@@ -119,7 +120,7 @@
     "bestSingle": null
   },
   "version": "0.22.1",
-  "generatedAt": "2026-12-22T01:22:02.909Z",
+  "generatedAt": "2026-12-29T01:17:02.613Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -2823,6 +2824,71 @@
         "32x128": {
           "usd": 0.014,
           "unfit": "max 8 vCPU"
+        }
+      }
+    },
+    {
+      "id": "phron",
+      "name": "Phron Sandboxes",
+      "local": false,
+      "capabilities": [
+        "pause",
+        "custom-image"
+      ],
+      "limits": {
+        "maxVcpu": 16,
+        "maxMemoryGb": 64
+      },
+      "credentials": [
+        [
+          "PHRON_API_KEY"
+        ]
+      ],
+      "docs": "https://phron.net/docs/sandboxes/e2b/",
+      "pricing": {
+        "vcpuHour": 0.001,
+        "gbHour": 0.00095,
+        "note": "per second; gVisor sandboxes, 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each; disk separately $0.000096/GiB-h (4 GiB unless you choose more); VM sandboxes (image.phron = computer: own Linux kernel, Docker, systemd, desktop; up to 8 vCPU) have their own price per size (https://phron.net/pricing/devbox/)",
+        "source": "https://phron.net/pricing/sandboxes/",
+        "checked": "2026-12-28"
+      },
+      "access": null,
+      "billing": "allocated",
+      "plan": null,
+      "noBenchmarks": null,
+      "planLabel": "none",
+      "defaultSize": null,
+      "check": null,
+      "live": {
+        "status": "untested",
+        "label": "not run yet"
+      },
+      "billedVsList": null,
+      "computers": [],
+      "prices": {
+        "1x2": {
+          "usd": 0.0029,
+          "unfit": null
+        },
+        "2x4": {
+          "usd": 0.0058,
+          "unfit": null
+        },
+        "4x8": {
+          "usd": 0.0116,
+          "unfit": null
+        },
+        "8x16": {
+          "usd": 0.0232,
+          "unfit": null
+        },
+        "16x32": {
+          "usd": 0.0464,
+          "unfit": null
+        },
+        "32x128": {
+          "usd": 0.0768,
+          "unfit": "max 16 vCPU"
         }
       }
     },
@@ -10685,7 +10751,7 @@
       "memoryGb": 4
     },
     "refCpuMs": 2000,
-    "medianVcpuHourUsd": 0.078375,
+    "medianVcpuHourUsd": 0.0745,
     "medianEffectiveVcpuHourUsd": 0.064089,
     "baselines": [
       {
@@ -10720,6 +10786,13 @@
       }
     ],
     "rows": [
+      {
+        "provider": "phron",
+        "name": "Phron Sandboxes",
+        "hourlyUsd": 0.0058,
+        "vcpuHourUsd": 0.0029,
+        "tested": false
+      },
       {
         "provider": "agent37",
         "name": "Agent37",
@@ -11227,6 +11300,47 @@
         "vercel": 0.3408
       },
       "note": "Added Promigence"
+    },
+    {
+      "date": "2026-12-27",
+      "prices": {
+        "agent37": 0.0065,
+        "agentcore": 0.2168,
+        "beam": 0.14,
+        "blaxel": 0.1656,
+        "boat": 0.018,
+        "cloudflare": 0.216,
+        "codesandbox": 0.1486,
+        "daytona": 0.1656,
+        "dedalus": 0.149,
+        "deno": 0.3,
+        "digitalocean": 0.126,
+        "e2b": 0.1656,
+        "exedev": 0.105,
+        "freestyle": 0.1336,
+        "hopx": 0.1656,
+        "instabox": 0.017,
+        "koyeb": 0.0576,
+        "lambda": 0.2522,
+        "langsmith": 0.189,
+        "maritime": 0.022,
+        "modal": 0.238,
+        "morph": 0.1,
+        "northflank": 0.0667,
+        "novita": 0.1166,
+        "openscale": 0.017,
+        "phron": 0.0058,
+        "promigence": 0.1656,
+        "runcloud": 0.0297,
+        "runloop": 0.3168,
+        "sail": 0.062,
+        "sprites": 0.1645,
+        "superserve": 0.1656,
+        "tensorlake": 0.2,
+        "upstash": 0.2,
+        "vercel": 0.3408
+      },
+      "note": "added Phron Sandboxes"
     }
   ],
   "priceIndex": {

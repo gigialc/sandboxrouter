@@ -4,6 +4,7 @@ import { AGENT37_SHAPES, agent37Shape } from "./providers/agent37.js";
 import { INSTABOX_SIZES, instaboxSize } from "./providers/instabox.js";
 import { FREESTYLE_SIZES, freestyleSize } from "./providers/freestyle.js";
 import { langsmithSize } from "./providers/langsmith.js";
+import { phronSize } from "./providers/phron.js";
 
 export interface ProviderInfo {
   id: ProviderId;
@@ -536,6 +537,21 @@ ENTRIES.push(
     docs: "https://www.alibabacloud.com/help/en/agent-sandbox/e2b-sdk-integration-parameter-description",
   },
   {
+    id: "phron",
+    name: "Phron Sandboxes",
+    pricing: {
+      vcpuHour: 0.001,
+      gbHour: 0.00095,
+      note: "per second; gVisor sandboxes, 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each; disk separately $0.000096/GiB-h (4 GiB unless you choose more); VM sandboxes (image.phron = computer: own Linux kernel, Docker, systemd, desktop; up to 8 vCPU) have their own price per size (https://phron.net/pricing/devbox/)",
+      source: "https://phron.net/pricing/sandboxes/",
+      checked: "2026-12-28",
+    },
+    capabilities: ["pause", "custom-image"],
+    limits: { maxVcpu: 16, maxMemoryGb: 64 },
+    credentials: [["PHRON_API_KEY"]],
+    docs: "https://phron.net/docs/sandboxes/e2b/",
+  },
+  {
     id: "beam",
     name: "Beam",
     pricing: {
@@ -833,6 +849,7 @@ const BILLING: Record<ProviderId, Pick<ProviderInfo, "billing" | "plan">> = {
   novita: { billing: "allocated" },
   openscale: { billing: "allocated" },
   promigence: { billing: "allocated" },
+  phron: { billing: "allocated" },
   runloop: { billing: "allocated" },
   runcloud: { billing: "allocated" },
   sprites: { billing: "active-cpu" },
@@ -1043,6 +1060,11 @@ function fullHourlyCost(id: ProviderId, spec: SandboxSpec = {}): number {
     const s = langsmithSize(vcpu, mem);
     return s.vcpu * pricing.vcpuHour + s.memoryGb * pricing.gbHour;
   }
+  // Phron runs 2 to 4 GiB per vCPU on 1, 2, 4, 8 or 16 vCPUs.
+  if (id === "phron") {
+    const s = phronSize(vcpu, mem) ?? { vcpu: 16, memoryGb: 64 };
+    return s.vcpu * pricing.vcpuHour + s.memoryGb * pricing.gbHour;
+  }
   // Morph bills whole MCUs: the larger of vCPUs and 4 GB blocks of memory.
   if (id === "morph") return Math.max(vcpu, Math.ceil(mem / 4)) * pricing.vcpuHour;
   return vcpu * pricing.vcpuHour + mem * pricing.gbHour;
@@ -1074,6 +1096,7 @@ export function billedSize(id: ProviderId, spec: SandboxSpec = {}): { vcpu: numb
     : id === "freestyle" ? freestyleSize(vcpu, mem)
     : id === "upstash" ? upstashSize(vcpu, mem)
     : id === "langsmith" ? langsmithSize(vcpu, mem)
+    : id === "phron" ? phronSize(vcpu, mem)
     : undefined;
   return sold && (sold.vcpu !== vcpu || sold.memoryGb !== mem) ? { vcpu: sold.vcpu, memoryGb: sold.memoryGb } : null;
 }

@@ -8,7 +8,7 @@ Everything the [README](../README.md) leaves out. The tables marked generated ar
 npm i @sandboxrouter/sdk
 # then the SDK of each provider you use (Agent37, Azure, AgentCore, Boat, Cloudflare, Dedalus, DigitalOcean, exe.dev, Freestyle, InstaBox, Koyeb,
 # Lambda, Maritime, Run Cloud, Sail, Superserve, Upstash and Docker need none; the AWS ones need the signing packages below):
-npm i e2b                       # E2B (also Alibaba Cloud and OpenScale)
+npm i e2b                       # E2B (also Alibaba Cloud, OpenScale and Phron; Phron needs 2.64+)
 npm i @daytonaio/sdk            # Daytona
 npm i modal                     # Modal
 npm i @vercel/sandbox           # Vercel Sandbox
@@ -37,7 +37,7 @@ The router loads a provider's package by name the first time that provider is us
 import * as e2b from "e2b";
 import { provideModule, Router } from "@sandboxrouter/sdk";
 
-provideModule("e2b", e2b); // E2B, and Alibaba Cloud and OpenScale, which use the same package
+provideModule("e2b", e2b); // E2B, and Alibaba Cloud, OpenScale and Phron, which use the same package
 const router = new Router();
 ```
 
@@ -85,6 +85,7 @@ Set the keys for the providers you want. Providers without keys are skipped.
 | Northflank | `NORTHFLANK_API_TOKEN` + `NORTHFLANK_PROJECT_ID` |
 | Novita AI Agent Sandbox | `NOVITA_API_KEY` |
 | OpenScale Sandboxes | `OPENSCALE_API_KEY` |
+| Phron Sandboxes | `PHRON_API_KEY` |
 | Promigence | `PROMIGENCE_API_KEY` |
 | Run Cloud | `RUN_CLOUD_API_KEY` |
 | Runloop | `RUNLOOP_API_KEY` |
@@ -383,6 +384,7 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 
 | Provider | Real-account check (14 steps) | Result since |
 |---|---|---|
+| Phron Sandboxes | not run yet | |
 | Agent37 | 14/14 passed; note: output arrived only at the end (no live streaming) | 2026-11-13, v0.7.0 |
 | OpenScale Sandboxes | 14/14 passed | 2026-11-13, v0.7.0 |
 | Boat | 14/14 passed | 2026-11-14, v0.8.1 |
@@ -759,6 +761,7 @@ print(sr.quote(vcpu=2, memory_gb=4, expected_seconds=10, max_hourly_usd=0.03))
 | Boat | smallest of 4 fixed sizes that fits | auto-stop timer | saved snapshot | yes (stop: disk kept, processes end) | Plain REST. Commands that wait are capped at 600 s; files API up to 5 MiB. |
 | exe.dev | `--cpu`, `--memory` (2 GiB per vCPU max) | the VM powers itself off (best effort); `kill()` or `gc` deletes | `--image` | no | Plain REST over exe.dev's `/exec`; long commands run detached and are polled. |
 | Agent37 | smallest of 4 fixed shapes that fits (max 4 vCPU) | auto-sleep after idle (5 min to 24 h) | template (`agent37-base` default) | yes (sleep: memory + disk) | Plain REST; no streaming; files move as base64 over exec in chunks. |
+| Phron | 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each (VM sandboxes up to 8) | `timeoutMs`, deleted at the end | template (`base` default; `computer` for a VM sandbox) | yes (memory + disk) | E2B-compatible API via the `e2b` SDK (2.64+). gVisor sandboxes, or VM sandboxes with their own Linux kernel, Docker, systemd and a desktop. `spec.env` (up to 64 KiB) and `spec.metadata` (up to 16 KiB) are set at create; every command and terminal gets the variables, also after `connect`. They live only in the sandbox's memory: a restart from disk loses them, and saved templates do not carry them. No preview URLs. |
 | Alibaba Cloud | set by the template | `timeoutMs` (max 24 h) | template | no (allowlist only) | E2B-compatible API via the `e2b` SDK; region from `ALIBABA_SANDBOX_REGION` (default ap-southeast-1). |
 | AgentCore | fixed 2 vCPU / 8 GB | `sessionTimeoutSeconds` (max 8 h) | no | no | SigV4, plain fetch; files move as base64 over commands. Opt-in. |
 | Azure sessions | fixed by the pool | pool cooldown (5 to 60 min idle) | no | no | Shell session pool; output over 4 KB is fetched from files. |

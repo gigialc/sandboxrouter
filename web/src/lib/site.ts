@@ -498,6 +498,7 @@ export const PACKAGE: Record<string, string | null> = {
   runcloud: null,
   agent37: null,
   openscale: "e2b",
+  phron: "e2b",
   superserve: null,
   sail: null,
   instabox: null,

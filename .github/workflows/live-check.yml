@@ -70,6 +70,7 @@ jobs:
           NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
           NOVITA_API_KEY: ${{ secrets.NOVITA_API_KEY }}
           PROMIGENCE_API_KEY: ${{ secrets.PROMIGENCE_API_KEY }}
+          PHRON_API_KEY: ${{ secrets.PHRON_API_KEY }}
           LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
           OPENSCALE_API_KEY: ${{ secrets.OPENSCALE_API_KEY }}
           RUNLOOP_API_KEY: ${{ secrets.RUNLOOP_API_KEY }}
@@ -124,6 +125,7 @@ jobs:
           NORTHFLANK_PROJECT_ID: ${{ secrets.NORTHFLANK_PROJECT_ID }}
           NOVITA_API_KEY: ${{ secrets.NOVITA_API_KEY }}
           PROMIGENCE_API_KEY: ${{ secrets.PROMIGENCE_API_KEY }}
+          PHRON_API_KEY: ${{ secrets.PHRON_API_KEY }}
           LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
           OPENSCALE_API_KEY: ${{ secrets.OPENSCALE_API_KEY }}
           RUNLOOP_API_KEY: ${{ secrets.RUNLOOP_API_KEY }}
