@@ -125,6 +125,7 @@ export { GoogleAgentPlatformProvider } from "./providers/google.js";
 export { AzureSessionsProvider } from "./providers/azure.js";
 export { LambdaMicrovmProvider, writeLambdaMicrovmBundle } from "./providers/lambda.js";
 export { AlibabaProvider } from "./providers/alibaba.js";
+export { BrunyProvider, brunyTemplate } from "./providers/bruny.js";
 export { BeamProvider } from "./providers/beam.js";
 export { CodeSandboxProvider } from "./providers/codesandbox.js";
 export { DenoProvider } from "./providers/deno.js";

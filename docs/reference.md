@@ -8,7 +8,7 @@ Everything the [README](../README.md) leaves out. The tables marked generated ar
 npm i @sandboxrouter/sdk
 # then the SDK of each provider you use (Agent37, Azure, AgentCore, Boat, Cloudflare, Dedalus, DigitalOcean, exe.dev, Freestyle, InstaBox, Koyeb,
 # Lambda, Maritime, Run Cloud, Sail, Superserve, Upstash and Docker need none; the AWS ones need the signing packages below):
-npm i e2b                       # E2B (also Alibaba Cloud and OpenScale)
+npm i e2b                       # E2B (also Alibaba Cloud, Bruny and OpenScale)
 npm i @daytonaio/sdk            # Daytona
 npm i modal                     # Modal
 npm i @vercel/sandbox           # Vercel Sandbox
@@ -37,7 +37,7 @@ The router loads a provider's package by name the first time that provider is us
 import * as e2b from "e2b";
 import { provideModule, Router } from "@sandboxrouter/sdk";
 
-provideModule("e2b", e2b); // E2B, and Alibaba Cloud and OpenScale, which use the same package
+provideModule("e2b", e2b); // E2B, and Alibaba Cloud, Bruny and OpenScale, which use the same package
 const router = new Router();
 ```
 
@@ -63,6 +63,7 @@ Set the keys for the providers you want. Providers without keys are skipped.
 | Beam | `BEAM_TOKEN` + `BEAM_WORKSPACE_ID` |
 | Blaxel | `BL_API_KEY` + `BL_WORKSPACE` |
 | Boat | `BOAT_API_KEY` |
+| Bruny | `BRUNY_API_KEY` |
 | Cloudflare Sandbox | `CLOUDFLARE_SANDBOX_URL` + `CLOUDFLARE_SANDBOX_TOKEN` |
 | CodeSandbox SDK (Together) | `CSB_API_KEY` |
 | Daytona | `DAYTONA_API_KEY` |
@@ -388,6 +389,7 @@ It prints one line per step and exits 1 if any fails. `checkProvider(router, id)
 | Boat | 14/14 passed | 2026-11-14, v0.8.1 |
 | Maritime | 14/14 passed | 2026-11-13, v0.7.0 |
 | Run Cloud | not run yet | |
+| Bruny | not run yet | |
 | Sailboxes (Sail Research) | 14/14 passed | 2026-11-14, v0.8.0 |
 | Northflank | 13/13 passed; n/a: pause and resume | 2026-11-18, v0.14.0 |
 | Morph Cloud | 14/14 passed | 2026-11-18, v0.14.0 |
@@ -760,6 +762,7 @@ print(sr.quote(vcpu=2, memory_gb=4, expected_seconds=10, max_hourly_usd=0.03))
 | exe.dev | `--cpu`, `--memory` (2 GiB per vCPU max) | the VM powers itself off (best effort); `kill()` or `gc` deletes | `--image` | no | Plain REST over exe.dev's `/exec`; long commands run detached and are polled. |
 | Agent37 | smallest of 4 fixed shapes that fits (max 4 vCPU) | auto-sleep after idle (5 min to 24 h) | template (`agent37-base` default) | yes (sleep: memory + disk) | Plain REST; no streaming; files move as base64 over exec in chunks. |
 | Alibaba Cloud | set by the template | `timeoutMs` (max 24 h) | template | no (allowlist only) | E2B-compatible API via the `e2b` SDK; region from `ALIBABA_SANDBOX_REGION` (default ap-southeast-1). |
+| Bruny | smallest of 4 fixed sizes that fits (max 8 vCPU / 16 GB) | `timeoutMs` (max 24 h; a running sandbox past it is deleted, a paused one kept) | size ID (`image.bruny`) | yes (memory + disk) | E2B-compatible API at `app.bruny.dev/e2b-api` via the `e2b` SDK; full VMs in Kuala Lumpur; no address for ports other than envd's. |
 | AgentCore | fixed 2 vCPU / 8 GB | `sessionTimeoutSeconds` (max 8 h) | no | no | SigV4, plain fetch; files move as base64 over commands. Opt-in. |
 | Azure sessions | fixed by the pool | pool cooldown (5 to 60 min idle) | no | no | Shell session pool; output over 4 KB is fetched from files. |
 | Beam | `cpu`, `memory` | `keepWarmSeconds` | registry image | no | Uses Beam app `sandboxrouter` (override with `SANDBOXROUTER_BEAM_APP`). |
