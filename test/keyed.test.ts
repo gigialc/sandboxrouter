@@ -62,8 +62,8 @@ describe("providerWithKey", () => {
   for (const id of KEYED_PROVIDERS) {
     it(`${id}: create sends the given key, never the environment's`, async (ctx) => {
       for (const v of CATALOG.find((c) => c.id === id)!.credentials.flat()) vi.stubEnv(v, `OURS-${id}-0123456789abcdef0123456789abcdef`);
-      // SDKs with their own HTTP client (Daytona: axios; E2B and OpenScale: e2b's own undici; Tensorlake) go to the local server.
-      const base: Partial<Record<string, string>> = { daytona: "DAYTONA_API_URL", e2b: "E2B_API_URL", openscale: "OPENSCALE_API_URL", tensorlake: "TENSORLAKE_API_URL" };
+      // SDKs with their own HTTP client (Daytona: axios; E2B, OpenScale and Bruny: e2b's own undici; Tensorlake) go to the local server.
+      const base: Partial<Record<string, string>> = { daytona: "DAYTONA_API_URL", e2b: "E2B_API_URL", openscale: "OPENSCALE_API_URL", bruny: "BRUNY_API_URL", tensorlake: "TENSORLAKE_API_URL" };
       if (base[id]) vi.stubEnv(base[id]!, local);
       // Other credentials those SDKs would read from the environment if given the chance.
       for (const v of ["TENSORLAKE_PAT", "DAYTONA_JWT_TOKEN"]) vi.stubEnv(v, `OURS-${v}`);

@@ -381,6 +381,23 @@ ENTRIES.push(
     docs: "https://docs.boat.dev",
   },
   {
+    id: "bruny",
+    name: "Bruny",
+    pricing: {
+      vcpuHour: 0.0165,
+      gbHour: 0,
+      note: "fixed sizes billed per second ($0.018/h for 1 vCPU / 2 GB, $0.033/h for 2 / 4, $0.072/h for 4 / 8, $0.168/h for 8 / 16); full VMs; a paused machine bills nothing; E2B-compatible API",
+      source: "https://bruny.dev/#pricing",
+      checked: "2026-12-29",
+    },
+    // "pause" keeps memory and disk; connect resumes it. Ports other than envd's have no address, and
+    // templates are sizes, not images, so neither "ports" nor "custom-image".
+    capabilities: ["pause"],
+    limits: { maxVcpu: 8, maxMemoryGb: 16 },
+    credentials: [["BRUNY_API_KEY"]],
+    docs: "https://docs.bruny.dev/e2b-api",
+  },
+  {
     id: "exedev",
     name: "exe.dev",
     pricing: {
@@ -806,6 +823,7 @@ const BILLING: Record<ProviderId, Pick<ProviderInfo, "billing" | "plan">> = {
   beam: { billing: "allocated", plan: { usdMonth: 20, credited: true, note: "Developer plan; no free plan", checked: P } },
   blaxel: { billing: "allocated" },
   boat: { billing: "allocated", plan: { usdMonth: 20, credited: true, note: "plan paid back as VM time; 7-day trial needs a card", checked: P } },
+  bruny: { billing: "allocated" },
   cloudflare: {
     billing: "active-cpu",
     plan: { usdMonth: 5, credited: false, note: "Workers Paid; includes usage allowances, not credit", checked: P },
@@ -884,6 +902,17 @@ export const UPSTASH_SIZES = [
 export function upstashSize(vcpu: number, memoryGb: number) {
   return UPSTASH_SIZES.find((s) => s.vcpu >= vcpu && s.memoryGb >= memoryGb) ?? UPSTASH_SIZES[UPSTASH_SIZES.length - 1];
 }
+
+/**
+ * Bruny's fixed machine sizes, their template IDs on the E2B-compatible API and hourly prices:
+ * https://bruny.dev/#pricing, IDs from GET https://app.bruny.dev/v1/plans (checked 2026-12-29).
+ */
+export const BRUNY_SIZES = [
+  { template: "tiny-2g", vcpu: 1, memoryGb: 2, usdHour: 0.018 },
+  { template: "default-4g", vcpu: 2, memoryGb: 4, usdHour: 0.033 },
+  { template: "medium-8g", vcpu: 4, memoryGb: 8, usdHour: 0.072 },
+  { template: "large-16", vcpu: 8, memoryGb: 16, usdHour: 0.168 },
+] as const;
 
 /** Boat's fixed machine sizes and hourly prices: https://docs.boat.dev/machines.md */
 export const BOAT_SIZES = [
@@ -1008,6 +1037,11 @@ function fullHourlyCost(id: ProviderId, spec: SandboxSpec = {}): number {
     const s = BOAT_SIZES.find((b) => b.vcpu >= vcpu && b.memoryGb >= mem) ?? BOAT_SIZES[BOAT_SIZES.length - 1];
     return s.usdHour;
   }
+  // Bruny rents the smallest fixed size that fits.
+  if (id === "bruny") {
+    const s = BRUNY_SIZES.find((b) => b.vcpu >= vcpu && b.memoryGb >= mem) ?? BRUNY_SIZES[BRUNY_SIZES.length - 1];
+    return s.usdHour;
+  }
   // exe.dev bills per vCPU with up to 2 GiB each, so memory beyond that adds vCPUs.
   if (id === "exedev") return Math.max(Math.ceil(vcpu), Math.ceil(mem / 2)) * pricing.vcpuHour;
   // Cloudflare bills the instance type that fits, not the exact request.
@@ -1064,6 +1098,7 @@ export function billedSize(id: ProviderId, spec: SandboxSpec = {}): { vcpu: numb
     id === "vercel" ? vercelSandboxSize(spec)
     : id === "digitalocean" ? digitalOceanSize(vcpu, mem)
     : id === "boat" ? BOAT_SIZES.find((b) => b.vcpu >= vcpu && b.memoryGb >= mem)
+    : id === "bruny" ? BRUNY_SIZES.find((b) => b.vcpu >= vcpu && b.memoryGb >= mem)
     : id === "cloudflare" ? cloudflareInstance(vcpu, mem)
     : id === "lambda" ? { vcpu: lambda / 2, memoryGb: lambda }
     : id === "superserve" ? { vcpu: 2, memoryGb: 4 }

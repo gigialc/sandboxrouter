@@ -1,6 +1,7 @@
 import type { Provider, ProviderId } from "./types.js";
 import { Agent37Provider } from "./providers/agent37.js";
 import { BoatProvider } from "./providers/boat.js";
+import { BrunyProvider } from "./providers/bruny.js";
 import { DaytonaProvider } from "./providers/daytona.js";
 import { E2BProvider } from "./providers/e2b.js";
 import { FreestyleProvider } from "./providers/freestyle.js";
@@ -30,6 +31,7 @@ const KEYED: Partial<Record<ProviderId, (key: string) => Provider>> = {
   novita: (k) => new NovitaProvider(k),
   openscale: (k) => new OpenScaleProvider(k),
   promigence: (k) => new PromigenceProvider(k),
+  bruny: (k) => new BrunyProvider(k),
   sail: (k) => new SailProvider(k),
   sprites: (k) => new SpritesProvider(k),
   superserve: (k) => new SuperserveProvider(k),

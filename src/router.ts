@@ -45,6 +45,7 @@ import { GoogleAgentPlatformProvider } from "./providers/google.js";
 import { AzureSessionsProvider } from "./providers/azure.js";
 import { LambdaMicrovmProvider } from "./providers/lambda.js";
 import { AlibabaProvider } from "./providers/alibaba.js";
+import { BrunyProvider } from "./providers/bruny.js";
 import { BeamProvider } from "./providers/beam.js";
 import { CodeSandboxProvider } from "./providers/codesandbox.js";
 import { DenoProvider } from "./providers/deno.js";
@@ -262,6 +263,7 @@ export function defaultProviders(): Provider[] {
     new LambdaMicrovmProvider(),
     new Agent37Provider(),
     new AlibabaProvider(),
+    new BrunyProvider(),
     new BeamProvider(),
     new CodeSandboxProvider(),
     new DedalusProvider(),
