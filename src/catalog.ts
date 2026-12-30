@@ -4,7 +4,7 @@ import { AGENT37_SHAPES, agent37Shape } from "./providers/agent37.js";
 import { INSTABOX_SIZES, instaboxSize } from "./providers/instabox.js";
 import { FREESTYLE_SIZES, freestyleSize } from "./providers/freestyle.js";
 import { langsmithSize } from "./providers/langsmith.js";
-import { phronSize } from "./providers/phron.js";
+import { PHRON_DEVBOX_RATES, phronMax, phronSize, phronType } from "./providers/phron.js";
 
 export interface ProviderInfo {
   id: ProviderId;
@@ -542,12 +542,12 @@ ENTRIES.push(
     pricing: {
       vcpuHour: 0.001,
       gbHour: 0.00095,
-      note: "per second; standard sandboxes, 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each; disk separately $0.000096/GiB-h (4 GiB unless you choose more); VM sandboxes (image.phron = computer: own Linux kernel, Docker, systemd, desktop; up to 8 vCPU) have their own price per size (https://phron.net/pricing/devbox/)",
+      note: "per second; this is the Standard Sandbox rate (1, 2, 4, 8, 16 or 24 vCPU with 2 to 4 GiB each), disk separately $0.000096/GiB-h (4 GiB unless you choose more). Devboxes cost more: Standard Devbox (image.phron = computer; a full Linux machine; up to 8 vCPU / 32 GiB) $0.0011/vCPU-h + $0.0022/GiB-h, Performance Devbox (computer@cpu=performance; up to 24 vCPU / 96 GiB; Germany) $0.0014 + $0.0031, both with 10 GiB of disk per vCPU included (https://phron.net/pricing/devbox/)",
       source: "https://phron.net/pricing/sandboxes/",
-      checked: "2026-12-28",
+      checked: "2026-12-30",
     },
     capabilities: ["pause", "custom-image"],
-    limits: { maxVcpu: 16, maxMemoryGb: 64 },
+    limits: { maxVcpu: 24, maxMemoryGb: 96 },
     credentials: [["PHRON_API_KEY"]],
     docs: "https://phron.net/docs/sandboxes/e2b/",
   },
@@ -1060,10 +1060,12 @@ function fullHourlyCost(id: ProviderId, spec: SandboxSpec = {}): number {
     const s = langsmithSize(vcpu, mem);
     return s.vcpu * pricing.vcpuHour + s.memoryGb * pricing.gbHour;
   }
-  // Phron runs 2 to 4 GiB per vCPU on 1, 2, 4, 8 or 16 vCPUs.
+  // Phron sells fixed sizes, and its Devboxes have their own rates.
   if (id === "phron") {
-    const s = phronSize(vcpu, mem) ?? { vcpu: 16, memoryGb: 64 };
-    return s.vcpu * pricing.vcpuHour + s.memoryGb * pricing.gbHour;
+    const type = phronType(spec.image?.phron);
+    const s = phronSize(vcpu, mem, type) ?? phronMax(type);
+    const rate = type === "standard-sandbox" ? pricing : PHRON_DEVBOX_RATES[type];
+    return s.vcpu * rate.vcpuHour + s.memoryGb * rate.gbHour;
   }
   // Morph bills whole MCUs: the larger of vCPUs and 4 GB blocks of memory.
   if (id === "morph") return Math.max(vcpu, Math.ceil(mem / 4)) * pricing.vcpuHour;
@@ -1096,7 +1098,7 @@ export function billedSize(id: ProviderId, spec: SandboxSpec = {}): { vcpu: numb
     : id === "freestyle" ? freestyleSize(vcpu, mem)
     : id === "upstash" ? upstashSize(vcpu, mem)
     : id === "langsmith" ? langsmithSize(vcpu, mem)
-    : id === "phron" ? phronSize(vcpu, mem)
+    : id === "phron" ? phronSize(vcpu, mem, phronType(spec.image?.phron))
     : undefined;
   return sold && (sold.vcpu !== vcpu || sold.memoryGb !== mem) ? { vcpu: sold.vcpu, memoryGb: sold.memoryGb } : null;
 }
@@ -1180,6 +1182,12 @@ export function unfit(id: ProviderId, spec: SandboxSpec, require: Capability[] =
   const fixed = fixedSize(id, spec);
   if ((spec.vcpu ?? fixed?.vcpu ?? DEFAULT_VCPU) > p.limits.maxVcpu) return `max ${p.limits.maxVcpu} vCPU`;
   if ((spec.memoryGb ?? fixed?.memoryGb ?? DEFAULT_MEMORY_GB) > p.limits.maxMemoryGb) return `max ${p.limits.maxMemoryGb} GB memory`;
+  // Phron's limits above are its largest sizes; a Standard Devbox stops lower, and not every pair is sold.
+  if (id === "phron") {
+    const type = phronType(spec.image?.phron);
+    const max = phronMax(type);
+    if (!phronSize(spec.vcpu ?? DEFAULT_VCPU, spec.memoryGb ?? DEFAULT_MEMORY_GB, type)) return `max ${max.vcpu} vCPU / ${max.memoryGb} GB for a ${type}`;
+  }
   // A default image's size is fixed. With no size asked for you get that size, so only a size you
   // name can be too big for it.
   if (fixed && ((spec.vcpu ?? 0) > fixed.vcpu || (spec.memoryGb ?? 0) > fixed.memoryGb))

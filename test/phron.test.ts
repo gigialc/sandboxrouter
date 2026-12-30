@@ -103,7 +103,7 @@ vi.mock("e2b", () => ({
   },
 }));
 
-const { PhronProvider, phronSize } = await import("../src/providers/phron.js");
+const { PhronProvider, phronSize, phronType } = await import("../src/providers/phron.js");
 const { hourlyCost, unfit } = await import("../src/catalog.js");
 
 beforeEach(() => {
@@ -151,16 +151,46 @@ describe("PhronProvider", () => {
     await expect(new PhronProvider("key").connect(box.nativeId)).rejects.toMatchObject({ provider: "phron", status: 404 });
   });
 
-  it("sizes and prices 2 to 4 GiB per vCPU on 1, 2, 4, 8 or 16 vCPUs", () => {
+  it("sizes and prices a Standard Sandbox: 2, 3 or 4 GiB per vCPU, up to 24 vCPUs", () => {
     expect(phronSize(1, 1)).toEqual({ vcpu: 1, memoryGb: 2 });
+    expect(phronSize(2, 5)).toEqual({ vcpu: 2, memoryGb: 6 });
     expect(phronSize(2, 16)).toEqual({ vcpu: 4, memoryGb: 16 });
-    expect(phronSize(8, 32)).toEqual({ vcpu: 8, memoryGb: 32 });
-    expect(phronSize(1, 33)).toEqual({ vcpu: 16, memoryGb: 33 });
-    expect(phronSize(16, 64)).toEqual({ vcpu: 16, memoryGb: 64 });
-    expect(phronSize(1, 65)).toBeUndefined();
+    expect(phronSize(1, 33)).toEqual({ vcpu: 16, memoryGb: 48 });
+    expect(phronSize(24, 96)).toEqual({ vcpu: 24, memoryGb: 96 });
+    expect(phronSize(1, 97)).toBeUndefined();
     expect(hourlyCost("phron", { vcpu: 2, memoryGb: 4 })).toBeCloseTo(2 * 0.001 + 4 * 0.00095);
     expect(hourlyCost("phron", { vcpu: 3, memoryGb: 4 })).toBeCloseTo(4 * 0.001 + 8 * 0.00095);
-    expect(unfit("phron", { vcpu: 32 })).toBe("max 16 vCPU");
+    expect(unfit("phron", { vcpu: 24, memoryGb: 96 })).toBeNull();
+    expect(unfit("phron", { vcpu: 32 })).toBe("max 24 vCPU");
+  });
+
+  it("reads the type from the template name", () => {
+    expect(phronType()).toBe("standard-sandbox");
+    expect(phronType("code")).toBe("standard-sandbox");
+    expect(phronType("computer")).toBe("standard-devbox");
+    expect(phronType("computer@disk=40@hel1")).toBe("standard-devbox");
+    expect(phronType("computer@cpu=performance")).toBe("performance-devbox");
+  });
+
+  it("limits and prices a Standard Devbox", async () => {
+    const image = { phron: "computer" };
+    expect(hourlyCost("phron", { image, vcpu: 2, memoryGb: 4 })).toBeCloseTo(0.011);
+    expect(unfit("phron", { image, vcpu: 8, memoryGb: 32 })).toBeNull();
+    expect(unfit("phron", { image, vcpu: 16, memoryGb: 32 })).toBe("max 8 vCPU / 32 GB for a standard-devbox");
+    await expect(new PhronProvider("key").create({ image, vcpu: 16 })).rejects.toMatchObject({ provider: "phron", status: 400 });
+    expect(creates).toEqual([]);
+  });
+
+  it("starts, sizes and prices a Performance Devbox", async () => {
+    const image = { phron: "computer@cpu=performance" };
+    expect(phronSize(2, 12, "performance-devbox")).toEqual({ vcpu: 2, memoryGb: 12 });
+    expect(phronSize(16, 80, "performance-devbox")).toEqual({ vcpu: 16, memoryGb: 96 });
+    expect(phronSize(24, 48, "performance-devbox")).toEqual({ vcpu: 24, memoryGb: 48 });
+    expect(hourlyCost("phron", { image, vcpu: 2, memoryGb: 4 })).toBeCloseTo(0.0152);
+    expect(unfit("phron", { image, vcpu: 24, memoryGb: 96 })).toBeNull();
+    const box = await new PhronProvider("key").create({ image, vcpu: 2, memoryGb: 12 });
+    expect(creates[0]).toEqual(["computer@cpu=performance", expect.objectContaining({ cpuCount: 2, memoryMB: 12288 })]);
+    await box.kill();
   });
 });
 

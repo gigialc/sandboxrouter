@@ -14,11 +14,21 @@ type E2BModule = typeof import("e2b");
  * E2B_API_URL in the environment can't redirect calls; E2B_SANDBOX_URL would still override the
  * data plane, so don't set it alongside this adapter.
  *
- * Two sandbox classes: standard sandboxes (template `base`, the default) and VM sandboxes (a virtual
- * machine with its own Linux kernel, Docker, systemd and a desktop; `image.phron: "computer"`,
- * priced per size (https://phron.net/pricing/devbox/), which the router's estimate does not cover).
- * Size: 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each (VM sandboxes stop at 8 vCPU); `phronSize` picks it,
- * for the price estimate too.
+ * Three types, chosen by `image.phron`:
+ *   Standard Sandbox    `base` (the default) or any other template: an isolated environment for running code.
+ *   Standard Devbox     `computer`: a full Linux machine with its own kernel, Docker, systemd and a desktop.
+ *   Performance Devbox  `computer@cpu=performance`: the same Devbox on faster processors, more sizes,
+ *                       Germany only.
+ * A Devbox from your own template is priced as a Standard Sandbox here unless its name ends in
+ * `@cpu=performance`, because the name alone does not say it is a Devbox.
+ * Sizes, as vCPUs with GiB of memory per vCPU (`phronSize` rounds a request up to one, also for the
+ * price estimate):
+ *   Standard Sandbox    1, 2, 4, 8, 16 or 24 vCPUs with 2, 3 or 4 GiB each
+ *   Standard Devbox     1, 2, 4 or 8 vCPUs with 2, 3 or 4 GiB each
+ *   Performance Devbox  1, 2, 4, 8, 16 or 24 vCPUs with 2, 3, 4 or 6 GiB each (24 vCPUs stop at 96 GiB)
+ * Prices per hour (https://phron.net/pricing/sandboxes/, https://phron.net/pricing/devbox/):
+ *   Standard Sandbox $0.001/vCPU + $0.00095/GiB, disk apart; Standard Devbox $0.0011 + $0.0022 and
+ *   Performance Devbox $0.0014 + $0.0031, both with 10 GiB of disk per vCPU included.
  * Lifetime: `timeoutMinutes` (default 30, at least 1); the sandbox is deleted when it passes.
  * Pause keeps memory, processes and files; connect() resumes.
  * spec.env (up to 64 KiB) is set at create: every command and terminal gets it, also after connect().
@@ -28,17 +38,46 @@ type E2BModule = typeof import("e2b");
  *
  * Docs: https://phron.net/docs/sandboxes/e2b/
  *       https://phron.net/docs/sandboxes/
+ *       https://phron.net/docs/sandboxes/types/
  *       https://phron.net/pricing/sandboxes/
+ *       https://phron.net/pricing/devbox/
  */
 const ID = "phron" as const;
 const DEFAULT_DOMAIN = "phronsandbox.com";
 const DEFAULT_TEMPLATE = "base";
 
-/** The size Phron runs for a request: 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each. Undefined when none fits. */
-export function phronSize(vcpu: number, memoryGb: number): { vcpu: number; memoryGb: number } | undefined {
-  const memory = Math.ceil(memoryGb);
-  const v = [1, 2, 4, 8, 16].find((n) => n >= vcpu && n * 4 >= memory);
-  return v === undefined ? undefined : { vcpu: v, memoryGb: Math.max(memory, v * 2) };
+export type PhronType = "standard-sandbox" | "standard-devbox" | "performance-devbox";
+
+/** What `image.phron` asks for. The template's name carries the type, as in Phron's E2B-compatible API. */
+export function phronType(template = DEFAULT_TEMPLATE): PhronType {
+  const [name, ...options] = template.split("@");
+  if (options.includes("cpu=performance")) return "performance-devbox";
+  return name === "computer" ? "standard-devbox" : "standard-sandbox";
+}
+
+/** USD per hour. A Standard Sandbox's rates are the catalog's `vcpuHour` and `gbHour`. */
+export const PHRON_DEVBOX_RATES = {
+  "standard-devbox": { vcpuHour: 0.0011, gbHour: 0.0022 },
+  "performance-devbox": { vcpuHour: 0.0014, gbHour: 0.0031 },
+} as const;
+
+/** The GiB of memory sold with `vcpu` vCPUs of a type, smallest first. */
+function memorySizes(type: PhronType, vcpu: number): number[] {
+  return (type === "performance-devbox" && vcpu < 24 ? [2, 3, 4, 6] : [2, 3, 4]).map((n) => n * vcpu);
+}
+
+/** The smallest size of a type that holds the request. Undefined when none does. */
+export function phronSize(vcpu: number, memoryGb: number, type: PhronType = "standard-sandbox"): { vcpu: number; memoryGb: number } | undefined {
+  for (const v of type === "standard-devbox" ? [1, 2, 4, 8] : [1, 2, 4, 8, 16, 24]) {
+    const memory = v >= vcpu ? memorySizes(type, v).find((m) => m >= memoryGb) : undefined;
+    if (memory !== undefined) return { vcpu: v, memoryGb: memory };
+  }
+  return undefined;
+}
+
+/** The largest size of a type, for messages. */
+export function phronMax(type: PhronType): { vcpu: number; memoryGb: number } {
+  return type === "standard-devbox" ? { vcpu: 8, memoryGb: 32 } : { vcpu: 24, memoryGb: 96 };
 }
 
 export class PhronProvider implements Provider {
@@ -62,11 +101,14 @@ export class PhronProvider implements Provider {
 
   async create(spec: SandboxSpec): Promise<ProviderSandbox> {
     const conn = this.conn();
-    const size = phronSize(spec.vcpu ?? 2, spec.memoryGb ?? 4);
-    if (!size) throw new ProviderError(ID, "no size fits: at most 16 vCPU and 64 GiB", 400);
+    const template = spec.image?.phron ?? DEFAULT_TEMPLATE;
+    const type = phronType(template);
+    const size = phronSize(spec.vcpu ?? 2, spec.memoryGb ?? 4, type);
+    const max = phronMax(type);
+    if (!size) throw new ProviderError(ID, `no ${type} size fits: at most ${max.vcpu} vCPU and ${max.memoryGb} GiB`, 400);
     const { Sandbox } = await optionalImport<E2BModule>("e2b", ID);
     try {
-      const sbx = await Sandbox.create(spec.image?.phron ?? DEFAULT_TEMPLATE, {
+      const sbx = await Sandbox.create(template, {
         ...conn,
         // At least a minute: the API's shortest lifetime.
         timeoutMs: Math.max(1, spec.timeoutMinutes ?? 30) * 60_000,

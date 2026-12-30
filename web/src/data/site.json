@@ -120,7 +120,7 @@
     "bestSingle": null
   },
   "version": "0.22.1",
-  "generatedAt": "2026-12-29T01:17:02.613Z",
+  "generatedAt": "2026-12-30T23:39:17.122Z",
   "shapes": [
     "1x2",
     "2x4",
@@ -2836,8 +2836,8 @@
         "custom-image"
       ],
       "limits": {
-        "maxVcpu": 16,
-        "maxMemoryGb": 64
+        "maxVcpu": 24,
+        "maxMemoryGb": 96
       },
       "credentials": [
         [
@@ -2848,9 +2848,9 @@
       "pricing": {
         "vcpuHour": 0.001,
         "gbHour": 0.00095,
-        "note": "per second; standard sandboxes, 1, 2, 4, 8 or 16 vCPU with 2 to 4 GiB each; disk separately $0.000096/GiB-h (4 GiB unless you choose more); VM sandboxes (image.phron = computer: own Linux kernel, Docker, systemd, desktop; up to 8 vCPU) have their own price per size (https://phron.net/pricing/devbox/)",
+        "note": "per second; this is the Standard Sandbox rate (1, 2, 4, 8, 16 or 24 vCPU with 2 to 4 GiB each), disk separately $0.000096/GiB-h (4 GiB unless you choose more). Devboxes cost more: Standard Devbox (image.phron = computer; a full Linux machine; up to 8 vCPU / 32 GiB) $0.0011/vCPU-h + $0.0022/GiB-h, Performance Devbox (computer@cpu=performance; up to 24 vCPU / 96 GiB; Germany) $0.0014 + $0.0031, both with 10 GiB of disk per vCPU included (https://phron.net/pricing/devbox/)",
         "source": "https://phron.net/pricing/sandboxes/",
-        "checked": "2026-12-28"
+        "checked": "2026-12-30"
       },
       "access": null,
       "billing": "allocated",
@@ -2887,8 +2887,8 @@
           "unfit": null
         },
         "32x128": {
-          "usd": 0.0768,
-          "unfit": "max 16 vCPU"
+          "usd": 0.1152,
+          "unfit": "max 24 vCPU"
         }
       }
     },
