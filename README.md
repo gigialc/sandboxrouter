@@ -1,6 +1,6 @@
 # sandboxRouter
 
-**One API for every sandbox.** A free, open-source router for the places an AI agent can run code: <!-- providers:start -->37 hosted providers (Agent37, Alibaba Cloud Agent Sandbox, Amazon Bedrock AgentCore Code Interpreter, AWS Lambda MicroVMs, Azure Container Apps dynamic sessions, Beam, Blaxel, Boat, Cloudflare, CodeSandbox SDK, Daytona, Dedalus Machines, Deno, DigitalOcean Harness Runtime, E2B, exe.dev, Fly.io Sprites, Freestyle, Google Cloud Agent Platform, HOPX, InstaBox, Koyeb, LangSmith, Maritime, Modal, Morph Cloud, Northflank, Novita, OpenScale, Promigence, Run Cloud, Runloop, Sailboxes, Superserve, Tensorlake, Upstash Box, Vercel)<!-- providers:end -->, plus Docker on your own machine. It picks a provider by price, speed or capability, and falls back to the next one when a provider is down or rate-limited.
+**One API for every sandbox.** A free, open-source router for the places an AI agent can run code: <!-- providers:start -->38 hosted providers (Agent37, Alibaba Cloud Agent Sandbox, Amazon Bedrock AgentCore Code Interpreter, AWS Lambda MicroVMs, Azure Container Apps dynamic sessions, Beam, Blaxel, Boat, Cloudflare, CodeSandbox SDK, Daytona, Dedalus Machines, Deno, DigitalOcean Harness Runtime, E2B, exe.dev, Fly.io Sprites, Freestyle, Google Cloud Agent Platform, HOPX, InstaBox, Koyeb, LangSmith, Maritime, Modal, Morph Cloud, Northflank, Novita, OpenScale, Phron, Promigence, Run Cloud, Runloop, Sailboxes, Superserve, Tensorlake, Upstash Box, Vercel)<!-- providers:end -->, plus Docker on your own machine. It picks a provider by price, speed or capability, and falls back to the next one when a provider is down or rate-limited.
 
 E2B quickstart (Node 22.19+ and an E2B API key):
 
@@ -48,6 +48,7 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 
 | Provider | $/hr | Plan needed | Real-account check | Source |
 |---|---|---|---|---|
+| [Phron Sandboxes](https://sandboxrouter.ai/providers/phron) | $0.006 | none | not run yet | [pricing](https://phron.net/pricing/sandboxes/) |
 | [Agent37](https://sandboxrouter.ai/providers/agent37) | $0.007 | none | passed, last checked 2026-11-13 | [pricing](https://www.agent37.com/docs/agents-api/billing) |
 | [OpenScale Sandboxes](https://sandboxrouter.ai/providers/openscale) | $0.017 (from your own image; the default image is 2 vCPU / 1 GB) | none | passed, last checked 2026-11-13 | [pricing](https://openscale.so/sandboxes) |
 | [Boat](https://sandboxrouter.ai/providers/boat) | $0.018 | $20/mo (credited) | passed, last checked 2026-11-14; changed in 0.17.0, not re-checked | [pricing](https://docs.boat.dev/pricing.md) |
@@ -87,7 +88,7 @@ List price while running, 2 vCPU / 4 GB, cheapest first; waitlisted sign-ups fol
 | [Google Cloud Agent Platform](https://sandboxrouter.ai/providers/google) | not at this size (max 1 vCPU) | none | passed, last checked 2026-11-18 | [pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) |
 | [Docker (local)](https://sandboxrouter.ai/providers/docker) | free | none | passed, last checked 2026-11-13 | [pricing](https://docs.docker.com/engine/) |
 
-Checked 2026-11-04 to 2026-12-21.
+Checked 2026-11-04 to 2026-12-28.
 
 ## Install
 

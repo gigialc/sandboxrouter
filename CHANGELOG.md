@@ -4,6 +4,9 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+### Added
+- **Phron Sandboxes** (`PHRON_API_KEY`, `PHRON_DOMAIN` optional), through its E2B-compatible API with the `e2b` SDK (2.64 or later). Create (with `env` and `metadata`), exec, files, pause and resume. Standard Sandbox by default; `image.phron` picks a Standard Devbox (`computer`) or a Performance Devbox (`computer@cpu=performance`), each with its own sizes and price. Create, exec, pause and resume were run against a real account.
+
 ## 0.22.1 (2026-12-22)
 
 ### Changed

@@ -44,6 +44,7 @@ HOMES = {
     "morph": "https://morph.so",
     "northflank": "https://northflank.com",
     "novita": "https://novita.ai",
+    "phron": "https://phron.net",
     "promigence": "https://www.promigence.ai",
     "openscale": "https://openscale.so",
     "orgo": "https://orgo.ai",
