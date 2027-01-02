@@ -47,7 +47,7 @@ describe("the browser task", () => {
   });
 
   it("loads only this project's own pages, and checks the browser really started", () => {
-    for (const url of BROWSER_PAGES) expect(new URL(url).hostname).toBe("www.sandboxrouter.ai");
+    for (const url of BROWSER_PAGES) expect(new URL(url).hostname).toBe("sandboxrouter.vercel.app");
     expect(BROWSER_TASK).toContain("SRBROWSER");
     expect(BROWSER_SETUP).toContain("playwright install");
     expect(BROWSER_SETUP).toContain("setContent");

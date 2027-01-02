@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
-export const ORIGIN = "https://www.sandboxrouter.ai";
+export const ORIGIN = "https://sandboxrouter.vercel.app";
 export const MARKDOWN = "text/markdown";
 
 export const publicPages = [

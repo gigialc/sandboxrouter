@@ -103,7 +103,7 @@ export function OPTIONS() {
 
 // No server-to-client stream: this server only answers requests.
 export function GET() {
-  return new Response("This MCP endpoint takes POST (Streamable HTTP). See https://www.sandboxrouter.ai/llms.txt", {
+  return new Response("This MCP endpoint takes POST (Streamable HTTP). See https://sandboxrouter.vercel.app/llms.txt", {
     status: 405,
     headers: { ...CORS, allow: "POST, OPTIONS" },
   });

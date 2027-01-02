@@ -267,7 +267,7 @@ async function main() {
     // Rows were measured on different days: say the span, not only the newest date.
     const days = [...new Set(r.results.map((x) => x.measuredAt.slice(0, 10)))].sort();
     const when = !days.length ? `through ${r.dataThrough.slice(0, 10)}` : days.length === 1 ? `on ${days[0]}` : `between ${days[0]} and ${days.at(-1)}`;
-    console.log(`Measured ${when} from one test machine, a few runs per provider; sandboxrouter.ai/methodology explains how.\n`);
+    console.log(`Measured ${when} from one test machine, a few runs per provider; sandboxrouter.vercel.app/methodology explains how.\n`);
     for (const x of r.results.slice(0, 10)) {
       const cost = job === "start" ? `${money(x.hourlyUsd)}/h` : count > 1 ? `${money(x.usdTotal)} for ${count}` : money(x.usdEach);
       console.log(`${x.otherSize ? " –" : String(x.rank).padStart(2)}. ${x.name.padEnd(34)} ${secs(x.secondsEach).padStart(6)}  ${cost.padStart(14)}  value ${x.valueScore.toFixed(2)}${x.notes.length ? `  · ${x.notes.join(" · ")}` : ""}`);

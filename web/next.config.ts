@@ -21,11 +21,11 @@ const nextConfig: NextConfig = {
       { source: "/sandboxes/:id", destination: "/providers/:id", permanent: true },
       { source: "/rankings", destination: "/benchmarks#cost", permanent: true },
       { source: "/use-cases", destination: "/benchmarks#cost", permanent: true },
-      // The hosted key's policies live with it, on api.sandboxrouter.ai; the obvious www paths lead there.
-      { source: "/terms", destination: "https://api.sandboxrouter.ai/terms", permanent: false },
-      { source: "/privacy", destination: "https://api.sandboxrouter.ai/privacy", permanent: false },
-      { source: "/refunds", destination: "https://api.sandboxrouter.ai/refunds", permanent: false },
-      { source: "/acceptable-use", destination: "https://api.sandboxrouter.ai/acceptable-use", permanent: false },
+      // The hosted key's policies live with it, on sandboxrouter-hosted.onrender.com; the obvious site paths lead there.
+      { source: "/terms", destination: "https://sandboxrouter-hosted.onrender.com/terms", permanent: false },
+      { source: "/privacy", destination: "https://sandboxrouter-hosted.onrender.com/privacy", permanent: false },
+      { source: "/refunds", destination: "https://sandboxrouter-hosted.onrender.com/refunds", permanent: false },
+      { source: "/acceptable-use", destination: "https://sandboxrouter-hosted.onrender.com/acceptable-use", permanent: false },
       { source: "/pricing", destination: "/#hosted", permanent: false },
     ];
   },

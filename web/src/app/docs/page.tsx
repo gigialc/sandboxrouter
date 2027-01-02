@@ -513,12 +513,12 @@ with sr.create(strategy="cheapest") as sbx:
           code={`import { PUBLISHED, recommend } from "@sandboxrouter/sdk";\n\nconst { results } = recommend(PUBLISHED, { job: "agent", count: 50, priority: "value" });\nconsole.log(results[0].provider, results[0].usdTotal);`}
         />
         <p>
-          Agents that don&apos;t run code can ask the public MCP server at <code>https://www.sandboxrouter.ai/mcp</code> (Streamable
+          Agents that don&apos;t run code can ask the public MCP server at <code>https://sandboxrouter.vercel.app/mcp</code> (Streamable
           HTTP, no sign-in; tools <code>recommend_provider</code>, <code>get_benchmarks</code>, <code>get_provider</code>,{" "}
           <code>list_providers</code>), read <a href="/benchmarks.json">/benchmarks.json</a>. <a href="/providers.json">/providers.json</a> lists every size and OS. The <a href="/openapi.json">OpenAPI schema</a> describes both feeds. Read public pages as Markdown with{" "}
           <code>Accept: text/markdown</code> or a <code>.md</code> path. <a href="/llms.txt">/llms.txt</a> lists it all.
         </p>
-        <CodeBlock title="terminal" code={`claude mcp add --transport http sandboxrouter https://www.sandboxrouter.ai/mcp`} />
+        <CodeBlock title="terminal" code={`claude mcp add --transport http sandboxrouter https://sandboxrouter.vercel.app/mcp`} />
 
         <h2 id="providers">Adding a provider</h2>
         <p>

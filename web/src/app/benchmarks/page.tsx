@@ -66,7 +66,7 @@ export default function BenchmarksPage() {
           <a href="/benchmarks.json" className="underline underline-offset-4 decoration-line-2 hover:text-ink">JSON</a> ·{" "}
           <a href="/benchmarks.md" className="underline underline-offset-4 decoration-line-2 hover:text-ink">Markdown</a> ·{" "}
           <a href="/llms.txt" className="underline underline-offset-4 decoration-line-2 hover:text-ink">llms.txt</a> · MCP at{" "}
-          <code className="font-mono text-[12px]">sandboxrouter.ai/mcp</code>
+          <code className="font-mono text-[12px]">sandboxrouter.vercel.app/mcp</code>
         </span>
       </PageHeader>
 
