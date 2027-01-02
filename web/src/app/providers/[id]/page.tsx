@@ -304,7 +304,7 @@ await sbx.kill();`;
         {PROVIDER_DISCLOSURE[p.id] ?? <>sandboxRouter isn&apos;t affiliated with {p.name}.</>} Prices come from its public pricing page and results from our own runs.
         Something wrong or out of date?{" "}
         <a
-          href={`${REPO}/issues/new?title=${encodeURIComponent(`Correction: ${p.name}`)}&labels=correction&body=${encodeURIComponent(`What's wrong on https://www.sandboxrouter.ai/providers/${p.id}, and a link to the source:\n\n`)}`}
+          href={`${REPO}/issues/new?title=${encodeURIComponent(`Correction: ${p.name}`)}&labels=correction&body=${encodeURIComponent(`What's wrong on https://sandboxrouter.vercel.app/providers/${p.id}, and a link to the source:\n\n`)}`}
           className="text-ink underline underline-offset-4 decoration-line-2 hover:decoration-ink"
         >
           Report a correction

@@ -188,7 +188,7 @@ try {
 On the hosted service, a workspace is a computer with an id that outlives any one sandbox. It sleeps when nothing has used it for `idleSeconds` and wakes on the next call, with its files as you left them; it is charged only while awake.
 
 ```ts
-const sr = new Client({ baseUrl: "https://api.sandboxrouter.ai", apiKey });
+const sr = new Client({ baseUrl: "https://sandboxrouter-hosted.onrender.com", apiKey });
 const ws = await sr.workspaces.create({ name: "my desk", idleSeconds: 300 });
 await ws.exec("echo hello > note.txt");
 await ws.sleep();
@@ -359,7 +359,7 @@ The router remembers trouble between creates. A provider that refuses for a limi
 
 `recommend [--job short|long|python|download|agent|repo|assistant|start] [--count N] [--priority value|cost|speed] [--reuse] [--provider a,b] [--json]` ranks providers for a job from the published benchmarks, which ship in the package (`PUBLISHED`, generated from `results/` by `scripts/site-data.ts`). Costs and times are per successful run: each is divided by the provider's success rate. With `--count` of 10 or more, start times come from the burst of the largest measured size not above it; providers not measured at that size are listed after the ones that were. `recommend(PUBLISHED, options)` does the same in code, and the router uses the published start times for the speed tie-break and `strategy: "fastest"` when neither it nor your bench file has timed a provider (`new Router({ published: false })` turns that off).
 
-The website serves the same data to agents: `/benchmarks.json`, `/llms.txt`, Markdown for any page (`Accept: text/markdown`, or a `.md` path), and a public MCP server at `https://www.sandboxrouter.ai/mcp` (Streamable HTTP, no auth) with `recommend_provider`, `get_benchmarks`, `get_provider` and `list_providers`. They all rank with the same `src/recommend.ts` (the site carries a generated copy).
+The website serves the same data to agents: `/benchmarks.json`, `/llms.txt`, Markdown for any page (`Accept: text/markdown`, or a `.md` path), and a public MCP server at `https://sandboxrouter.vercel.app/mcp` (Streamable HTTP, no auth) with `recommend_provider`, `get_benchmarks`, `get_provider` and `list_providers`. They all rank with the same `src/recommend.ts` (the site carries a generated copy).
 
 ### Real cost
 

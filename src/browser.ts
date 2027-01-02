@@ -23,7 +23,7 @@ import type { ProviderId, SandboxSpec } from "./types.js";
  * this project's own site, so the benchmark loads nobody else's servers.
  */
 export const BROWSER_VERSION = "browser-v1";
-export const BROWSER_PAGES = ["https://www.sandboxrouter.ai/", "https://www.sandboxrouter.ai/providers", "https://www.sandboxrouter.ai/docs"] as const;
+export const BROWSER_PAGES = ["https://sandboxrouter.vercel.app/", "https://sandboxrouter.vercel.app/providers", "https://sandboxrouter.vercel.app/docs"] as const;
 export const BROWSER_RELOADS = 5;
 const PLAYWRIGHT = "1.65.1";
 const DIR = "/tmp/sr-browser";

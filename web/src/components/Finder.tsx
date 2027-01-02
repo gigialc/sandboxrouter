@@ -118,7 +118,7 @@ export function Finder() {
       ? "Start a sandbox and run one command: time to the first command's result."
       : "Start a sandbox: time for the create call to return. The first command is measured separately.";
   const description = job === "start" ? startText : jobText;
-  const chartLink = new URL("https://www.sandboxrouter.ai/benchmarks#find");
+  const chartLink = new URL("https://sandboxrouter.vercel.app/benchmarks#find");
   chartLink.searchParams.set("job", job);
   if (count > 1) chartLink.searchParams.set("count", String(count));
   const feeNotes = points.filter((p) => DATA.conditionalStartFees?.[p.provider]).map((p) => {

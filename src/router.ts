@@ -178,7 +178,7 @@ export interface RouterOptions {
   benchFile?: string;
   /**
    * When neither this router nor your bench file has timed a provider, use the published start times
-   * (sandboxrouter.ai/benchmarks, carried in the package). Default true; false to rank on your own data only.
+   * (sandboxrouter.vercel.app/benchmarks, carried in the package). Default true; false to rank on your own data only.
    */
   published?: boolean;
   /** Desktop-only computer providers (sandbox providers that also sell computers are found automatically). */

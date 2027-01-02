@@ -5,10 +5,10 @@
     "version": "1.0.0",
     "description": "Read public sandbox prices, provider capabilities, and benchmark results without authentication."
   },
-  "servers": [{ "url": "https://www.sandboxrouter.ai" }],
+  "servers": [{ "url": "https://sandboxrouter.vercel.app" }],
   "externalDocs": {
     "description": "Agent documentation, including the read-only MCP server and links to the sandbox execution API docs",
-    "url": "https://www.sandboxrouter.ai/docs#agents"
+    "url": "https://sandboxrouter.vercel.app/docs#agents"
   },
   "paths": {
     "/providers.json": {
