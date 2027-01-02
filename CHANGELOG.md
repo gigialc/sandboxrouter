@@ -4,6 +4,11 @@ All notable changes. Versions follow [semver](https://semver.org/); while the ve
 
 ## Unreleased
 
+## 0.22.2 (2027-01-02)
+
+### Changed
+- **Links point to the site's new address.** The package's homepage, the README, the `recommend` command's methodology line and the pages the browser benchmark loads now use `sandboxrouter.vercel.app`; the hosted key's address in the docs is `sandboxrouter-hosted.onrender.com`. Nothing else changes: no API, routing, price or provider change.
+
 ## 0.22.1 (2026-12-22)
 
 ### Changed
