@@ -42,7 +42,7 @@ export function Nav() {
           {HOSTED_PUBLIC ? (
             <>
               {/* GitHub sign-in opens the account the first time, so both go there; Sign up shows what you get first. */}
-              <a href={`${HOSTED_URL}/auth/github`} className="hidden hover:text-ink sm:block">
+              <a href={`https://sandboxrouter-hosted.onrender.com/auth/github`} className="hidden hover:text-ink sm:block">
                 Sign in
               </a>
               <a href={`${HOSTED_URL}/dashboard`} className="bg-ink px-3 py-1.5 text-[13px] font-medium text-bg hover:bg-ink-2 min-[320px]:px-4">
