@@ -367,7 +367,7 @@ export const RESULTS_REF = /^[a-f0-9]{40}$/.test(deployedCommit) ? deployedCommi
 /** The repo is public (since 2026-11-07). Set to false to hide GitHub links and "open a PR" wording, e.g. while a repo is private. */
 export const REPO_PUBLIC = true;
 /** The hosted key: one sandboxrouter API key, prepaid credit, sandboxes on sandboxrouter's own provider accounts. */
-export const HOSTED_URL = "https://api.sandboxrouter.ai";
+export const HOSTED_URL = "https://sandboxrouter-hosted.onrender.com";
 export const HOSTED_FEE_PCT = 5.5;
 /** Whether the site shows the hosted key (Get a key, pricing, dashboard, docs). Off until providers' accounts have auto-recharge. */
 export const HOSTED_PUBLIC = true;
