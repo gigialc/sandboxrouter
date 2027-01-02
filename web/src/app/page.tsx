@@ -29,7 +29,7 @@ export default function Home() {
       { href: "/docs", label: "Docs" },
       ...(REPO_PUBLIC ? [{ href: REPO, label: "GitHub" }] : []),
     ],
-    account: HOSTED_PUBLIC ? { signIn: `${HOSTED_URL}/auth/github`, signUp: `${HOSTED_URL}/dashboard` } : undefined,
+    account: HOSTED_PUBLIC ? { signIn: "https://sandboxrouter-hosted.onrender.com/auth/github", signUp: `${HOSTED_URL}/dashboard` } : undefined,
   };
   return (
     <>
